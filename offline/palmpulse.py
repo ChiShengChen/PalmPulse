@@ -1,0 +1,242 @@
+"""PalmPulse OpenCV reader. Process local images, videos or folders, one file at a time."""
+import argparse
+import csv
+import json
+import math
+import os
+import sys
+from pathlib import Path
+
+# Limit the command-line decoder to local files, including nested FFmpeg inputs.
+if __name__ == '__main__':
+    os.environ['OPENCV_FFMPEG_CAPTURE_OPTIONS'] = 'protocol_whitelist;file'
+
+import cv2 as cv
+import numpy as np
+import colour
+import signals
+from report import make_report
+
+IMAGES = {'.png','.jpg','.jpeg','.webp','.bmp','.tiff','.tif'}
+VIDEOS = {'.mp4','.m4v','.mov','.avi','.webm','.mkv'}
+LIMIT = 60
+NOTICE = 'RGB 影像只反映相對色彩與週期訊號。無法量測血氧、血壓、血流量或色素濃度。僅供研究與視覺化。'
+
+
+def read_photo(path):
+    data = np.fromfile(path, dtype=np.uint8)
+    img = cv.imdecode(data, cv.IMREAD_UNCHANGED)
+    if img is None:
+        raise ValueError('無法解碼影像。')
+    if img.dtype == np.uint16:
+        img = (img/257).round().astype(np.uint8)
+    if img.dtype != np.uint8:
+        raise ValueError('支援 8 或 16 位元的整數影像。')
+    if img.ndim == 2:
+        return cv.cvtColor(img, cv.COLOR_GRAY2RGB)
+    if img.shape[2] == 4:
+        rgb = cv.cvtColor(img, cv.COLOR_BGRA2RGB)
+        rgb[img[:, :, 3] < 250] = 0
+        return rgb
+    # OpenCV applies the JPEG orientation tag in this mode.
+    oriented = cv.imdecode(data, cv.IMREAD_COLOR) if path.suffix.lower() in ('.jpg','.jpeg') else img
+    return cv.cvtColor(oriented, cv.COLOR_BGR2RGB)
+
+
+def video_frames(path, info):
+    capture = cv.VideoCapture(str(path.resolve()))
+    try:
+        if not capture.isOpened():
+            raise ValueError('影片解碼失敗，請改用 H.264 MP4。')
+        fps = float(capture.get(cv.CAP_PROP_FPS))
+        fps_ok = math.isfinite(fps) and fps > 0
+        expected = capture.get(cv.CAP_PROP_FRAME_COUNT)
+        duration = expected/fps if fps_ok and math.isfinite(expected) and expected > 0 else 0
+        info.update(source_fps=round(fps, 3) if fps_ok else None, timestamp_fallback=False,
+                    truncated=duration>LIMIT+.05)
+        last = emitted = -1.0
+        start = None
+        index = 0
+        while True:
+            ok, frame = capture.read()
+            if not ok:
+                break
+            pts = float(capture.get(cv.CAP_PROP_POS_MSEC))/1000
+            if start is None:
+                start = pts if math.isfinite(pts) and pts >= 0 else 0
+            t = pts-start
+            if info['timestamp_fallback'] or not math.isfinite(t) or t < 0 or t <= last:
+                if not fps_ok:
+                    raise ValueError('缺少影格時間與取樣率，無法建立時間軸。')
+                info['timestamp_fallback'] = True
+                t = max(index/fps, last+1/fps) if index else 0.
+            last = t
+            index += 1
+            if t >= LIMIT:
+                info['truncated'] = True
+                break
+            if t-emitted < .025-1e-7:
+                continue
+            emitted = t
+            yield t, cv.cvtColor(frame, cv.COLOR_BGR2RGB)
+    finally:
+        capture.release()
+
+
+def trend(samples):
+    """Use the first and last fifth of the same fixed-region recording."""
+    span = samples[-1][0]-samples[0][0]
+    valid = [(t, c) for t,c in samples if c['delta_ei'] is not None]
+    desc = dict(valid=len(valid), total=len(samples), delta_ei_change=None, delta_mi_change=None)
+    def skip(reason):
+        return dict(desc, note=reason)
+    if span < 3:
+        return skip('影像期間不足 3 秒，未比較趨勢。')
+    if (len(valid) < .8*len(samples) or valid[-1][0] != samples[-1][0]
+            or any(y[0]-x[0] > .75 for x,y in zip(valid, valid[1:]))):
+        return skip('有效樣本不足或中斷，未比較趨勢。')
+    if any(c['status'] == 'lighting' for _,c in valid):
+        return skip('兩區亮度差過大，未比較趨勢。請檢查陰影或反光。')
+    first = [c for t,c in valid if t <= samples[0][0]+.2*span]
+    last = [c for t,c in valid if t >= samples[-1][0]-.2*span]
+    if min(len(first), len(last)) < 3:
+        return skip('起始或末端樣本不足，未比較趨勢。')
+    for key in ['delta_ei','delta_mi']:
+        desc[key+'_change'] = round(float(np.median([c[key] for c in last])-
+                                          np.median([c[key] for c in first])), 4)
+    desc['note'] = (f"末段與起始各 20% 的中位數相比，泛紅差變化 {desc['delta_ei_change']:+.2f}，"
+                    f"暗度差變化 {desc['delta_mi_change']:+.2f}。")
+    return desc
+
+
+def analyze_file(path, manual=None, radius=None, mask=True):
+    movie = path.suffix.lower() in VIDEOS
+    if radius is None:
+        radius = .035 if movie else .03
+    result = dict(source=path.name, mode='video' if movie else 'photo',
+                  engine='OpenCV '+cv.__version__, radius_fraction=radius, skin_mask=mask,
+                  pulse=None, notice=NOTICE)
+    stream = video_frames(path,result) if movie else [(0., read_photo(path))]
+    samples, frames = [], []
+    points = manual
+    best = None
+    previous_shape = None
+    next_search = 0
+    peak = -1
+    for t,rgb in stream:
+        if previous_shape and previous_shape != rgb.shape:
+            raise ValueError('影片解析度中途改變，請先轉為固定大小的影片。')
+        previous_shape = rgb.shape
+        if movie:
+            frames.append(signals.sample(rgb,t))
+        view = colour.resize(rgb,512 if movie else 1000)
+        f = colour.fields(view,mask)
+        if points is None and t >= next_search:
+            candidate = colour.choose(f[0],radius)
+            checked = colour.compare(f,candidate,radius)
+            if checked['status'] in ('ok','lighting') or not movie:
+                points = candidate
+            next_search = t+.25
+        # The previous samples must not be assigned to a new pair of ROIs.
+        if points is None:
+            c = dict(status='unselected',a=None,b=None,delta_ei=None,delta_mi=None,light_ratio=None)
+            score = 0
+        else:
+            c = colour.compare(f,points,radius)
+            score = (2 if c['status']=='ok' else 1 if c['status']=='lighting' else .1)
+            score += .1*min(c['a']['coverage'],c['b']['coverage'])
+        samples.append((t,c))
+        if score > peak:
+            peak = score
+            best = (t,view)
+    if not samples:
+        raise ValueError('影片沒有可讀影格。')
+    if movie:
+        result['pulse'], wave = signals.analyze(frames)
+        result['trend'] = trend(samples)
+    else:
+        wave = None
+    t,view = best
+    f = colour.fields(view,mask)
+    if points is None:
+        points = colour.choose(f[0],radius)
+    c = colour.compare(f,points,radius)
+    result.update(roi_mode='manual' if manual else 'auto', points=points,
+                  preview_seconds=round(t,4), preview_size=[view.shape[1],view.shape[0]],
+                  colour=c, colour_note=colour.explain(c))
+    images = colour.maps(view,f,c,points,radius)
+    return result, samples, wave, images
+
+
+def write_outputs(folder, result, samples, wave, images):
+    with (folder/'series.csv').open('w',encoding='utf-8-sig',newline='') as fp:
+        writer = csv.writer(fp)
+        writer.writerow(['time_s','relative_pos','ei_a','mi_a','ei_b','mi_b','delta_ei','delta_mi',
+                         'valid_a','valid_b','log2_luma_ratio','colour_status'])
+        for i,(t,c) in enumerate(samples):
+            a, b = c['a'] or {}, c['b'] or {}
+            values = [t,wave[i] if wave is not None else None,a.get('ei'),a.get('mi'),b.get('ei'),
+                      b.get('mi'),c['delta_ei'],c['delta_mi'],a.get('coverage'),b.get('coverage'),
+                      c['light_ratio'],c['status']]
+            writer.writerow([round(float(x),7) if isinstance(x,(float,np.floating)) else x for x in values])
+    (folder/'result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+    png = []
+    for name,img in zip(['source','erythema','darkness'],images):
+        ok, buf = cv.imencode('.png',cv.cvtColor(img,cv.COLOR_RGB2BGR))
+        if not ok:
+            raise ValueError('無法編碼影像。')
+        png.append(buf.tobytes())
+        (folder/(name+'.png')).write_bytes(png[-1])
+    html = make_report(result,samples,wave,png)
+    (folder/'report.html').write_text(html,encoding='utf-8')
+
+
+def main():
+    parser = argparse.ArgumentParser(description='PalmPulse · 離線照片與影片分析')
+    parser.add_argument('inputs', type=Path, nargs='+',help='照片、影片或資料夾（不含子目錄）')
+    parser.add_argument('-o','--output',type=Path,default=Path('PalmPulse-results'))
+    for key in ('a','b'):
+        parser.add_argument('--'+key,nargs=2,metavar=('X','Y'),type=float,help='選區中心，座標範圍 0 到 1')
+    parser.add_argument('--radius',type=float,help='半徑相對短邊的比例，0.01 到 0.1')
+    parser.add_argument('--all-pixels',action='store_true',help='關閉近似膚色篩選，保留曝光檢查')
+    args = parser.parse_args()
+    if bool(args.a) != bool(args.b) or any(not 0 <= v <= 1 for v in (args.a or [])+(args.b or [])):
+        parser.error('請同時指定 --a x y 和 --b x y，座標從 0 到 1。')
+    if args.radius is not None and not .01 <= args.radius <= .1:
+        parser.error('半徑比例須在 0.01 到 0.1。')
+    paths = []
+    for p in args.inputs:
+        if p.is_dir():
+            paths.extend(sorted(x for x in p.iterdir() if x.is_file() and x.suffix.lower() in IMAGES|VIDEOS))
+        else:
+            paths.append(p)
+    if not paths:
+        parser.error('沒有支援的照片或影片。')
+    args.output.mkdir(exist_ok=True,parents=True)
+    failed = 0
+    for p in paths:
+        try:
+            if not p.is_file() or p.suffix.lower() not in IMAGES|VIDEOS:
+                raise ValueError('找不到檔案或格式不支援。')
+            result = analyze_file(p,[args.a,args.b] if args.a else None,args.radius,not args.all_pixels)
+            dest = args.output/p.stem
+            count = 1
+            while dest.exists():
+                count += 1
+                dest = args.output/(p.stem+'-'+str(count))
+            dest.mkdir()
+            write_outputs(dest,*result)
+            info = result[0]
+            note = info['colour_note']
+            if info['pulse']:
+                bpm = info['pulse']['bpm']
+                note = (f'{bpm:g} BPM' if bpm else info['pulse']['note'])+'　'+note
+            print(f"{p.name}  {note}\n  {dest/'report.html'}",flush=True)
+        except (OSError,ValueError,cv.error) as exc:
+            failed += 1
+            print(f'{p}  {exc}',file=sys.stderr)
+    return int(failed > 0)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

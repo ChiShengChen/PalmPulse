@@ -43,7 +43,6 @@
 .numberbox p{font-weight:400}
 .picexports{flex-direction:column;gap:12px}
 .picexports button{width:100%;font-weight:500;font-size:.92rem;letter-spacing:.015em}
-#photoNotice{font-size:.89rem}
 .toast{min-width:0;width:max-content;max-width:92vw}
 @media(max-width:1000px){
  .modes{margin-left:30px;gap:15px}.modes button{font-size:.91rem}

@@ -1,10 +1,19 @@
 # PalmPulse · 手掌脈動與紅黑色素分析
 
-在手機或桌機的瀏覽器中，從手掌影片估計脈動主頻，同步比較原始影像、相對色度疊圖與五區合成波形。開啟相機即可即時查看兩處皮膚的泛紅和暗度波形，也可匯入單張照片或影片。所有運算在瀏覽器內完成，無第三方程式庫、分析服務或影片上傳端點。
+在手機或桌機的瀏覽器中，從手掌影片估計脈動主頻，同步比較原始影像、相對色度疊圖與五區合成波形。開啟相機即可即時查看兩處皮膚的泛紅和暗度波形，也可匯入單張照片或影片。單檔版在瀏覽器內運算，另提供 Python + OpenCV 批次版。兩版都在本機分析，不用上傳影像。
 
 **預設畫面為模擬範例。** 下方截圖來自實際執行的 App。手掌示範圖由 AI 生成，74 BPM、色彩分布和波形均為合成資料。開啟相機或匯入檔案後才會分析自己的影像。
 
-![PalmPulse 桌機版，並排顯示原始手掌、脈動疊圖和脈率估計](docs/PalmPulse-Desktop.jpg)
+## 離線單機版
+
+![實測單檔版讀取合成影片，五區支持 74 BPM，含本機判讀和匯出](docs/PalmPulse-Offline-Desktop.jpg)
+
+- **單檔網頁**　於本專案根目錄執行 `npm run build:offline`，複製 `build/PalmPulse-Offline.html` 到任一電腦即可開啟。只在建置時需要 Node.js 20 以上。程式、樣式、圖示與示範手掌都在檔內，網路連線由內容安全政策禁止。
+- **OpenCV 批次分析**　安裝 `offline/requirements.txt` 後執行 `python offline/palmpulse.py path/to/folder`，即可為每個檔案建立中文報告、圖、CSV 和 JSON。詳見 [使用方法與判讀原理](offline/README.md)。
+- **完整套件**　於根目錄執行 `python offline/package.py`，以 Node.js、FFmpeg、NumPy 和 OpenCV 產生 `build/PalmPulse-Standalone.zip`。包含單檔網頁、Python 程式、兩段合成影片和對照報告。
+- **判讀文字**　顯示五區中支持主頻的區數、前後段頻率或拒絕原因。照片顯示兩區相對色差。即時色差的摘要比較時間窗最前與最後各 20% 樣本的中位數，遇到資料不足、明顯中斷或受光差距過大會提示檢查。判讀由固定演算法與中文規則產生，可匯出文字和 JSON。
+
+![單檔版匯入合成測試片，顯示 A 區泛紅和暗度隨時間的讀值](docs/PalmPulse-Offline-Trend.jpg)
 
 ## 即時色差
 
@@ -44,13 +53,13 @@ CSV 保留最近 10 分鐘，最多 7,201 筆。每列含來源、相對秒數�
 
 畫面報告 A 區中位數減 B 區中位數，差值不是百分比。數值的倍率為方便讀圖採用的固定尺度。兩區對照能抵消理想線性條件下共同的通道增益，但不能抵消局部陰影、鏡面反射、相機色調映射或受光角度差異。例如同時將 R、G 減半，EI 不變，MI 卻增加約 30.1。請勿把這種暗度變化解讀為黑色素增加。
 
-預設用 RGB 條件篩選近似膚色，可能漏掉部分膚色或選到背景。可手動取消篩選，仍會排除過曝、過暗及半透明像素。每區至少要有 24 個有效像素且覆蓋率達 60%。兩區重疊或亮度中位數相差超過 0.55 級時會顯示提示。這些門檻僅用於影像品管。
+預設用 RGB 條件篩選近似膚色，可能漏掉部分膚色或選到背景。可手動取消篩選，仍會排除過曝、過暗及半透明像素。每區至少要有 24 個有效像素且覆蓋率達 60%。兩區重疊時不顯示差值。亮度中位數相差超過 0.55 級時會提示陰影可能干擾比較。這些門檻僅用於影像品管。
 
 本功能只比較同一影像內的色差，未使用校準光源、光譜儀或真人標準資料。無法分離或定量血紅素與黑色素，也不適合跨照片、裝置或人群比較。參閱 [相機及光線的影響](https://pubmed.ncbi.nlm.nih.gov/18211599/) 與 [可見光下兩種色素訊號的重疊](https://doi.org/10.1016/j.jid.2026.03.025)。
 
 執行 `node tests/pigment.mjs` 可檢查同色零差、紅綠比變化、對調符號、陰影干擾、曝光與遮罩排除、選區及色階方向。執行 `npm test` 可一併重跑即時色差與 rPPG 驗證。這些測試無法評估臨床準確度。
 
-## 快速啟動
+## 啟動開發用網頁
 
 無須安裝 npm 套件。於專案根目錄執行下列指令，使用瀏覽器開啟 [本機頁面](http://127.0.0.1:8080/)。
 
@@ -108,6 +117,26 @@ FIXTURE=/tmp/palmpulse-74.mp4 node tests/signals.mjs
 
 測試結果只檢查此組合成輸入與程式流程。實際數值會受解碼器和平台影響。相機硬體、不同手機瀏覽器與真人脈搏估計仍需獨立驗證。
 
+### 單檔版與 OpenCV 交叉測試
+
+單檔版的建置測試會核對腳本 SHA-256、內嵌資源、外部連線限制及各模式的判讀狀態。安裝 Python 依賴後可執行下列指令，分別檢查原生判讀與相同編碼影片的兩種實作。建議使用新的測試目錄。
+
+~~~sh
+python -m pip install -r offline/requirements.txt
+FIXTURE_DIR=build/fixtures node tests/signals.mjs
+PP_FIXTURES=build/fixtures python tests/test_offline.py
+~~~
+
+本次 13 段 H.264 影片的兩版狀態和脈率估計均一致。測試允許 0.5 BPM 的解碼差異。下表為合成測試，無法推論真人測量準確率。
+
+| 輸入 | 段數 | JavaScript 與 OpenCV 結果 |
+| --- | ---: | --- |
+| 注入 54、74、108 BPM | 3 | 53.5、74、108 BPM |
+| 74 BPM，調變幅度減半 | 1 | 73.5 BPM |
+| 75 BPM，穩定或獨立閃爍背景 | 4 | 全部 75 BPM |
+| 只含全畫面亮度閃爍 | 4 | 全部拒判，標記光線干擾 |
+| 靜態影像經 H.264 壓縮 | 1 | 拒判，標記色度變化不足 |
+
 ## 原始碼
 
 | 路徑 | 功能 |
@@ -123,3 +152,7 @@ FIXTURE=/tmp/palmpulse-74.mp4 node tests/signals.mjs
 | `dist/live.js`、`dist/live.css` | 即時相機、影片播放、選區與介面 |
 | `dist/live-analysis.js`、`dist/live-chart.js` | 影格取樣、品質檢查、歷史紀錄、CSV、時間軸與波形 |
 | `tests/live.mjs` | 分區、無效影格、時間窗與匯出測試 |
+| `dist/interpret.js`、`dist/readout.js`、`dist/readout.css` | 本機中文判讀、品質旗標及文字與 JSON 匯出 |
+| `offline/build.mjs`、`offline/package.py` | 建置自含式 HTML 及含合成樣本的套件 |
+| `offline/palmpulse.py`、`signals.py`、`colour.py`、`report.py` | OpenCV 解碼、脈動、色差及本機報告 |
+| `tests/offline.mjs`、`tests/test_offline.py` | 打包檢查、判讀規則與跨版本結果比對 |

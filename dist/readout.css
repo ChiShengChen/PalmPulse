@@ -1,0 +1,29 @@
+.local-note{display:flex;gap:16px;align-items:center;padding:15px 20px;margin-top:16px;--accent:#65ecd5;background:linear-gradient(100deg,#11252b,#101b26 54%);border-color:#25424b}
+.local-note[data-flag=warn],.local-note[data-flag=attention]{--accent:#ffc080;background:linear-gradient(100deg,#28231f,#161e28);border-color:#4e4239}
+.local-note h3{font-size:1rem;color:var(--text);line-height:1.5}
+.local-note p{margin-top:3px;font-size:.9rem;color:#bfcedb;line-height:1.65}
+.local-note .note-icon{color:var(--accent);background:#0b151e99;display:grid;place-items:center;border-radius:12px;width:42px;height:42px;flex:none}
+.note-icon svg{width:23px;height:23px}
+.note-label{color:var(--accent);font-size:.88rem;font-weight:600;margin-right:13px}
+.note-head,.note-actions{display:flex;align-items:center;flex-wrap:wrap}
+.note-actions{margin-left:auto;justify-content:flex-end;flex-wrap:nowrap;gap:9px}
+.local-note button{height:36px;padding:0 13px;font-size:.86rem;gap:6px}
+.local-note button svg{width:15px;height:15px}
+@media(min-width:961px){
+  #pulsePage .local-note{margin-bottom:0}
+  .heading{padding-block:20px}
+  .metrics{min-height:clamp(320px,29vw,392px)}
+  .viewer{min-height:0}
+  .waveform{padding-top:14px;margin-top:14px}
+  .plot{height:clamp(104px,13vh,157px);margin:8px 0}
+  .playbar{min-height:62px}
+}
+@media(max-width:760px){
+  .local-note{flex-wrap:wrap;gap:10px;margin-top:10px;padding:13px 15px;order:3}
+  .note-label{margin-right:10px;font-size:.83rem}.local-note h3{font-size:.91rem}
+  .local-note p{font-size:.83rem}.local-note .note-icon{display:none}
+  .note-actions{width:100%;gap:8px}
+  .note-actions button{flex:1;height:34px}
+  .privacy{display:flex;white-space:nowrap}
+}
+@media(max-width:375px){.privacy{font-size:.73rem}.privacy svg{display:none}.logo{font-size:1.15rem}}

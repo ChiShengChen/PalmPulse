@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="pigment.css">
   <link rel="stylesheet" href="live.css">
+  <link rel="stylesheet" href="readout.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -73,7 +74,11 @@
         </div>
       </aside>
     </section>
-    <div class="notice" id="warning" hidden><i data-icon="info"></i><span id="reason"></span></div>
+    <section class="panel local-note" id="pulseNote" aria-label="本機判讀">
+      <span class="note-icon"><i data-icon="shield"></i></span>
+      <div><div class="note-head"><span class="note-label">本機判讀</span><h3></h3></div><p></p></div>
+      <div class="note-actions"><button class="btn saveText" disabled>判讀文字</button><button class="btn saveJSON" disabled>JSON</button></div>
+    </section>
     <section class="panel waveform" aria-label="脈動波形與播放控制">
       <div class="wavehead">
         <h2><i data-icon="wave"></i>脈動波形</h2>
@@ -121,7 +126,7 @@
           <div class="piclegend"><span>−25</span><div class="eiramp"></div><span>+25</span></div>
         </figure>
         <figure class="panel pic">
-          <figcaption><span class="dotMI"></span>黑色素指數<small>ΔMI</small></figcaption>
+          <figcaption><span class="dotMI"></span>暗度指數<small>ΔMI</small></figcaption>
           <div class="imgslot"><canvas id="picBrown" aria-label="相對暗度分布" tabindex="0"></canvas></div>
           <div class="piclegend"><span>−35</span><div class="miramp"></div><span>+35</span></div>
         </figure>
@@ -146,7 +151,11 @@
           <button class="btn" id="photoCSV"><i data-icon="download"></i>匯出 CSV</button>
         </div>
       </div>
-      <div id="photoNotice" class="notice" hidden><i data-icon="info"></i><span id="photoMsg"></span></div>
+      <section class="panel local-note" id="photoNote" aria-label="本機判讀">
+        <span class="note-icon"><i data-icon="shield"></i></span>
+        <div><div class="note-head"><span class="note-label">本機判讀</span><h3></h3></div><p></p></div>
+        <div class="note-actions"><button class="btn saveText" disabled>判讀文字</button><button class="btn saveJSON" disabled>JSON</button></div>
+      </section>
       <footer><i data-icon="info"></i><span>兩張圖都以 B 區為零點。陰影會影響暗度，RGB 色差無法直接換算成血紅素或黑色素濃度。</span></footer>
     </section>
     <section id="livePage" hidden aria-label="即時紅黑色素">
@@ -225,6 +234,11 @@
         <span class="divider"></span>
         <button id="liveCsv" class="plain" disabled><i data-icon="download"></i>匯出 CSV</button>
       </div>
+      <section class="panel local-note" id="liveNote" aria-label="本機判讀">
+        <span class="note-icon"><i data-icon="shield"></i></span>
+        <div><div class="note-head"><span class="note-label">本機判讀</span><h3></h3></div><p></p></div>
+        <div class="note-actions"><button class="btn saveText" disabled>判讀文字</button><button class="btn saveJSON" disabled>JSON</button></div>
+      </section>
       <footer><i data-icon="info"></i><span>固定相機和手部。曲線顯示 RGB 色差，晃動、陰影與曝光也會造成波動，無法由此推算色素濃度。</span></footer>
     </section>
   </main>

@@ -1,12 +1,15 @@
+import {photoNote} from './interpret.js'
+import {presenter} from './readout.js'
 import {clamp} from './rppg.js'
 import {fields,choosePoints,compare,paintField} from './pigment.js'
 import {canvas,$} from './visuals.js'
 import {download} from './media.js'
 
 const signed=x=>(x>=.05?'+':'')+(Math.abs(x)<.05?0:x).toFixed(1)
-const names=['原始影像','紅斑指數  ΔEI','黑色素指數  ΔMI']
+const names=['原始影像','紅斑指數  ΔEI','暗度指數  ΔMI']
 const demoPoints=()=>[[.655,.18],[.521,.601]]
 export function pigmentUI({notify,palm,getFrame}){
+  const explainPhoto=presenter('photoNote','photo')
   const displays=['picOrig','picRed','picBrown'].map($)
   let images=[],rgba,f,points,summary,radius=.03,active=0,kind='',label='',version=0,drag=null,pending=0
   const text=(id,t)=>{$(id).textContent=t}
@@ -77,7 +80,9 @@ export function pigmentUI({notify,palm,getFrame}){
     if(!f)return
     const {w,h}=f
     summary=compare(f,points,radius)
-    const {a,b,ok,ei,mi,notice}=summary
+    const {a,b,ei,mi}=summary
+    const ok=summary.ok&&!summary.overlap
+    explainPhoto(photoNote(summary,label,points,radius,$('skinOnly').checked,w,h))
     if(repaint){
       for(let j=0;j<2;j++){
         const ctx=images[j+1].getContext('2d'),map=ctx.createImageData(w,h)
@@ -86,7 +91,6 @@ export function pigmentUI({notify,palm,getFrame}){
     }
     draw()
     text('coverage','有效像素 '+Math.round(100*f.count/(w*h))+'%')
-    $('photoNotice').hidden=!notice;text('photoMsg',notice)
     text('scoreE',ok?signed(ei):'—');text('scoreM',ok?signed(mi):'—')
     text('noteE',!ok?'請調整選區':Math.abs(ei)<.05?'兩區顯示值相同':ei>0?'A 比 B 偏紅':'A 的紅度較低')
     text('noteM',!ok?'請調整選區':Math.abs(mi)<.05?'兩區顯示值相同':mi>0?'A 比 B 偏暗':'A 比 B 偏亮')
@@ -153,7 +157,7 @@ export function pigmentUI({notify,palm,getFrame}){
   function filename(ext){return 'PalmPulse-color-'+kind+'-'+Date.now()+'.'+ext}
   function exportCSV(){
     update(true)
-    if(!summary?.ok)return
+    if(!summary?.ok||summary.overlap)return
     const {a,b,ei,mi,notice}=summary
     const headers='source,source_label,width_px,height_px,mask_on,radius_fraction,ax_fraction,ay_fraction,bx_fraction,by_fraction,valid_a,valid_b,a_valid_ratio,b_valid_ratio,delta_ei,delta_mi,log2_luma_ratio,warning'
     const row=[kind,label,f.w,f.h,Number($('skinOnly').checked),radius,...points.flat().map(v=>v.toFixed(6)),a.count,b.count,a.fraction.toFixed(5),b.fraction.toFixed(5),ei.toFixed(5),mi.toFixed(5),summary.light.toFixed(5),notice]
@@ -161,7 +165,7 @@ export function pigmentUI({notify,palm,getFrame}){
   }
   function exportPNG(){
     update(true)
-    if(!summary?.ok)return
+    if(!summary?.ok||summary.overlap)return
     const out=canvas(1600,996),g=out.getContext('2d')
     const say=(str,x,y,size,col='#f3f7fc',bold=false)=>{
       g.fillStyle=col;g.font=(bold?'bold ':'')+size+'px sans-serif';g.fillText(str,x,y)

@@ -1,0 +1,125 @@
+"""Run with python tests/test_offline.py. PP_FIXTURES adds paired MP4/JSON checks."""
+import csv
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import cv2 as cv
+import numpy as np
+
+SOURCE = Path(__file__).resolve().parents[1] / 'offline'
+sys.path.insert(0, str(SOURCE))
+import colour
+import palmpulse
+import signals
+
+POINTS = [[.25, .5], [.75, .5]]
+
+
+def photo():
+    rgb = np.empty((160, 240, 3), np.uint8)
+    rgb[:, :120] = (197, 125, 105)
+    rgb[:, 120:] = (188, 133, 105)
+    return rgb
+
+
+class LocalTests(unittest.TestCase):
+    def test_colour(self):
+        f = colour.fields(photo())
+        a = colour.compare(f, POINTS, .04)
+        b = colour.compare(f, POINTS[::-1], .04)
+        self.assertEqual(a['status'], 'ok')
+        self.assertGreater(a['delta_ei'], 0)
+        self.assertLess(a['delta_mi'], 0)
+        self.assertEqual(a['delta_ei'], -b['delta_ei'])
+        self.assertEqual(a['delta_mi'], -b['delta_mi'])
+        overlap = colour.compare(f, [POINTS[0]]*2, .04)
+        self.assertEqual(overlap['status'], 'overlap')
+        self.assertIsNone(overlap['delta_ei'])
+        for color in (0, 255, 127):
+            rgb = np.full((180, 180, 3), color, np.uint8)
+            self.assertIsNone(colour.compare(colour.fields(rgb), POINTS, .04)['delta_mi'])
+            if color == 127:
+                self.assertEqual(colour.compare(colour.fields(rgb,False), POINTS, .04)['delta_mi'], 0)
+        rgb = photo()
+        rgb[:, :120] //= 2
+        self.assertEqual(colour.compare(colour.fields(rgb), POINTS, .04)['status'], 'lighting')
+
+    def test_trend(self):
+        rows = [(k/10, dict(delta_ei=k, delta_mi=-k, status='ok')) for k in range(101)]
+        self.assertEqual(palmpulse.trend(rows)['delta_ei_change'], 80)
+        self.assertEqual(palmpulse.trend(rows)['delta_mi_change'], -80)
+        self.assertIsNone(palmpulse.trend(rows[:29])['delta_mi_change'])
+        self.assertIsNone(palmpulse.trend(rows[:49]+rows[58:])['delta_mi_change'])
+        rows[70][1]['status'] = 'lighting'
+        self.assertIsNone(palmpulse.trend(rows)['delta_ei_change'])
+        for _, r in rows:
+            r['delta_ei'] = r['delta_mi'] = None
+        self.assertIsNone(palmpulse.trend(rows)['delta_ei_change'])
+
+    def test_flat_and_short(self):
+        rgb = photo()
+        rgb[:30] = 0
+        raw = signals.sample(rgb, 0)
+        frames = [dict(raw, t=i/24, zones=raw['zones']+0.0001*(i%2)) for i in range(300)]
+        self.assertEqual(signals.analyze(frames[:90])[0]['status'], 'short')
+        info, wave = signals.analyze(frames)
+        self.assertEqual(info['status'], 'flat')
+        self.assertIsNone(info['bpm'])
+        self.assertIsNone(wave)
+
+    def test_cli_and_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp)/'input'
+            src.mkdir()
+            dest = Path(tmp)/'results'
+            for name, data in [('手掌&測試', photo()), ('遮擋', np.zeros_like(photo()))]:
+                (src/(name+'.png')).write_bytes(cv.imencode('.png',data[:,:,::-1])[1].tobytes())
+            cmd = [sys.executable, str(SOURCE/'palmpulse.py'), str(src), '-o', str(dest),
+                   '--a', '.25', '.50', '--b', '.75', '.50']
+            for _ in range(2):
+                subprocess.run(cmd, cwd=tmp, check=True, capture_output=True)
+            self.assertEqual(len(list(dest.iterdir())), 4)
+            folder = dest/'手掌&測試'
+            self.assertEqual({f.name for f in folder.iterdir()},
+                             {'report.html','series.csv','result.json','source.png','darkness.png','erythema.png'})
+            data = json.loads((folder/'result.json').read_text(encoding='utf8'))
+            self.assertIsNone(data['pulse'])
+            self.assertEqual(data['colour']['status'],'ok')
+            html = (folder/'report.html').read_text(encoding='utf8')
+            self.assertNotIn('<script',html)
+            self.assertIn('手掌&amp;測試',html)
+            self.assertEqual(html.count('src="data:image/png;base64,'),3)
+            with (dest/'遮擋'/'series.csv').open(encoding='utf-8-sig') as fp:
+                row = next(csv.DictReader(fp))
+                self.assertEqual(row['delta_ei'], '')
+                self.assertEqual(row['colour_status'], 'invalid_ab')
+
+    @unittest.skipUnless(os.environ.get('PP_FIXTURES'), 'Run JS fixtures first for the cross-check')
+    def test_js_agreement(self):
+        folder = Path(os.environ['PP_FIXTURES'])
+        clips = sorted(folder.glob('*.mp4'))
+        self.assertGreaterEqual(len(clips),13)
+        for path in clips:
+            with self.subTest(clip=path.name):
+                reference = json.loads(path.with_suffix('.json').read_text(encoding='utf8'))
+                info, samples, wave, _ = palmpulse.analyze_file(path, [[.655,.18],[.5,.55]], .035)
+                pulse = info['pulse']
+                self.assertEqual(pulse['status'], reference['status'])
+                self.assertEqual(len(samples), pulse['frames'])
+                if reference['bpm'] is None:
+                    self.assertIsNone(pulse['bpm'])
+                    self.assertIsNone(wave)
+                else:
+                    self.assertAlmostEqual(pulse['bpm'], reference['bpm'], delta=.5)
+                    self.assertEqual(len(wave), len(samples))
+                    self.assertTrue(np.isfinite(wave).all())
+                print(path.name, 'JS', reference['bpm'], 'OpenCV', pulse['bpm'], pulse['status'], flush=True)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

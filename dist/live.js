@@ -1,3 +1,5 @@
+import {seriesNote} from './interpret.js'
+import {presenter} from './readout.js'
 import {$,canvas} from './visuals.js'
 import {icon} from './icons.js'
 import {clamp} from './rppg.js'
@@ -18,6 +20,7 @@ const startCapture=facing=>navigator.mediaDevices.getUserMedia({
 })
 
 export function createLive({palm,requestCamera=startCapture}){
+  const explainLive=presenter('liveNote','live')
   const history=new History()
   const raw=canvas(2,2),read=raw.getContext('2d',{willReadFrequently:true})
   const screen=$('liveCanvas'),output=screen.getContext('2d')
@@ -65,6 +68,7 @@ export function createLive({palm,requestCamera=startCapture}){
     put('liveMname',diff?'暗度差':prefix+'暗度')
     put('liveEshort',diff?'ΔEI':'EI');put('liveMshort',diff?'ΔMI':'MI')
     const stale=running&&performance.now()-lastNew>1000
+    explainLive(seriesNote(rows,channel,modes[source]||'未載入影像',period,stale))
     const warning=warnings(r,channel)
     for(const [ch,key,tint]of [[0,'e','#ff8296'],[1,'m','#f4b373']]){
       const s=trend($(key+'Trend'),rows,channel,ch,period,tint,running&&!stale)

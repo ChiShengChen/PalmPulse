@@ -1,3 +1,5 @@
+import {pulseNote} from './interpret.js'
+import {presenter} from './readout.js'
 import {createLive} from './live.js'
 import {pigmentUI} from './pigment-view.js'
 import {icon} from './icons.js'
@@ -5,6 +7,7 @@ import {$,clock,demoData,renderPair,renderWave,renderMini,report,limits} from '.
 import {clamp, analyze} from './rppg.js'
 import {download,csvString,loadVideo,scan,sampler,release,mimeType} from './media.js'
 
+const explainPulse=presenter('pulseNote','pulse')
 const palm=new Image(),demo=demoData()
 let result=demo,source=palm,pos=12,span=8,playing=false,frame=0,last=0,zoomId='raw'
 let action=null,recording=null,stream=null,camId=0,facing='environment',exporting=null,toastTimer
@@ -33,7 +36,7 @@ function setMode(mode){
   else draw()
 }
 function changeView(mode){
-  history.replaceState(null,'','#'+mode)
+  try{history.replaceState(null,'','#'+mode)}catch{location.hash=mode}
   setMode(mode)
 }
 $('goLive').onclick=()=>changeView('live')
@@ -106,6 +109,7 @@ function show(r,s){
   pause()
   if(!result.demo && source!==s)release(source)
   source=s;result=r
+  explainPulse(pulseNote(r))
   document.body.toggleAttribute('data-demo',!!r.demo)
   $('reset').hidden=!!r.demo
   setText('source',r.demo?'模擬範例':'本機影片')
@@ -114,7 +118,6 @@ function show(r,s){
   setText('fps',Number(r.fs.toFixed(1)))
   setText('grade',r.quality)
   $('quality').className=r.quality==='良好'?'':r.quality==='普通'?'fair':'weak'
-  $('warning').hidden=!r.reason;setText('reason',r.reason||'')
   $('noMap').hidden=!!r.bpm
   $('opacity').disabled=!r.bpm
   setText('desc',!r.zones?'無可用波形':('一二三四五'[r.zones-1]+'區合成 · 相對值'))

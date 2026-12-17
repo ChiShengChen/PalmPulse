@@ -168,6 +168,18 @@ export function analyze(frames,duration){
   const shift=good.map(f=>Math.hypot((f.cx-good[0].cx)/W,(f.cy-good[0].cy)/H))
   const area=frames.map(f=>f.cover)
   if(quantile(jitter,.9)>.023||quantile(shift,.9)>.13||quantile(area,.9)/quantile(area,.1)>1.45)return fail('motion')
+  // Nearly frozen H.264 frames can leave a periodic residue after POS.
+  // Use changes in the original 8-bit zone means, before normalization.
+  const changes=[]
+  for(let i=1;i<n;i++){
+    const a=frames[i-1],b=frames[i]
+    let delta=0,count=0
+    for(let z=0;z<5;z++)if(a.weights[z]>=60&&b.weights[z]>=60){
+      for(let c=z*3;c<z*3+3;c++){delta+=abs(a.zones[c]-b.zones[c]);count++}
+    }
+    if(count)changes.push(delta/count)
+  }
+  if(!changes.length||quantile(changes,.75)<.002)return fail('flat')
   const waves=[]
   for(let z=0;z<5;z++){
     if(frames.filter(f=>f.weights[z]>=60).length<n*.9)continue

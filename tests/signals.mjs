@@ -1,6 +1,7 @@
 import {extract, analyze, skin} from '../dist/rppg.js'
 import {spawnSync} from 'node:child_process'
-import {writeFileSync} from 'node:fs'
+import {writeFileSync,mkdirSync} from 'node:fs'
+import {join} from 'node:path'
 import {strict as assert} from 'node:assert'
 const size=180,bytes=size*size*4,fps=24,length=15
 function ffmpeg(args,input){
@@ -28,7 +29,7 @@ function trial(bpm,mode,encoded=false,{flicker=0,gray=false,random=defaultNoise}
       const noise=mode==='noise'?7:mode==='static'?0:2
       for(let c=0;c<3;c++){
         const base=gray&&!mask?90:image[j+c]
-        const val=base*light*(1+a*[.25,1,.45][c])+random()*noise
+        const val=base*light*(1+a*[.25,1,.45][c]*(mode==='weak' ? .5 : 1))+random()*noise
         raw[id+c]=Math.min(255,Math.max(0,Math.round(val)))
       }
       raw[id+3]=255
@@ -37,7 +38,11 @@ function trial(bpm,mode,encoded=false,{flicker=0,gray=false,random=defaultNoise}
   let video=raw
   if(encoded){
     const clip=ffmpeg(['-f','rawvideo','-pix_fmt','rgba','-s','180x180','-r',String(fps),'-i','-','-an','-vcodec','libx264','-threads','2','-crf','16','-pix_fmt','yuv420p','-movflags','frag_keyframe+empty_moov','-f','mp4','-'],raw)
-    if(process.env.FIXTURE&&bpm===74)writeFileSync(process.env.FIXTURE,clip)
+    if(process.env.FIXTURE&&bpm===74&&mode==='pulse')writeFileSync(process.env.FIXTURE,clip)
+    if(process.env.FIXTURE_DIR){
+      mkdirSync(process.env.FIXTURE_DIR,{recursive:true})
+      writeFileSync(join(process.env.FIXTURE_DIR,[mode,bpm,flicker].join('-')+'.mp4'),clip)
+    }
     video=ffmpeg(['-i','-','-pix_fmt','rgba','-f','rawvideo','-'],clip)
   }
   const frames=[]
@@ -46,6 +51,10 @@ function trial(bpm,mode,encoded=false,{flicker=0,gray=false,random=defaultNoise}
     frames.push(extract(video.subarray(bytes*k,bytes*(k+1)),size,size,k/fps))
   }
   const result=analyze(frames,length)
+  if(encoded&&process.env.FIXTURE_DIR){
+    const path=join(process.env.FIXTURE_DIR,[mode,bpm,flicker].join('-')+'.json')
+    writeFileSync(path,JSON.stringify({bpm:result.bpm,status:result.code||'ok'}))
+  }
   const count=result.frames[150].local?.filter(v=>v!==0).length
   console.log(mode,flicker?'flicker='+flicker:'',encoded?'H.264':'RGBA',bpm,'=>',result.bpm??result.code,result.quality,'active blocks',count||0)
   return result
@@ -76,5 +85,11 @@ for(const flicker of [0,110,150,156]){
   const r=trial(75,'background',true,{flicker,random:noiseSource(137)})
   assert.ok(r.bpm!=null&&Math.abs(r.bpm-75)<1.5,'Lost the 75 BPM pulse at background rate '+flicker)
 }
+// A flat-frame veto must reject frozen video but preserve the weaker pulse.
+const frozen=trial(0,'static',true,{random:noiseSource(137)})
+assert.equal(frozen.bpm,null)
+assert.equal(frozen.code,'flat')
+const weak=trial(74,'weak',true,{random:noiseSource(137)})
+assert.ok(weak.bpm!=null&&Math.abs(weak.bpm-74)<1.5)
 assert.equal(analyze([],0).code,'short')
 assert.equal(failures,0)
