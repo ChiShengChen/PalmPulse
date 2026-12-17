@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#090e14">
-  <meta name="description" content="在本機觀察手掌 rPPG 訊號，或比較同一張照片中兩處皮膚的相對泛紅與暗度。">
+  <meta name="description" content="在本機觀察手掌 rPPG 訊號，以相機、影片或照片比較兩處皮膚的相對泛紅與暗度。">
   <title>PalmPulse · 手掌脈動影像</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="pigment.css">
+  <link rel="stylesheet" href="live.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -18,6 +19,7 @@
       <nav class="modes" aria-label="分析模式">
         <button id="goPulse" aria-pressed="true" aria-controls="pulsePage"><i data-icon="wave"></i>手掌脈動</button>
         <button id="goPigment" aria-pressed="false" aria-controls="pigmentPage"><i data-icon="layers"></i>紅黑色素</button>
+        <button id="goLive" aria-pressed="false" aria-controls="livePage"><i data-icon="video"></i>即時色差</button>
       </nav>
       <div class="header-tools">
         <span class="privacy"><i data-icon="shield"></i>本機處理</span>
@@ -147,10 +149,100 @@
       <div id="photoNotice" class="notice" hidden><i data-icon="info"></i><span id="photoMsg"></span></div>
       <footer><i data-icon="info"></i><span>兩張圖都以 B 區為零點。陰影會影響暗度，RGB 色差無法直接換算成血紅素或黑色素濃度。</span></footer>
     </section>
+    <section id="livePage" hidden aria-label="即時紅黑色素">
+      <div class="heading">
+        <div class="titleline"><h1>即時紅黑色素</h1><span id="liveBadge" class="mode"><b></b><span id="liveSource">模擬訊號</span></span></div>
+        <div class="actions">
+          <button class="btn square" id="liveDemo" title="載入模擬訊號" aria-label="載入模擬訊號" hidden><i data-icon="reset"></i></button>
+          <button class="btn" id="liveUpload"><i data-icon="upload"></i>匯入影片</button>
+          <button class="btn primary" id="liveCamera"><i data-icon="video"></i><span id="liveCameraText">啟動相機</span></button>
+        </div>
+      </div>
+      <input type="file" id="liveFile" accept="video/*,.mov,.m4v,.webm,.mp4" hidden>
+      <div class="notice" id="liveError" hidden><i data-icon="info"></i><span id="liveErrMsg"></span></div>
+      <div class="monitor">
+        <div class="panel livePreview">
+          <div class="liveRow livePreviewHead">
+            <h2><i data-icon="focus"></i>取樣區域</h2>
+            <div class="times" role="group" aria-label="影像圖層">
+              <button data-layer="0" aria-pressed="true">原圖</button>
+              <button data-layer="1" aria-pressed="false">紅斑</button>
+              <button data-layer="2" aria-pressed="false">暗度</button>
+            </div>
+          </div>
+          <div class="imgslot liveImage">
+            <canvas id="liveCanvas" tabindex="0" aria-label="即時影像，拖曳 A 與 B 圓圈以調整取樣區域"></canvas>
+            <button id="liveFlip" class="icon" title="切換鏡頭" aria-label="切換鏡頭" hidden><i data-icon="flip"></i></button>
+            <span id="liveImageTag">模擬影像</span>
+            <p id="liveBlank" hidden>等待影像</p>
+          </div>
+          <div class="liveSettings">
+            <div class="liveRow">
+              <div class="pick" role="group" aria-label="要移動的選區">
+                <button id="liveA" aria-pressed="true"><b>A</b>待測區</button><button id="liveB" aria-pressed="false"><b>B</b>參考區</button>
+              </div>
+              <button class="icon" title="重新選取兩區" aria-label="重新選取兩區" id="liveReset"><i data-icon="focus"></i></button>
+            </div>
+            <label class="liveRow sizeLine" for="liveRadius">取樣半徑<input type="range" id="liveRadius" min="2" max="10" step=".5" value="3.5"><output id="liveSize" for="liveRadius">3.5%</output></label>
+            <div class="liveRow liveMask"><label><input type="checkbox" id="liveMask" checked>限近似膚色</label><span>拖曳圓圈調整位置</span></div>
+          </div>
+        </div>
+        <div class="panel liveReadout">
+          <div class="liveRow traceHead">
+            <h2><i data-icon="wave"></i>即時波形</h2>
+            <div class="times" role="group" aria-label="波形來源">
+              <button data-view="a" aria-pressed="false">A 區</button>
+              <button data-view="b" aria-pressed="false">B 區</button>
+              <button data-view="diff" aria-pressed="true">A − B</button>
+            </div>
+          </div>
+          <section class="liveChannel redLive">
+            <div class="liveRow measurement">
+              <div><div class="metricName"><span class="dotEI"></span><span id="liveEname">泛紅差</span><small id="liveEshort">ΔEI</small></div>
+              <strong id="liveE">—</strong></div>
+              <div class="extremes"><div class="amplitude"><span>峰谷差</span><b id="eAmp">—</b></div><span id="eRange"></span></div>
+            </div>
+            <canvas id="eTrend" aria-label="紅斑指數隨時間的變化"></canvas>
+          </section>
+          <section class="liveChannel amberLive">
+            <div class="liveRow measurement">
+              <div><div class="metricName"><span class="dotMI"></span><span id="liveMname">暗度差</span><small id="liveMshort">ΔMI</small></div>
+              <strong id="liveM">—</strong></div>
+              <div class="extremes"><div class="amplitude"><span>峰谷差</span><b id="mAmp">—</b></div><span id="mRange"></span></div>
+            </div>
+            <canvas id="mTrend" aria-label="暗度指數隨時間的變化"></canvas>
+          </section>
+          <div class="liveRow liveSpan"><div class="times" role="group" aria-label="即時時間範圍">
+            <button data-period="10" aria-pressed="true">10 秒</button><button data-period="30" aria-pressed="false">30 秒</button><button data-period="60" aria-pressed="false">60 秒</button>
+          </div><span id="liveRate">— Hz</span></div>
+        </div>
+      </div>
+      <div class="liveRow liveBar panel">
+        <button id="livePause" class="play" aria-label="暫停" title="暫停"><i data-icon="pause"></i></button>
+        <span id="liveTime">00:00</span>
+        <div id="liveState"><b></b><span id="liveQuality">等待取樣</span></div>
+        <button id="liveClear" class="plain"><i data-icon="reset"></i>清除紀錄</button>
+        <span class="divider"></span>
+        <button id="liveCsv" class="plain" disabled><i data-icon="download"></i>匯出 CSV</button>
+      </div>
+      <footer><i data-icon="info"></i><span>固定相機和手部。曲線顯示 RGB 色差，晃動、陰影與曝光也會造成波動，無法由此推算色素濃度。</span></footer>
+    </section>
   </main>
   <div class="drop" hidden id="drop"><i data-icon="upload"></i><span id="dropText">放開以匯入影片</span></div>
   <dialog id="helpbox" class="modal">
     <div class="dhead"><h2><i data-icon="help"></i>使用說明</h2><button class="icon" data-close aria-label="關閉"><i data-icon="x"></i></button></div>
+    <div class="scroll" id="liveHelp" hidden>
+      <h3>立即觀察</h3>
+      <p>按「啟動相機」後即可看見兩條曲線，也可以匯入影片，依原速觀察波動。初始的模擬訊號來自合成手掌的顏色變化，僅供熟悉操作。切換來源會清除原本的曲線。</p>
+      <h3>選擇比較方式</h3>
+      <p>用圓圈標記 A 待測區和 B 參考區，盡量選相近的受光面。點上方的 A 區或 B 區可單獨查看該區的紅斑指數 EI 和暗度指數 MI。選 A − B 可顯示同一時刻的兩區差值。峰谷差是目前視窗內有效樣本的最大值減最小值。</p>
+      <p>區域固定在畫面座標，不會追蹤移動的手指。移動圓圈、改變半徑或切換膚色篩選會重開一段紀錄。請先匯出需要的資料。時間範圍、曲線來源和顯示圖層可隨時切換，不會清除紀錄。</p>
+      <h3>讀值與品質</h3>
+      <p>每次以新影格的有效像素中位數計算。EI = 100 log₁₀(R/G)，MI = −100 log₁₀(R)，其中 R、G 是近似線性化的紅、綠通道。兩條線會各自調整縱軸，左側刻度顯示範圍。數值為影像指標，不能解讀為色素含量或百分比。</p>
+      <p>深色背景、反光、過曝和遮擋可能使有效像素不足，曲線會留白。A、B 重疊時不計算差值。鏡頭自動曝光、白平衡、陰影和晃動也會產生起伏。短時間的暗度波動不能證明黑色素增加或消退。</p>
+      <h3>資料保留</h3>
+      <p>每秒最多取樣約 12 次，實際速率依裝置而定。CSV 會匯出最近 10 分鐘內的時間、A 和 B 指數、差值、有效比例及狀態。即時模式不錄影、不錄音，也不上傳資料。暫停相機會關閉鏡頭，重新啟動會開新紀錄。切換分頁或將畫面移到背景也會關閉相機，保留最後讀值。重新整理頁面會清除紀錄。</p>
+    </div>
     <div class="scroll" id="pigmentHelp" hidden>
       <h3>選擇兩個區域</h3>
       <p>對準皮膚拍照或匯入一張照片。也可先在手掌脈動模式匯入影片，停在想分析的時間點，再按「使用目前影格」。切換分析模式會保留兩邊的內容。</p>

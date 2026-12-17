@@ -1,3 +1,4 @@
+import {createLive} from './live.js'
 import {pigmentUI} from './pigment-view.js'
 import {icon} from './icons.js'
 import {$,clock,demoData,renderPair,renderWave,renderMini,report,limits} from './visuals.js'
@@ -8,30 +9,36 @@ const palm=new Image(),demo=demoData()
 let result=demo,source=palm,pos=12,span=8,playing=false,frame=0,last=0,zoomId='raw'
 let action=null,recording=null,stream=null,camId=0,facing='environment',exporting=null,toastTimer
 const mime=mimeType()
+const realtime=createLive({palm})
 let pigmentMode=false
 const colors=pigmentUI({notify:tell,palm,getFrame:()=>{
   if(result.demo||source.readyState<2||source.seeking)return null
   pair()
   return {el:$('raw'),time:clock(pos)}
 }})
-function setMode(color){
+const currentMode=()=>location.hash==='#live'?'live':location.hash==='#pigment'?'pigment':'pulse'
+function setMode(mode){
   pause()
-  pigmentMode=color
-  $('goPigment').setAttribute('aria-pressed',String(color))
-  $('goPulse').setAttribute('aria-pressed',String(!color))
-  $('pulsePage').hidden=$('pulseHelp').hidden=color
-  $('pigmentPage').hidden=$('pigmentHelp').hidden=!color
-  setText('dropText',color?'放開以匯入照片':'放開以匯入影片')
-  document.title=color?'PalmPulse · 紅黑色素分析':'PalmPulse · 手掌脈動影像'
-  if(color)colors.open()
+  const live=mode==='live'
+  pigmentMode=mode==='pigment'
+  if(!live)realtime.close()
+  for(const [tab,id] of [['Pulse','pulse'],['Pigment','pigment'],['Live','live']]){
+    $('go'+tab).setAttribute('aria-pressed',String(mode===id))
+    $(id+'Page').hidden=$(id+'Help').hidden=mode!==id
+  }
+  setText('dropText',pigmentMode?'放開以匯入照片':'放開以匯入影片')
+  document.title='PalmPulse · '+(live?'即時紅黑色素':pigmentMode?'紅黑色素分析':'手掌脈動影像')
+  if(live)realtime.open()
+  else if(pigmentMode)colors.open()
   else draw()
 }
-function changeView(color){
-  history.replaceState(null,'',color?'#pigment':'#pulse')
-  setMode(color)
+function changeView(mode){
+  history.replaceState(null,'','#'+mode)
+  setMode(mode)
 }
-$('goPigment').onclick=()=>changeView(true)
-$('goPulse').onclick=()=>changeView(false)
+$('goLive').onclick=()=>changeView('live')
+$('goPigment').onclick=()=>changeView('pigment')
+$('goPulse').onclick=()=>changeView('pulse')
 $('photoOpen').onclick=()=>choose('photoInput')
 $('photoCamera').onclick=()=>{openBox('capture');prepareCamera()}
 const dialog=()=>document.querySelector('dialog[open]')
@@ -172,7 +179,7 @@ $('plot').onpointerdown=e=>{
 $('plot').onpointermove=movePlot
 $('plot').onlostpointercapture=()=>plotDrag=null
 document.addEventListener('keydown',e=>{
-  if(pigmentMode||e.ctrlKey||e.metaKey||e.altKey||dialog()&&dialog()!==$('zoom')||['INPUT','SELECT'].includes(e.target.tagName))return
+  if(!$('livePage').hidden||pigmentMode||e.ctrlKey||e.metaKey||e.altKey||dialog()&&dialog()!==$('zoom')||['INPUT','SELECT'].includes(e.target.tagName))return
   if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(pos+(e.key==='ArrowRight'?1:-1))}
 })
@@ -235,7 +242,7 @@ document.addEventListener('dragover',e=>e.preventDefault())
 document.addEventListener('dragleave',()=>{enter=Math.max(enter-1,0);if(!enter)$('drop').hidden=true})
 document.addEventListener('drop',e=>{
   e.preventDefault();enter=0;$('drop').hidden=true
-  if(!dialog())(pigmentMode?colors.importPhoto:importClip)(e.dataTransfer.files[0])
+  if(!dialog())(!$('livePage').hidden?realtime.importVideo:pigmentMode?colors.importPhoto:importClip)(e.dataTransfer.files[0])
 })
 
 // A camera stream only exists while the capture dialog is open.
@@ -436,7 +443,7 @@ palm.onload=()=>{if(result.demo)draw()}
 palm.onerror=()=>tell('範例無法載入。仍可匯入影片。')
 palm.src='palm.webp'
 
-if(location.hash==='#pigment')setMode(true)
+if(currentMode()!=='pulse')setMode(currentMode())
 window.addEventListener('hashchange',()=>{
-  if(!dialog())setMode(location.hash==='#pigment')
+  if(!dialog())setMode(currentMode())
 })

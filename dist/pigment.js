@@ -10,10 +10,13 @@ export const mapLimit=[25,35]
 export function indices(r,g){
   return [100*Math.log10(r/g),-100*Math.log10(r)]
 }
-export function fields(rgba,w,h,mask=true){
-  const n=w*h,ei=new Float32Array(n),mi=new Float32Array(n)
-  const light=new Float32Array(n),valid=new Uint8Array(n)
-  const logs=Float64Array.from(linear,x=>x>0?100*Math.log10(x):0)
+const logs=Float64Array.from(linear,x=>x>0?100*Math.log10(x):0)
+export function fields(rgba,w,h,mask=true,buffer=null){
+  const n=w*h
+  const {ei,mi,light,valid}=buffer?.w===w&&buffer.h===h?buffer:{
+    ei:new Float32Array(n),mi:new Float32Array(n),light:new Float32Array(n),valid:new Uint8Array(n)
+  }
+  valid.fill(0)
   let count=0
   for(let k=0,i=0;i<n;i++,k+=4){
     const r=rgba[k],g=rgba[k+1],b=rgba[k+2]
@@ -54,7 +57,7 @@ export function compare(f,points,radius){
   if(!a.ok||!b.ok)return {a,b,ok:false,notice:(!a.ok&&!b.ok?'A、B':(!a.ok?'A':'B'))+' 區有效像素不足。請移到光線均勻的皮膚，或檢查膚色篩選。'}
   const light=Math.log2(a.light/b.light)
   const notice=overlap?'兩區重疊，請移開其中一區以比較不同位置。':Math.abs(light)>.55?'兩區亮度相差較大，暗度差可能來自陰影。請選擇光線相近的位置。':''
-  return {a,b,ok:true,ei:a.ei-b.ei,mi:a.mi-b.mi,light,notice}
+  return {a,b,ok:true,ei:a.ei-b.ei,mi:a.mi-b.mi,light,notice,overlap}
 }
 export function choosePoints(f,radius){
   const chosen=[]
