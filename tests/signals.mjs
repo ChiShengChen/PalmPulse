@@ -20,8 +20,8 @@ function trial(bpm,mode,encoded=false){
     for(let i=0;i<bytes;i+=4){
       const j=(i+4*shift+bytes)%bytes,id=k*bytes+i
       const mask=skinMask[j/4]
-      const a=mode==='static'||mode==='noise'?0:(mask||mode==='light'||mode==='dark')?p*.009:0
-      const light=mode==='dark'?.05:1
+      const a=mode==='static'||mode==='noise'||mode==='flicker'?0:(mask||mode==='light'||mode==='dark')?p*.009:0
+      const light=mode==='dark'?.05:mode==='flicker'?1+.03*Math.sin(q):1
       const noise=mode==='noise'?7:mode==='static'?0:2
       for(let c=0;c<3;c++){
         const val=image[j+c]*light*(1+a*[.25,1,.45][c])+random()*noise
@@ -47,7 +47,7 @@ function trial(bpm,mode,encoded=false){
   return result
 }
 let failures=0
-for(const [bpm,mode,encoded] of [[74,'pulse',true],[54,'pulse',true],[108,'pulse',true],[144,'dropped',false],[74,'static',false],[74,'noise',false],[85,'dark',false],[74,'light',false],[76,'moving',false]]){
+for(const [bpm,mode,encoded] of [[74,'pulse',true],[54,'pulse',true],[108,'pulse',true],[144,'dropped',false],[74,'static',false],[74,'noise',false],[85,'dark',false],[74,'light',false],[75,'flicker',true],[76,'moving',false]]){
   const r=trial(bpm,mode,encoded)
   try{
     if(['pulse','dropped'].includes(mode)){

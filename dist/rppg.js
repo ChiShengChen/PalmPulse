@@ -64,7 +64,10 @@ export function extract(data,w,h,time){
     }
   }
   return {time,W,H,cx,cy,cover:sum/(w*h),light:light/(w*h),zones,weights,mask,map,
-    bg:bgCount>L*.06&&bgR>0&&bgB>0?Math.log(2*bgG/(bgR+bgB)):NaN}
+    bg:bgCount>L*.06&&bgR>0&&bgB>0?Math.log(2*bgG/(bgR+bgB)):NaN,
+    // Brightness of the same reference. Chroma alone misses flicker that dims
+    // all three channels together.
+    bgLight:bgCount>L*.06?Math.log((bgR+bgG+bgB)/(3*bgCount)):NaN}
 }
 
 function uniform(frames,n,read){
@@ -187,12 +190,16 @@ export function analyze(frames,duration){
   const late=spectrum(result.signal.subarray(Math.round(n*.44)),fs)
   result.stats={...spec,agree,early:early.bpm,late:late.bpm}
   if(agree<3||spec.fraction<.24||spec.ratio<1.55||abs(early.bpm-bpm)>10||abs(late.bpm-bpm)>10)return fail('unstable')
-  for(const field of ['bg','cx','cy','cover']){
+  for(const field of ['bg','bgLight','cx','cy','cover']){
     if(frames.filter(f=>Number.isFinite(f[field])).length<n*.9)continue
     const raw=band(uniform(frames,n,f=>f[field]),fs)
-    if(rms(raw)<({bg:.00035,cx:.065,cy:.065,cover:.002})[field])continue
+    if(rms(raw)<({bg:.00035,bgLight:.002,cx:.065,cy:.065,cover:.002})[field])continue
     const ref=spectrum(robust(raw),fs)
-    if(abs(ref.bpm-bpm)<3.5 && ref.fraction>.24)return fail(field==='bg'?'light':'motion')
+    // Compression turns a brightness change into a chroma residue on skin at
+    // the same rate or its second harmonic, so the brightness reference also
+    // vetoes a pulse estimate at twice or half its own rate.
+    const rates=field==='bgLight'?[1,2,.5]:[1]
+    if(ref.fraction>.24 && rates.some(k=>abs(ref.bpm*k-bpm)<3.5))return fail(field.startsWith('bg')?'light':'motion')
   }
   result.quality=agree>=4&&spec.fraction>.48&&spec.ratio>2.4&&quantile(jitter,.9)<.012?'良好':'普通'
   result.bpm=bpm
