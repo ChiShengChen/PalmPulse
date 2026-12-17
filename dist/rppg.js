@@ -1,6 +1,7 @@
 // Pure signal-processing code. No DOM, network or persistent storage.
 export const clamp=(x,a,b)=>Math.min(b,Math.max(a,x))
 const TAU=Math.PI*2, abs=Math.abs, sq=x=>x*x
+const MIN_BPM=45,MAX_BPM=180,REF_TOLERANCE=3.5
 const mean=a=>a.reduce((s,x)=>s+x,0)/Math.max(1,a.length)
 const rms=a=>Math.sqrt(a.reduce((s,x)=>s+x*x,0)/Math.max(1,a.length))
 const quantile=(a,f)=>{const b=Array.from(a).sort((x,y)=>x-y);return b[Math.floor(f*(b.length-1))]||0}
@@ -56,7 +57,7 @@ export function extract(data,w,h,time){
     for(let m=0;m<3;m++)zones[3*z+m]+=sums[k+m]
   }
   for(let z=0;z<5;z++)if(weights[z])for(let k=0;k<3;k++)zones[3*z+k]/=weights[z]
-  // A non-skin reference is used only to veto coherent color flicker.
+  // Use non-skin blocks to check both chromatic and achromatic flicker.
   for(let i=0;i<L;i++)if(!count[i]){
     const k=4*((5*Math.floor(i/W)+2)*w+5*(i%W)+2)
     if(data[k+1]>25&&data[k+1]<239){
@@ -64,7 +65,10 @@ export function extract(data,w,h,time){
     }
   }
   return {time,W,H,cx,cy,cover:sum/(w*h),light:light/(w*h),zones,weights,mask,map,
-    bg:bgCount>L*.06&&bgR>0&&bgB>0?Math.log(2*bgG/(bgR+bgB)):NaN}
+    bg:bgCount>L*.06&&bgR>0&&bgB>0?Math.log(2*bgG/(bgR+bgB)):NaN,
+    // Brightness of the same reference. Chroma alone misses flicker that dims
+    // all three channels together.
+    bgLight:bgCount>L*.06?Math.log((bgR+bgG+bgB)/(3*bgCount)):NaN}
 }
 
 function uniform(frames,n,read){
@@ -116,11 +120,11 @@ function robust(x){
   const m=quantile(x,.5),s=quantile(x.map(v=>abs(v-m)),.5)*1.4826+1e-8
   return x.map(v=>clamp((v-m)/s,-3.5,3.5))
 }
-function spectrum(x,fs){
+function spectrum(x,fs,low=MIN_BPM){
   const y=x.map((v,i)=>v*(.5-.5*Math.cos(TAU*i/(x.length-1))))
   const power=[]
   let best=0,peak=0
-  for(let bpm=45;bpm<=180;bpm+=.5){
+  for(let bpm=low;bpm<=MAX_BPM;bpm+=.5){
     const phase=TAU*bpm/(60*fs),cs=Math.cos(phase),sn=Math.sin(phase)
     let re=0,im=0,c=1,s=0
     for(let i=0;i<y.length;i++){
@@ -135,7 +139,7 @@ function spectrum(x,fs){
   let near=0,total=0,other=0
   for(let k=0;k<power.length;k++){
     total+=power[k]
-    if(abs(45+k*.5-best)<=margin)near+=power[k]
+    if(abs(low+k*.5-best)<=margin)near+=power[k]
     else other=Math.max(other,power[k])
   }
   return {bpm:best,fraction:near/(total+1e-20),ratio:peak/(other+1e-20)}
@@ -187,12 +191,19 @@ export function analyze(frames,duration){
   const late=spectrum(result.signal.subarray(Math.round(n*.44)),fs)
   result.stats={...spec,agree,early:early.bpm,late:late.bpm}
   if(agree<3||spec.fraction<.24||spec.ratio<1.55||abs(early.bpm-bpm)>10||abs(late.bpm-bpm)>10)return fail('unstable')
-  for(const field of ['bg','cx','cy','cover']){
+  for(const field of ['bg','bgLight','cx','cy','cover']){
     if(frames.filter(f=>Number.isFinite(f[field])).length<n*.9)continue
     const raw=band(uniform(frames,n,f=>f[field]),fs)
-    if(rms(raw)<({bg:.00035,cx:.065,cy:.065,cover:.002})[field])continue
-    const ref=spectrum(robust(raw),fs)
-    if(abs(ref.bpm-bpm)<3.5 && ref.fraction>.24)return fail(field==='bg'?'light':'motion')
+    if(rms(raw)<({bg:.00035,bgLight:.002,cx:.065,cy:.065,cover:.002})[field])continue
+    // Compression can put the second harmonic of a slow brightness change
+    // in the pulse band. Extend only the brightness search to half MIN_BPM.
+    const brightness=field==='bgLight'
+    const ref=spectrum(robust(raw),fs,brightness?MIN_BPM/2:MIN_BPM)
+    const sameRate=abs(ref.bpm-bpm)<REF_TOLERANCE
+    // A faster background at twice the pulse rate alone cannot establish
+    // that the slower pulse is an artifact.
+    const harmonic=brightness&&abs(2*ref.bpm-bpm)<REF_TOLERANCE
+    if(ref.fraction>.24&&(sameRate||harmonic))return fail(field==='bg'||brightness?'light':'motion')
   }
   result.quality=agree>=4&&spec.fraction>.48&&spec.ratio>2.4&&quantile(jitter,.9)<.012?'良好':'普通'
   result.bpm=bpm
