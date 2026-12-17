@@ -4,16 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#090e14">
-  <meta name="description" content="從手掌影片觀察 rPPG 訊號，比較脈動疊圖與合成波形。影片由瀏覽器在本機處理。">
+  <meta name="description" content="在本機觀察手掌 rPPG 訊號，或比較同一張照片中兩處皮膚的相對泛紅與暗度。">
   <title>PalmPulse · 手掌脈動影像</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="pigment.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
   <header class="top">
     <div class="wrap topline">
       <div class="logo"><img src="mark.svg" alt="" width="37" height="37">PalmPulse</div>
+      <nav class="modes" aria-label="分析模式">
+        <button id="goPulse" aria-pressed="true" aria-controls="pulsePage"><i data-icon="wave"></i>手掌脈動</button>
+        <button id="goPigment" aria-pressed="false" aria-controls="pigmentPage"><i data-icon="layers"></i>紅黑色素</button>
+      </nav>
       <div class="header-tools">
         <span class="privacy"><i data-icon="shield"></i>本機處理</span>
         <span class="divider"></span>
@@ -22,6 +27,7 @@
     </div>
   </header>
   <main class="wrap">
+    <div id="pulsePage">
     <div class="heading">
       <div class="titleline"><h1>手掌脈動影像</h1><span id="mode" class="mode"><b></b><span id="source">模擬範例</span></span></div>
       <div class="actions">
@@ -89,11 +95,74 @@
       </div>
     </section>
     <footer><i data-icon="info"></i><span>顏色表示脈動訊號的相對變化，無法量測實際血流量或血氧。僅供研究參考。</span></footer>
+    </div>
+    <section id="pigmentPage" hidden aria-label="紅黑色素分析">
+      <div class="heading">
+        <div class="titleline"><h1>紅黑色素分析</h1><span class="mode"><b></b><span id="photoMode">模擬範例</span></span></div>
+        <div class="actions">
+          <button id="photoReset" class="btn square" aria-label="回到示範照片" title="回到示範照片" hidden><i data-icon="reset"></i></button>
+          <button class="btn secondary" id="photoOpen"><i data-icon="upload"></i>匯入照片</button>
+          <button class="btn primary" id="photoCamera"><i data-icon="photo"></i>拍攝照片</button>
+        </div>
+      </div>
+      <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" hidden>
+      <input type="file" id="photoNative" accept="image/*" capture="environment" hidden>
+      <div class="photoGrid">
+        <figure class="panel pic">
+          <figcaption><i data-icon="focus"></i>原始影像<button class="plain" id="grabFrame" hidden><i data-icon="video"></i>使用目前影格</button></figcaption>
+          <div class="imgslot"><canvas id="picOrig" aria-label="在原圖選擇皮膚區域，可使用方向鍵微調" tabindex="0"></canvas></div>
+          <div class="piclegend"><label><input type="checkbox" id="skinOnly" checked>限近似膚色</label><span id="coverage"></span></div>
+        </figure>
+        <figure class="panel pic">
+          <figcaption><span class="dotEI"></span>紅斑指數<small>ΔEI</small></figcaption>
+          <div class="imgslot"><canvas id="picRed" aria-label="相對泛紅分布" tabindex="0"></canvas></div>
+          <div class="piclegend"><span>−25</span><div class="eiramp"></div><span>+25</span></div>
+        </figure>
+        <figure class="panel pic">
+          <figcaption><span class="dotMI"></span>黑色素指數<small>ΔMI</small></figcaption>
+          <div class="imgslot"><canvas id="picBrown" aria-label="相對暗度分布" tabindex="0"></canvas></div>
+          <div class="piclegend"><span>−35</span><div class="miramp"></div><span>+35</span></div>
+        </figure>
+      </div>
+      <div class="panel inspector">
+        <div class="choices">
+          <div class="chooseRow">
+            <div class="pick" role="group" aria-label="選取區域">
+              <button id="pickA" aria-pressed="true"><b>A</b>待測區</button><button id="pickB" aria-pressed="false"><b>B</b>參考區</button>
+            </div>
+            <button id="pickReset" class="icon" aria-label="重設兩區位置" title="重設兩區位置"><i data-icon="reset"></i></button>
+          </div>
+          <p id="pickHint">點任一影像移動 A，或直接拖曳圓圈。</p>
+          <label for="spotSize">取樣半徑<input id="spotSize" type="range" min="1" max="10" step=".5" value="3" style="--p:22.2%"><output for="spotSize" id="spotValue">3%</output></label>
+        </div>
+        <div id="comparison" aria-live="polite">
+          <div class="numberbox"><div>泛紅差 <small>ΔEI</small></div><strong id="scoreE">—</strong><p id="noteE"></p></div>
+          <div class="numberbox"><div>暗度差 <small>ΔMI</small></div><strong id="scoreM">—</strong><p id="noteM"></p></div>
+        </div>
+        <div class="picexports">
+          <button class="btn" id="photoPNG"><i data-icon="photo"></i>匯出 PNG</button>
+          <button class="btn" id="photoCSV"><i data-icon="download"></i>匯出 CSV</button>
+        </div>
+      </div>
+      <div id="photoNotice" class="notice" hidden><i data-icon="info"></i><span id="photoMsg"></span></div>
+      <footer><i data-icon="info"></i><span>兩張圖都以 B 區為零點。陰影會影響暗度，RGB 色差無法直接換算成血紅素或黑色素濃度。</span></footer>
+    </section>
   </main>
-  <div class="drop" hidden id="drop"><i data-icon="upload"></i>放開以匯入影片</div>
+  <div class="drop" hidden id="drop"><i data-icon="upload"></i><span id="dropText">放開以匯入影片</span></div>
   <dialog id="helpbox" class="modal">
     <div class="dhead"><h2><i data-icon="help"></i>使用說明</h2><button class="icon" data-close aria-label="關閉"><i data-icon="x"></i></button></div>
-    <div class="scroll">
+    <div class="scroll" id="pigmentHelp" hidden>
+      <h3>選擇兩個區域</h3>
+      <p>對準皮膚拍照或匯入一張照片。也可先在手掌脈動模式匯入影片，停在想分析的時間點，再按「使用目前影格」。切換分析模式會保留兩邊的內容。</p>
+      <p>把 A 放在想觀察的位置，將 B 放在鄰近、受光相似的皮膚。可直接拖曳圓圈或先選 A、B 再點圖。半徑以影像短邊的百分比計算。</p>
+      <h3>如何解讀差值</h3>
+      <p>ΔEI 為紅綠比的對數差，正值表示 A 相對偏紅。ΔMI 為紅通道暗度的對數差，正值表示 A 區的紅通道值較低。這兩個值都不是百分比。三張圖上的圓圈始終對應到同一位置。</p>
+      <p>彩色圖以 B 區中位數為零點，色階以外的數值顯示為端點色。灰藍色區域表示被排除。預設膚色篩選可能漏掉部分膚色，可手動關閉，請自行避開背景、陰影和反光。像素太少時會停止顯示差值。</p>
+      <h3>拍攝與限制</h3>
+      <p>使用均勻的柔光，關閉美肌、濾鏡及閃光燈。不同照片的光源、曝光與白平衡會改變讀值。陰影也會使暗度增加，兩種指數都會受到多種色素影響。只適合同張照片內的相對比較，無法確定色素成分或診斷皮膚疾病。</p>
+      <p>影像只在本機處理，範例為合成手掌。分析參考 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10535813/" target="_blank" rel="noopener noreferrer">RGB 光密度法</a>，本工具未經臨床驗證。</p>
+    </div>
+    <div class="scroll" id="pulseHelp">
       <h3>如何拍攝</h3>
       <p>讓手掌朝向鏡頭、置於中央並填滿大部分畫面。建議使用深色背景，靠在桌面固定手腕與相機，在穩定柔和的光線下拍攝 20–30 秒。</p>
       <p>可直接錄影或匯入本機影片。請至少錄 10 秒，建議每秒 30 格。較長的檔案只分析前 60 秒。分析時請保持頁面開啟。</p>
@@ -110,7 +179,7 @@
     </div>
   </dialog>
   <dialog id="capture" class="modal">
-    <div class="dhead"><h2><i data-icon="video"></i>拍攝手掌</h2><button data-close class="icon" aria-label="取消拍攝"><i data-icon="x"></i></button></div>
+    <div class="dhead"><h2><i data-icon="video"></i><span id="captureTitle">拍攝手掌</span></h2><button data-close class="icon" aria-label="取消拍攝"><i data-icon="x"></i></button></div>
     <div class="cameraView">
       <video id="feed" playsinline muted autoplay></video>
       <div class="framing" id="framing" hidden></div>

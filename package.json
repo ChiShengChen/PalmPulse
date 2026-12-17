@@ -1,11 +1,11 @@
 {
   "name": "palmpulse-rppg",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Local, browser-based palm rPPG visualization and signal quality checks",
   "scripts": {
-    "test": "node tests/signals.mjs",
+    "test": "node tests/pigment.mjs && node tests/signals.mjs",
     "start": "python3 -m http.server 8080 --bind 127.0.0.1 --directory dist"
   },
   "engines": { "node": ">=20" }

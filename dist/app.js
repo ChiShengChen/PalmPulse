@@ -1,3 +1,4 @@
+import {pigmentUI} from './pigment-view.js'
 import {icon} from './icons.js'
 import {$,clock,demoData,renderPair,renderWave,renderMini,report,limits} from './visuals.js'
 import {clamp, analyze} from './rppg.js'
@@ -7,6 +8,32 @@ const palm=new Image(),demo=demoData()
 let result=demo,source=palm,pos=12,span=8,playing=false,frame=0,last=0,zoomId='raw'
 let action=null,recording=null,stream=null,camId=0,facing='environment',exporting=null,toastTimer
 const mime=mimeType()
+let pigmentMode=false
+const colors=pigmentUI({notify:tell,palm,getFrame:()=>{
+  if(result.demo||source.readyState<2||source.seeking)return null
+  pair()
+  return {el:$('raw'),time:clock(pos)}
+}})
+function setMode(color){
+  pause()
+  pigmentMode=color
+  $('goPigment').setAttribute('aria-pressed',String(color))
+  $('goPulse').setAttribute('aria-pressed',String(!color))
+  $('pulsePage').hidden=$('pulseHelp').hidden=color
+  $('pigmentPage').hidden=$('pigmentHelp').hidden=!color
+  setText('dropText',color?'放開以匯入照片':'放開以匯入影片')
+  document.title=color?'PalmPulse · 紅黑色素分析':'PalmPulse · 手掌脈動影像'
+  if(color)colors.open()
+  else draw()
+}
+function changeView(color){
+  history.replaceState(null,'',color?'#pigment':'#pulse')
+  setMode(color)
+}
+$('goPigment').onclick=()=>changeView(true)
+$('goPulse').onclick=()=>changeView(false)
+$('photoOpen').onclick=()=>choose('photoInput')
+$('photoCamera').onclick=()=>{openBox('capture');prepareCamera()}
 const dialog=()=>document.querySelector('dialog[open]')
 const setText=(id,value)=>{$(id).textContent=value}
 function tell(message){
@@ -145,7 +172,7 @@ $('plot').onpointerdown=e=>{
 $('plot').onpointermove=movePlot
 $('plot').onlostpointercapture=()=>plotDrag=null
 document.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.metaKey||e.altKey||dialog()&&dialog()!==$('zoom')||['INPUT','SELECT'].includes(e.target.tagName))return
+  if(pigmentMode||e.ctrlKey||e.metaKey||e.altKey||dialog()&&dialog()!==$('zoom')||['INPUT','SELECT'].includes(e.target.tagName))return
   if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(pos+(e.key==='ArrowRight'?1:-1))}
 })
@@ -208,7 +235,7 @@ document.addEventListener('dragover',e=>e.preventDefault())
 document.addEventListener('dragleave',()=>{enter=Math.max(enter-1,0);if(!enter)$('drop').hidden=true})
 document.addEventListener('drop',e=>{
   e.preventDefault();enter=0;$('drop').hidden=true
-  if(!dialog())importClip(e.dataTransfer.files[0])
+  if(!dialog())(pigmentMode?colors.importPhoto:importClip)(e.dataTransfer.files[0])
 })
 
 // A camera stream only exists while the capture dialog is open.
@@ -227,7 +254,7 @@ function endCamera(){
 }
 function cameraFailure(message){
   endCamera()
-  setText('camText',message+' 可用裝置相機錄影後匯入。')
+  setText('camText',message+(pigmentMode?' 可直接匯入皮膚照片。':' 可用裝置相機錄影後匯入。'))
   for(const id of ['flip','record','framing','recordTime','feed'])$(id).hidden=true
   $('camUpload').hidden=false;$('native').hidden=false
 }
@@ -236,8 +263,10 @@ async function prepareCamera(){
   const id=camId
   for(const k of ['flip','record','framing','recordTime','camUpload','native','feed'])$(k).hidden=true
   $('record').classList.remove('recording');$('record').disabled=false
-  setText('recText','開始錄影');setText('camText','正在開啟相機…')
-  if(!navigator.mediaDevices?.getUserMedia||!mime){cameraFailure('此瀏覽器不支援直接錄影。');return}
+  setText('captureTitle',pigmentMode?'拍攝照片':'拍攝手掌')
+  setText('camUpload',pigmentMode?'匯入照片':'匯入影片')
+  setText('recText',pigmentMode?'拍照並分析':'開始錄影');setText('camText','正在開啟相機…')
+  if(!navigator.mediaDevices?.getUserMedia||(!pigmentMode&&!mime)){cameraFailure('此瀏覽器不支援直接拍攝。');return}
   try{
     const current=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}})
     if(!current?.getVideoTracks().length)throw Error()
@@ -245,8 +274,8 @@ async function prepareCamera(){
     stream=current;$('feed').hidden=false;$('feed').srcObject=stream
     await $('feed').play()
     if(id!==camId)return
-    $('framing').hidden=false;$('record').hidden=false
-    setText('camText','手掌朝向鏡頭，掌心對準中央。保持光線和手腕穩定，錄滿 10 秒可停止，30 秒自動完成。')
+    $('framing').hidden=pigmentMode;$('record').hidden=false
+    setText('camText',pigmentMode?'兩處皮膚一起入鏡。使用均勻的柔光，避開反光與陰影。':'手掌朝向鏡頭，掌心對準中央。保持光線和手腕穩定，錄滿 10 秒可停止，30 秒自動完成。')
     const devices=await navigator.mediaDevices.enumerateDevices().catch(()=>[])
     if(camId===id&&!recording)$('flip').hidden=devices.filter(d=>d.kind==='videoinput').length<2
   }catch(err){
@@ -288,10 +317,14 @@ function stopRecording(){
   rec.writer.stop()
 }
 $('camera').onclick=()=>{openBox('capture');prepareCamera()}
-$('record').onclick=record
+$('record').onclick=()=>{
+  if(!pigmentMode){record();return}
+  if(!stream||!$('feed').videoWidth)return
+  try{colors.capture($('feed'))}finally{closeBox($('capture'))}
+}
 $('flip').onclick=()=>{facing=facing==='environment'?'user':'environment';prepareCamera()}
-$('camUpload').onclick=()=>{closeBox($('capture'));choose('file')}
-$('native').onclick=()=>{closeBox($('capture'));choose('take')}
+$('camUpload').onclick=()=>{closeBox($('capture'));choose(pigmentMode?'photoInput':'file')}
+$('native').onclick=()=>{closeBox($('capture'));choose(pigmentMode?'photoNative':'take')}
 
 function filename(ext){
   return 'PalmPulse-'+(result.demo?'demo-':'')+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.'+ext
@@ -402,3 +435,8 @@ show(demo,palm)
 palm.onload=()=>{if(result.demo)draw()}
 palm.onerror=()=>tell('範例無法載入。仍可匯入影片。')
 palm.src='palm.webp'
+
+if(location.hash==='#pigment')setMode(true)
+window.addEventListener('hashchange',()=>{
+  if(!dialog())setMode(location.hash==='#pigment')
+})
