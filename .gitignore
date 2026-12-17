@@ -1,0 +1,11 @@
+.DS_Store
+node_modules/
+__pycache__/
+*.mp4
+*.webm
+*.mov
+*.MOV
+*.csv
+*.log
+.env
+.env.*
