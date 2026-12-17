@@ -15,11 +15,12 @@ import cv2 as cv
 import numpy as np
 import colour
 import signals
+import advanced
 from report import make_report
 
 IMAGES = {'.png','.jpg','.jpeg','.webp','.bmp','.tiff','.tif'}
 VIDEOS = {'.mp4','.m4v','.mov','.avi','.webm','.mkv'}
-LIMIT = 60
+LIMIT = 360
 NOTICE = 'RGB 影像只反映相對色彩與週期訊號。無法量測血氧、血壓、血流量或色素濃度。僅供研究與視覺化。'
 
 
@@ -84,7 +85,7 @@ def video_frames(path, info):
 
 
 def trend(samples):
-    """Use the first and last fifth of the same fixed-region recording."""
+    """Use the first and last fifth of the same recording."""
     span = samples[-1][0]-samples[0][0]
     valid = [(t, c) for t,c in samples if c['delta_ei'] is not None]
     desc = dict(valid=len(valid), total=len(samples), delta_ei_change=None, delta_mi_change=None)
@@ -109,7 +110,7 @@ def trend(samples):
     return desc
 
 
-def analyze_file(path, manual=None, radius=None, mask=True):
+def analyze_file(path, manual=None, radius=None, mask=True, research=False, track=False):
     movie = path.suffix.lower() in VIDEOS
     if radius is None:
         radius = .035 if movie else .03
@@ -119,6 +120,8 @@ def analyze_file(path, manual=None, radius=None, mask=True):
     stream = video_frames(path,result) if movie else [(0., read_photo(path))]
     samples, frames = [], []
     points = manual
+    tracker = None
+    track = track and movie
     best = None
     previous_shape = None
     next_search = 0
@@ -128,7 +131,7 @@ def analyze_file(path, manual=None, radius=None, mask=True):
             raise ValueError('影片解析度中途改變，請先轉為固定大小的影片。')
         previous_shape = rgb.shape
         if movie:
-            frames.append(signals.sample(rgb,t))
+            frames.append(signals.sample(rgb,t,features=research))
         view = colour.resize(rgb,512 if movie else 1000)
         f = colour.fields(view,mask)
         if points is None and t >= next_search:
@@ -138,25 +141,36 @@ def analyze_file(path, manual=None, radius=None, mask=True):
                 points = candidate
             next_search = t+.25
         # The previous samples must not be assigned to a new pair of ROIs.
-        if points is None:
-            c = dict(status='unselected',a=None,b=None,delta_ei=None,delta_mi=None,light_ratio=None)
+        current = points
+        if track and points is not None:
+            if tracker is None:
+                tracker = advanced.PairTracker(view,points,radius)
+            else:
+                current = tracker.follow(view)
+        if current is None:
+            c = dict(status='unselected' if points is None else 'lost',a=None,b=None,delta_ei=None,delta_mi=None,light_ratio=None)
             score = 0
         else:
-            c = colour.compare(f,points,radius)
+            c = colour.compare(f,current,radius)
             score = (2 if c['status']=='ok' else 1 if c['status']=='lighting' else .1)
             score += .1*min(c['a']['coverage'],c['b']['coverage'])
+        if track:
+            c["centres"] = current
         samples.append((t,c))
         if score > peak:
             peak = score
-            best = (t,view)
+            best = (t,view,current)
     if not samples:
         raise ValueError('影片沒有可讀影格。')
     if movie:
         result['pulse'], wave = signals.analyze(frames)
         result['trend'] = trend(samples)
+        result['tracking'] = track
+        if research:
+            result['_features'] = frames
     else:
         wave = None
-    t,view = best
+    t,view,points = best
     f = colour.fields(view,mask)
     if points is None:
         points = colour.choose(f[0],radius)
@@ -169,15 +183,20 @@ def analyze_file(path, manual=None, radius=None, mask=True):
 
 
 def write_outputs(folder, result, samples, wave, images):
+    if '_features' in result:
+        result['research'] = advanced.write_study(result.pop('_features'), folder, result['timestamp_fallback'])
+    track = result.get('tracking', False)
     with (folder/'series.csv').open('w',encoding='utf-8-sig',newline='') as fp:
         writer = csv.writer(fp)
         writer.writerow(['time_s','relative_pos','ei_a','mi_a','ei_b','mi_b','delta_ei','delta_mi',
-                         'valid_a','valid_b','log2_luma_ratio','colour_status'])
+                         'valid_a','valid_b','log2_luma_ratio','colour_status'] + (['ax','ay','bx','by'] if track else []))
         for i,(t,c) in enumerate(samples):
             a, b = c['a'] or {}, c['b'] or {}
             values = [t,wave[i] if wave is not None else None,a.get('ei'),a.get('mi'),b.get('ei'),
                       b.get('mi'),c['delta_ei'],c['delta_mi'],a.get('coverage'),b.get('coverage'),
                       c['light_ratio'],c['status']]
+            if track:
+                values += [v for pt in c['centres'] for v in pt] if c['centres'] else [None]*4
             writer.writerow([round(float(x),7) if isinstance(x,(float,np.floating)) else x for x in values])
     (folder/'result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False)+'\n',encoding='utf-8')
     png = []
@@ -199,6 +218,8 @@ def main():
         parser.add_argument('--'+key,nargs=2,metavar=('X','Y'),type=float,help='選區中心，座標範圍 0 到 1')
     parser.add_argument('--radius',type=float,help='半徑相對短邊的比例，0.01 到 0.1')
     parser.add_argument('--all-pixels',action='store_true',help='關閉近似膚色篩選，保留曝光檢查')
+    parser.add_argument('--research',action='store_true',help='進階影片分析與資料匯出，另需 Node.js 20+')
+    parser.add_argument('--track',action='store_true',help='影片 A、B 區小幅平移追蹤')
     args = parser.parse_args()
     if bool(args.a) != bool(args.b) or any(not 0 <= v <= 1 for v in (args.a or [])+(args.b or [])):
         parser.error('請同時指定 --a x y 和 --b x y，座標從 0 到 1。')
@@ -218,7 +239,7 @@ def main():
         try:
             if not p.is_file() or p.suffix.lower() not in IMAGES|VIDEOS:
                 raise ValueError('找不到檔案或格式不支援。')
-            result = analyze_file(p,[args.a,args.b] if args.a else None,args.radius,not args.all_pixels)
+            result = analyze_file(p,[args.a,args.b] if args.a else None,args.radius,not args.all_pixels,args.research,args.track)
             dest = args.output/p.stem
             count = 1
             while dest.exists():

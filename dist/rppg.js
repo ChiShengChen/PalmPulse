@@ -42,13 +42,14 @@ export function extract(data,w,h,time){
     if(s>score){sum=n;region=queue;cx=sx/n;cy=sy/n;score=s}
   }
   const zones=new Float32Array(15),weights=new Uint32Array(5)
-  const map=new Float32Array(L).fill(NaN),mask=new Uint8Array(L)
+  const green=new Uint16Array(L),map=new Float32Array(L).fill(NaN),mask=new Uint8Array(L)
   const radius=Math.sqrt(sum/25)*.18
   let bgR=0,bgG=0,bgB=0,bgCount=0
   for(const i of region){
     mask[i]=1
     const k=3*i,c=count[i],dx=i%W-cx,dy=((i/W)|0)-cy
     if(c<16)continue
+    green[i]=Math.round(256*sums[k+1]/c)
     map[i]=Math.log(2*sums[k+1]/(sums[k]+sums[k+2]))
     // Exclude mixed edge blocks. Five disjoint regions move with the centroid.
     if(c<22)continue
@@ -64,14 +65,14 @@ export function extract(data,w,h,time){
       bgR+=data[k];bgG+=data[k+1];bgB+=data[k+2];bgCount++
     }
   }
-  return {time,W,H,cx,cy,cover:sum/(w*h),light:light/(w*h),zones,weights,mask,map,
+  return {time,W,H,cx,cy,cover:sum/(w*h),light:light/(w*h),zones,weights,mask,map,green,
     bg:bgCount>L*.06&&bgR>0&&bgB>0?Math.log(2*bgG/(bgR+bgB)):NaN,
     // Brightness of the same reference. Chroma alone misses flicker that dims
     // all three channels together.
     bgLight:bgCount>L*.06?Math.log((bgR+bgG+bgB)/(3*bgCount)):NaN}
 }
 
-function uniform(frames,n,read){
+export function uniform(frames,n,read){
   const out=new Float64Array(n),p=frames.filter(f=>Number.isFinite(read(f)))
   if(!p.length)return out
   const start=frames[0].time,step=(frames.at(-1).time-start)/(n-1)
@@ -84,7 +85,7 @@ function uniform(frames,n,read){
   return out
 }
 // 1.6 s, temporally normalized POS (Wang et al.), tapered overlap-add.
-function pos(rgb,fs){
+export function pos(rgb,fs){
   const n=rgb[0].length,len=Math.round(1.6*fs),hop=Math.max(1,Math.floor(len/9))
   const a=new Float64Array(len),b=new Float64Array(len)
   const pulse=new Float64Array(n),weight=new Float64Array(n)
@@ -112,15 +113,15 @@ function section(x,hz,fs,high){
     x2=x1;x1=v;y2=y1;y1=y;x[i]=y
   }
 }
-function band(x,fs){
+export function band(x,fs){
   for(let p=0;p<2;p++){section(x,.68,fs,true);section(x,3.15,fs,false);x.reverse()}
   return x
 }
-function robust(x){
+export function robust(x){
   const m=quantile(x,.5),s=quantile(x.map(v=>abs(v-m)),.5)*1.4826+1e-8
   return x.map(v=>clamp((v-m)/s,-3.5,3.5))
 }
-function spectrum(x,fs,low=MIN_BPM){
+export function spectrum(x,fs,low=MIN_BPM){
   const y=x.map((v,i)=>v*(.5-.5*Math.cos(TAU*i/(x.length-1))))
   const power=[]
   let best=0,peak=0
@@ -154,7 +155,7 @@ const reasons={
   unstable:'各區或不同時段的脈動不一致。請保持手掌穩定，避免忽明忽暗的光線。',
   light:'偵測到與背景同步的光線變化。請換用穩定、無閃爍的光源。'
 }
-export function analyze(frames,duration){
+export function analyze(frames,duration,withMap=true){
   const n=frames.length,start=frames[0]?.time||0,span=(frames.at(-1)?.time||0)-start
   const fs=span>0?(n-1)/span:0
   const result={duration,fs,start,span,bpm:null,quality:'不足',signal:new Float32Array(Math.max(n,2)),frames,reason:'',zones:0}
@@ -167,6 +168,7 @@ export function analyze(frames,duration){
   const jitter=frames.slice(1).map((f,i)=>Math.hypot((f.cx-frames[i].cx)/W,(f.cy-frames[i].cy)/H))
   const shift=good.map(f=>Math.hypot((f.cx-good[0].cx)/W,(f.cy-good[0].cy)/H))
   const area=frames.map(f=>f.cover)
+  result.motion={jitter:quantile(jitter,.9),shift:quantile(shift,.9)}
   if(quantile(jitter,.9)>.023||quantile(shift,.9)>.13||quantile(area,.9)/quantile(area,.1)>1.45)return fail('motion')
   // Nearly frozen H.264 frames can leave a periodic residue after POS.
   // Use changes in the original 8-bit zone means, before normalization.
@@ -219,7 +221,7 @@ export function analyze(frames,duration){
   }
   result.quality=agree>=4&&spec.fraction>.48&&spec.ratio>2.4&&quantile(jitter,.9)<.012?'良好':'普通'
   result.bpm=bpm
-  makeLocalMaps(result)
+  if(withMap)makeLocalMaps(result)
   return result
 }
 // Align each block to a reference centroid, bandpass its local log chroma,

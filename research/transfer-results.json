@@ -1,0 +1,111 @@
+{
+  "scope": "BIDMC first 12 s modulated onto a fixed palm image, 24 Hz, 120 x 120. No measured video.",
+  "checksum": "91865c2fffff70868875545f897542003d376a53262c7c0ead5b6e9109e884db",
+  "per_condition": 53,
+  "conditions": {
+    "normal": {
+      "n": 51,
+      "coverage": 0.9622641509433962,
+      "subjects": 45,
+      "mae": 0.9117647058823529,
+      "rmse": 1.4736243169312118,
+      "bias": -0.06862745098039216,
+      "subject_mae": 0.925,
+      "subject_mae_95_ci": [
+        0.5888888888888889,
+        1.3111805555555551
+      ],
+      "subject_limits_of_agreement": [
+        -3.052639604707947,
+        2.847084049152391
+      ],
+      "status": {
+        "ok": 51,
+        "unstable": 2
+      },
+      "fraction_monitor_in_model_interval": 0.7058823529411765
+    },
+    "dim": {
+      "n": 48,
+      "coverage": 0.9056603773584906,
+      "subjects": 42,
+      "mae": 0.9375,
+      "rmse": 1.506928443335427,
+      "bias": -0.020833333333333332,
+      "subject_mae": 0.9553571428571429,
+      "subject_mae_95_ci": [
+        0.6309523809523809,
+        1.3392857142857142
+      ],
+      "subject_limits_of_agreement": [
+        -3.0852101565407453,
+        2.984019680350269
+      ],
+      "status": {
+        "light": 2,
+        "ok": 48,
+        "unstable": 3
+      },
+      "fraction_monitor_in_model_interval": 0.7083333333333334
+    },
+    "low": {
+      "n": 51,
+      "coverage": 0.9622641509433962,
+      "subjects": 45,
+      "mae": 0.9117647058823529,
+      "rmse": 1.4736243169312118,
+      "bias": -0.06862745098039216,
+      "subject_mae": 0.925,
+      "subject_mae_95_ci": [
+        0.5888888888888889,
+        1.3111805555555551
+      ],
+      "subject_limits_of_agreement": [
+        -3.052639604707947,
+        2.847084049152391
+      ],
+      "status": {
+        "ok": 51,
+        "unstable": 2
+      },
+      "fraction_monitor_in_model_interval": 0.7058823529411765
+    },
+    "dark": {
+      "n": 0,
+      "status": {
+        "dark": 53
+      },
+      "fraction_monitor_in_model_interval": null
+    },
+    "motion": {
+      "n": 0,
+      "status": {
+        "motion": 53
+      },
+      "fraction_monitor_in_model_interval": null
+    },
+    "flicker": {
+      "n": 42,
+      "coverage": 0.7924528301886793,
+      "subjects": 38,
+      "mae": 0.9761904761904762,
+      "rmse": 1.577369721433513,
+      "bias": 0.0,
+      "subject_mae": 0.982456140350877,
+      "subject_mae_95_ci": [
+        0.618421052631579,
+        1.4298245614035086
+      ],
+      "subject_limits_of_agreement": [
+        -3.1851196206860948,
+        3.097400322440481
+      ],
+      "status": {
+        "ok": 42,
+        "light": 8,
+        "unstable": 3
+      },
+      "fraction_monitor_in_model_interval": 0.6904761904761905
+    }
+  }
+}

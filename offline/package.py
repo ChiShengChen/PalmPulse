@@ -27,7 +27,7 @@ def main():
         for stem,name in SAMPLES.items():
             (generated/(stem+'.mp4')).rename(samples/(name+'.mp4'))
         subprocess.run([sys.executable,'offline/palmpulse.py',str(samples),
-                        '--a','.655','.18','--b','.50','.55','--radius','.035','-o',str(samples)],
+                        '--research','--a','.655','.18','--b','.50','.55','--radius','.035','-o',str(samples)],
                        cwd=ROOT,check=True)
         for stem,name in SAMPLES.items():
             ref = json.loads((generated/(stem+'.json')).read_text(encoding='utf8'))
@@ -37,8 +37,15 @@ def main():
         with ZipFile(target, 'w', compression=ZIP_DEFLATED, compresslevel=9) as z:
             z.write(OUT/'PalmPulse-Offline.html','PalmPulse-Offline.html')
             z.write(ROOT/'offline/README.md','README.md')
-            for filename in ('palmpulse.py','colour.py','signals.py','report.py','requirements.txt'):
+            for filename in ('palmpulse.py','colour.py','signals.py','report.py','advanced.py','research.mjs','requirements.txt'):
                 z.write(ROOT/'offline'/filename,'offline/'+filename)
+            z.writestr('dist/package.json','{"type":"module"}')
+            for name in ('rppg','research','physio','sources','spatial','spectral','gains'):
+                z.write(ROOT/'dist'/(name+'.js'),'dist/'+name+'.js')
+            z.write(ROOT/'dist/palm.webp','dist/palm.webp')
+            for file in sorted((ROOT/'research').iterdir()):
+                if file.suffix in ('.mjs','.py','.json','.md'):
+                    z.write(file, 'research/'+file.name)
             for file in sorted(samples.rglob('*')):
                 if file.is_file():
                     z.write(file,file.relative_to(stage).as_posix())

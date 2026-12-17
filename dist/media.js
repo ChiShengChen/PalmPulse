@@ -49,12 +49,12 @@ export async function loadVideo(file,signal,recordedDuration=0){
     }
     const duration=Number.isFinite(video.duration)?video.duration:recordedDuration
     if(!duration||duration<9.95)throw Error('影片不足 10 秒。請使用 20–30 秒的手掌影片。')
-    return {video,duration:Math.min(duration,60),trimmed:duration>60.05}
+    return {video,duration:Math.min(duration,360),trimmed:duration>360.05}
   }catch(err){release(video);throw err}
 }
 // Asynchronous frame sampling. Use actual video timestamps even if the browser
 // skips frames. The signal processor resamples RGB and local values afterwards.
-export function sampler(video,firstAtZero=false){
+export function sampler(video,firstAtZero=false,rolling=false){
   const [w,h]=dimensions(video.videoWidth,video.videoHeight)
   const g=canvas(w,h).getContext('2d',{willReadFrequently:true,alpha:false})
   let request=0,stopped=false,first=null,last=-1
@@ -62,9 +62,10 @@ export function sampler(video,firstAtZero=false){
   function read(t){
     if(first===null)first=t
     const time=t-(firstAtZero?first:0)
-    if(time-last<.025||time>60.02||!video.videoWidth||video.readyState<2)return
+    if(time-last<.025||(!rolling&&time>360.02)||!video.videoWidth||video.readyState<2)return
     g.drawImage(video,0,0,w,h)
     frames.push(extract(g.getImageData(0,0,w,h).data,w,h,time));last=time
+    if(rolling)while(frames.length&&frames[0].time<time-13)frames.shift()
   }
   function tick(now,info){
     if(stopped)return
@@ -122,13 +123,14 @@ async function seekScan(video,duration,signal,progress){
     }
     g.drawImage(video,0,0,w,h)
     const px=g.getImageData(0,0,w,h).data
+    let same=false
     if(prior){
-      let same=true
+      same=true
       for(let j=1;j<px.length;j+=4)if(px[j]!==prior[j]){same=false;break}
       if(same)repeat++
     }
     prior=px
-    frames.push(extract(px,w,h,t))
+    frames.push({...extract(px,w,h,t),repeated:same})
     if(i%3===0)progress(t,duration,true)
   }
   const result=analyze(frames,duration)

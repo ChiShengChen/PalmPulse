@@ -11,6 +11,7 @@ const file=(name,enc='utf8')=>readFileSync(resolve(src,name),enc)
 const asset=(name,mime)=>'data:'+mime+';base64,'+file(name,'base64')
 const out=resolve(process.argv[2]||'build/PalmPulse-Offline.html')
 const visited=new Set(),active=new Set(),parts=[]
+let workerCode
 function visit(name){
   if(visited.has(name))return
   if(active.has(name))throw Error('Circular import of '+name)
@@ -26,6 +27,11 @@ function visit(name){
     return prefix+key
   })
   if(/^\s*(?:export|import)\b/m.test(code)||/\bimport\s*\(/.test(code))throw Error('Unsupported import or export in '+name)
+  if(name==='lab-ui.js'){
+    const token="new Worker('./analysis-worker.js',{type:'module'})"
+    if(!code.includes(token))throw Error('Missing worker entry')
+    code=code.replace(token,()=>"(()=>{const u=URL.createObjectURL(new Blob(["+JSON.stringify(workerCode)+"],{type:'text/javascript'}));try{return new Worker(u)}finally{URL.revokeObjectURL(u)}})()")
+  }
   if(name==='app.js'){
     if(!code.includes("palm.src='palm.webp'"))throw Error('Missing sample image')
     code=code.replace("palm.src='palm.webp'","palm.src='"+asset('palm.webp','image/webp')+"'")
@@ -33,12 +39,16 @@ function visit(name){
   parts.push('modules['+JSON.stringify(name)+']=(()=>{\n'+code+'\nreturn {'+names.join(',')+'}\n})()')
   active.delete(name);visited.add(name)
 }
+visit('analysis-worker.js')
+workerCode='(()=>{\n"use strict"\nconst modules=Object.create(null)\n'+parts.join('\n')+'\n})()'
+new Script(workerCode)
+visited.clear();parts.length=0
 visit('app.js')
 const js='(()=>{\n"use strict"\nconst modules=Object.create(null)\n'+parts.join('\n')+'\n})()'
 new Script(js)
 if(/<\/script/i.test(js))throw Error('Inline script delimiter')
 const digest=createHash('sha256').update(js).digest('base64')
-const policy="default-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src blob: data:; media-src blob: data:; style-src 'unsafe-inline'; script-src 'sha256-"+digest+"'"
+const policy="default-src 'none'; connect-src 'none'; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'; img-src blob: data:; media-src blob: data:; style-src 'unsafe-inline'; script-src 'sha256-"+digest+"'"
 let html=file('index.html').replace(/\r\n/g,'\n')
   .replace('<meta charset="utf-8">','<meta charset="utf-8">\n  <meta http-equiv="Content-Security-Policy" content="'+policy+'">')
   .replace(/<link rel="stylesheet" href="([\w.-]+\.css)">/g,(_,name)=>'<style>\n'+file(name)+'\n</style>')

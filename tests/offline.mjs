@@ -5,6 +5,7 @@ import {readFileSync,mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {Script} from 'node:vm'
+import {extract} from '../dist/rppg.js'
 import {pulseNote,photoNote,seriesNote} from '../dist/interpret.js'
 
 const root=mkdtempSync(join(tmpdir(),'palmpulse-test-'))
@@ -20,6 +21,21 @@ try{
   assert.equal(codes.length,1)
   const code=codes[0][1]
   new Script(code)
+  // Run the actual worker embedded in the standalone build, including all its imports.
+  const start=code.indexOf('new Blob(["(()=>{')
+  assert.notEqual(start,-1)
+  const literal=code.slice(start+10,code.indexOf("],{type:'text/javascript'}",start))
+  const worker=JSON.parse(literal)
+  let output
+  const self={postMessage:data=>{output=data}}
+  new Script(worker).runInNewContext({self})
+  const px=new Uint8ClampedArray(80*80*4)
+  for(let y=10;y<70;y++)for(let x=15;x<65;x++)px.set([190,132,110,255],4*(x+80*y))
+  self.onmessage({data:{template:extract(px,80,80,0),pick:-1}})
+  assert.equal(output.format,'PalmPulse 2')
+  assert.equal(output.accepted,33)
+  assert.equal(output.bpm,74)
+  assert.ok(output.pulse.resp.rpm>12&&output.pulse.resp.rpm<14)
   const digest=createHash('sha256').update(code).digest('base64')
   assert.ok(html.includes("script-src 'sha256-"+digest+"'"))
   assert.ok(html.includes("default-src 'none'; connect-src 'none'"))

@@ -27,7 +27,7 @@ def skin(rgb):
             & (b > .29*r) & (b < 1.16*g) & (g > .38*r))
 
 
-def sample(rgb, t):
+def sample(rgb, t, features=False):
     h, w = rgb.shape[:2]
     def dimension(v):
         return max(10, math.floor(36*v/max(w, h)+.5))
@@ -51,9 +51,11 @@ def sample(rgb, t):
     regions = np.where(dx*dx+dy*dy < size/25*.18**2, 0, 1+(dx > 0)+2*(dy > 0))
     regions[(cc != idx) | (count < 22) | (idx == 0)] = -1
     zones = np.full((5, 3), np.nan)
+    weights = []
     for z in range(5):
         take = regions == z
         weight = count[take].sum()
+        weights.append(int(weight))
         if weight >= 60:
             zones[z] = (sums[take].sum(0)/weight).astype(np.float32)
     centers_rgb = rgb[2::5, 2::5]
@@ -65,8 +67,17 @@ def sample(rgb, t):
         if red > 0 and blue > 0:
             chroma = math.log(2*green/(red+blue))
         luminance = math.log((red+green+blue)/3)
-    return dict(t=t, cover=size/(25*H*W), light=float(rgb[:, :, 1].mean()),
+    frame = dict(t=t, cover=size/(25*H*W), light=float(rgb[:, :, 1].mean()),
                 W=W, H=H, cx=cx, cy=cy, zones=zones, bg=chroma, bgLight=luminance)
+    if features:
+        active = (cc == idx) & (count >= 16) & (idx != 0)
+        chroma_grid = np.full((H,W), np.nan, dtype='<f4')
+        green_grid = np.zeros((H,W), dtype='<u2')
+        r,g,b = sums[active].astype(float).T
+        chroma_grid[active] = np.log(2*g/(r+b))
+        green_grid[active] = np.floor(.5+256*g/count[active])
+        frame.update(map=chroma_grid,green=green_grid,weights=weights)
+    return frame
 
 
 def rms(x):

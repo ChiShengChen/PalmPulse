@@ -16,6 +16,9 @@ sys.path.insert(0, str(SOURCE))
 import colour
 import palmpulse
 import signals
+import advanced
+sys.path.insert(0,str(SOURCE.parent/"research"))
+from paired import assess
 
 POINTS = [[.25, .5], [.75, .5]]
 
@@ -28,6 +31,55 @@ def photo():
 
 
 class LocalTests(unittest.TestCase):
+    def test_paired(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            ref=root/'ref.csv'
+            ref.write_text('time_s,bpm\n'+''.join(f'{t},74\n' for t in range(8,35)))
+            manifest=root/'inputs.csv'
+            manifest.write_text('subject,record,analysis_json,reference_csv,offset_s\n' +
+                                'A,one,study.json,ref.csv,8\n')
+            study=dict(format='PalmPulse 2',source='video',series=[
+                dict(start=0,end=12,bpm=73.5,interval=[73,74]),
+                dict(start=12,end=24,bpm=None),
+                dict(start=24,end=36,bpm=80)])
+            (root/'study.json').write_text(json.dumps(study))
+            metrics=assess(manifest)
+            self.assertEqual(metrics['reference_windows'],2)
+            self.assertEqual(metrics['accepted'],2)
+            self.assertEqual(metrics['paired'],1)
+            self.assertEqual(metrics['mae'],.5)
+            self.assertEqual(metrics['model_interval_coverage'],1)
+            self.assertNotIn('study.json',json.dumps(metrics))
+
+    def test_tracking(self):
+        rgb=np.random.default_rng(13).integers(50,200,size=(120,180,3),dtype=np.uint8)
+        tr=advanced.PairTracker(rgb,POINTS,.05)
+        points=tr.follow(np.roll(rgb,2,axis=1))
+        self.assertAlmostEqual(points[0][0],47/179)
+        self.assertIsNone(tr.follow(np.zeros_like(rgb)))
+
+    @unittest.skipUnless(os.environ.get('PP_FIXTURES'), 'Requires the MP4 fixtures')
+    def test_research(self):
+        clips=Path(os.environ['PP_FIXTURES'])
+        with tempfile.TemporaryDirectory() as tmp:
+            for name,rate in [('pulse-74-0',74),('global-0-40',None)]:
+                folder=Path(tmp)/name
+                folder.mkdir()
+                res=palmpulse.analyze_file(clips/(name+'.mp4'),[[.655,.18],[.5,.55]],.035,
+                                           research=True,track=True)
+                palmpulse.write_outputs(folder,*res)
+                data=json.loads((folder/'analysis.json').read_text())
+                self.assertEqual(data.get('bpm'),rate)
+                self.assertEqual(data['accepted'],3 if rate else 0)
+                self.assertEqual((folder/'spatial.csv').is_file(),bool(rate))
+                if rate:
+                    self.assertIsNone(data['pulse']['prv'])
+                    self.assertGreater(len(data['spatial']['points']),100)
+                with (folder/'series.csv').open(encoding='utf-8-sig') as f:
+                    self.assertIn('ax',next(csv.DictReader(f)))
+                self.assertIn('windows.csv',(folder/'report.html').read_text())
+
     def test_colour(self):
         f = colour.fields(photo())
         a = colour.compare(f, POINTS, .04)

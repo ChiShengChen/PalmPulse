@@ -61,7 +61,7 @@ def make_report(result, samples, wave, png):
         mode = '影片'
         headline = f"取樣 {p['seconds']:.2f} 秒　{p['frames']} 格　{p['sample_hz']:.1f} Hz"
         if result['truncated']:
-            headline += '　僅取前 60 秒'
+            headline += '　僅取前 360 秒'
         if result['timestamp_fallback']:
             headline += '　部分時間由標稱幀率推算'
         first = metric('脈率估計',f"{p['bpm']:g} BPM" if p['bpm'] else '—','訊號品質　'+p['quality'],'#58e8cf')
@@ -81,13 +81,27 @@ def make_report(result, samples, wave, png):
     curves = ''
     if video:
         tr = result['trend']
+        roi = '兩區同步平移，追蹤失敗的樣本留空。' if result.get('tracking') else '兩區固定於影像座標，手部位移會改變取樣內容。'
         times = [t for t,_ in samples]
         if wave is not None:
             curves += chart(times,wave,'合成脈動波形 · 相對值','#58e8cf')
         for key,name,col in [('delta_ei','泛紅差 ΔEI','#ff879b'),('delta_mi','暗度差 ΔMI','#f7b571')]:
             curves += chart(times,[a[key] for _,a in samples],name,col)
         curves = f'''<section class="box"><h2>時間序列</h2><p>{tr['note']}</p>
-        <small>色差有效樣本 {tr['valid']} / {tr['total']}　兩區固定於影像座標，手部位移會改變取樣內容。</small>{curves}</section>'''
+        <small>色差有效樣本 {tr['valid']} / {tr['total']}　{roi}</small>{curves}</section>'''
+    research = result.get('research')
+    if research:
+        def unsigned(v):
+            return '—' if v is None else f'{v:.1f}'
+        links = ['analysis.json']+[name+'.csv' for name in research['tables']]
+        detail += '<h2>進階訊號分析</h2>'
+        detail += f"<p>有效窗 {research['accepted']} / {research['total']}　連續片段脈率 {unsigned(research['bpm'])} BPM　呼吸研究值 {unsigned(research['rpm'])} 次／分</p>"
+        if research['prv']:
+            v = research['prv']
+            detail += f"<p>光學 PRV　RMSSD {v['rmssd']:.1f} ms　SDNN {v['sdnn']:.1f} ms　pNN50 {v['pnn50']:.1f}%</p>"
+        elif research['reason']:
+            detail += '<p>'+escape(research['reason'])+'</p>'
+        detail += '<p>同資料夾匯出檔　'+'　'.join(f'<a style="color:#58e8cf" href="{name}">{name}</a>' for name in links)+'</p>'
     w,h = result['preview_size']
     return f'''<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'">

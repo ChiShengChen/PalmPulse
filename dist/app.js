@@ -1,3 +1,5 @@
+import {labUI} from './lab-ui.js'
+import {windowScore} from './physio.js'
 import {pulseNote} from './interpret.js'
 import {presenter} from './readout.js'
 import {createLive} from './live.js'
@@ -19,19 +21,25 @@ const colors=pigmentUI({notify:tell,palm,getFrame:()=>{
   pair()
   return {el:$('raw'),time:clock(pos)}
 }})
-const currentMode=()=>location.hash==='#live'?'live':location.hash==='#pigment'?'pigment':'pulse'
+const lab=labUI(palm,()=>result)
+$('labFile').onclick=()=>choose('file')
+$('labCamera').onclick=()=>{openBox('capture');prepareCamera()}
+$('labReset').onclick=()=>$('reset').click()
+$('goLab').onclick=()=>changeView('lab')
+const currentMode=()=>location.hash==='#lab'?'lab':location.hash==='#live'?'live':location.hash==='#pigment'?'pigment':'pulse'
 function setMode(mode){
   pause()
   const live=mode==='live'
   pigmentMode=mode==='pigment'
   if(!live)realtime.close()
-  for(const [tab,id] of [['Pulse','pulse'],['Pigment','pigment'],['Live','live']]){
+  for(const [tab,id] of [['Pulse','pulse'],['Pigment','pigment'],['Live','live'],['Lab','lab']]){
     $('go'+tab).setAttribute('aria-pressed',String(mode===id))
     $(id+'Page').hidden=$(id+'Help').hidden=mode!==id
   }
   setText('dropText',pigmentMode?'放開以匯入照片':'放開以匯入影片')
-  document.title='PalmPulse · '+(live?'即時紅黑色素':pigmentMode?'紅黑色素分析':'手掌脈動影像')
-  if(live)realtime.open()
+  document.title='PalmPulse · '+(mode==='lab'?'生醫訊號分析':live?'即時紅黑色素':pigmentMode?'紅黑色素分析':'手掌脈動影像')
+  if(mode==='lab')lab.open()
+  else if(live)realtime.open()
   else if(pigmentMode)colors.open()
   else draw()
 }
@@ -108,8 +116,9 @@ async function toggle(){
 function show(r,s){
   pause()
   if(!result.demo && source!==s)release(source)
-  source=s;result=r
+  lab.clear();source=s;result=r
   explainPulse(pulseNote(r))
+  if(!$('labPage').hidden)lab.open()
   document.body.toggleAttribute('data-demo',!!r.demo)
   $('reset').hidden=!!r.demo
   setText('source',r.demo?'模擬範例':'本機影片')
@@ -221,13 +230,13 @@ async function importClip(file,recorded=null){
     }else{
       r=await scan(video,duration,signal,(t,d,offline)=>{
         $('progress').style.width=clamp(100*t/d,0,100)+'%'
-        setText('status',(offline?'逐格取樣中，':trimmed?'僅分析前 60 秒。':'')+'已處理 '+Math.floor(t)+' / '+Math.ceil(d)+' 秒，請保持頁面開啟。')
+        setText('status',(offline?'逐格取樣中，':trimmed?'僅分析前 6 分鐘。':'')+'已處理 '+Math.floor(t)+' / '+Math.ceil(d)+' 秒，請保持頁面開啟。')
       })
     }
     if(signal.aborted){release(v);return}
     video.remove();$('busy').close();action=null
     show(r,video)
-    if(trimmed)tell('已分析影片前 60 秒。')
+    if(trimmed)tell('已分析影片前 6 分鐘。')
   }catch(err){
     if(v)release(v)
     if(!signal.aborted)errorBox(err.message||'無法讀取影片，請改用 MP4 檔案。')
@@ -270,6 +279,8 @@ function cameraFailure(message){
 }
 async function prepareCamera(){
   endCamera()
+  $('captureOptions').hidden=pigmentMode
+  $('captureLimit').disabled=false;setText('capturePulse','等待脈動')
   const id=camId
   for(const k of ['flip','record','framing','recordTime','camUpload','native','feed'])$(k).hidden=true
   $('record').classList.remove('recording');$('record').disabled=false
@@ -285,7 +296,7 @@ async function prepareCamera(){
     await $('feed').play()
     if(id!==camId)return
     $('framing').hidden=pigmentMode;$('record').hidden=false
-    setText('camText',pigmentMode?'兩處皮膚一起入鏡。使用均勻的柔光，避開反光與陰影。':'手掌朝向鏡頭，掌心對準中央。保持光線和手腕穩定，錄滿 10 秒可停止，30 秒自動完成。')
+    setText('camText',pigmentMode?'兩處皮膚一起入鏡。使用均勻的柔光，避開反光與陰影。':'手掌朝向鏡頭，掌心對準中央。保持光線和手腕穩定，錄滿 10 秒可停止，到達上限自動完成。')
     const devices=await navigator.mediaDevices.enumerateDevices().catch(()=>[])
     if(camId===id&&!recording)$('flip').hidden=devices.filter(d=>d.kind==='videoinput').length<2
   }catch(err){
@@ -298,6 +309,8 @@ function record(){
   try{
     const writer=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000})
     const rec={writer,sample:sampler($('feed'),true),chunks:[],start:performance.now()}
+    rec.limit=Number($('captureLimit').value);rec.next=12
+    $('captureLimit').disabled=true
     recording=rec
     writer.ondataavailable=e=>{if(e.data.size)rec.chunks.push(e.data)}
     writer.onerror=()=>{if(recording===rec)cameraFailure('錄影中斷。')}
@@ -313,9 +326,15 @@ function record(){
     setText('camText','請固定手掌，錄滿 10 秒即可停止。')
     rec.timer=setInterval(()=>{
       const t=(performance.now()-rec.start)/1000
-      setText('recordTime',clock(t).slice(0,5)+' / 00:30')
+      setText('recordTime',clock(t).slice(0,5)+' / '+clock(rec.limit).slice(0,5))
       if(t>=10.2){$('record').disabled=false;setText('recText','停止並分析');setText('camText','建議錄製 20–30 秒，維持手掌和光線穩定。')}
-      if(t>=30)stopRecording()
+      if(t>=rec.next){
+        const list=rec.sample.frames
+        const r=windowScore(list.filter(f=>f.time>=(list.at(-1)?.time||0)-12))
+        setText('capturePulse',r.bpm?r.bpm+' BPM · SQI '+r.sqi:'訊號不足')
+        rec.next=t+2
+      }
+      if(t>=rec.limit)stopRecording()
     },120)
   }catch{cameraFailure('這部裝置不支援目前的錄影格式。')}
 }

@@ -1,0 +1,91 @@
+{
+  "dataset": "PhysioNet BIDMC PPG and Respiration v1.0.0",
+  "sha256": "91865c2fffff70868875545f897542003d376a53262c7c0ead5b6e9109e884db",
+  "scope": "Contact PPG signal path only. Eight disjoint 60 s windows per recording. No video.",
+  "records": 53,
+  "subjects": 46,
+  "windows": 424,
+  "bpm": {
+    "n": 391,
+    "coverage": 0.9221698113207547,
+    "subjects": 46,
+    "mae": 0.6764705882352942,
+    "rmse": 2.0384726743299186,
+    "bias": -0.08056265984654731,
+    "subject_mae": 0.8484106808922729,
+    "subject_mae_95_ci": [
+      0.47834481754658387,
+      1.3916025877830085
+    ],
+    "subject_limits_of_agreement": [
+      -2.0093633335300343,
+      1.9514127725202168
+    ]
+  },
+  "respiration": {
+    "n": 209,
+    "coverage": 0.49292452830188677,
+    "subjects": 42,
+    "mae": 1.946247009569378,
+    "rmse": 4.117091924451356,
+    "bias": -0.8226674641148325,
+    "subject_mae": 2.4942932255273034,
+    "subject_mae_95_ci": [
+      1.6262228810264199,
+      3.537731694760529
+    ],
+    "subject_limits_of_agreement": [
+      -8.159625239951945,
+      7.046168486949566
+    ]
+  },
+  "auto_ecg_check": {
+    "n": 391,
+    "beat_f1": 0.9250895381715363,
+    "beat_f1_with_rejections": 0.8874181765578099,
+    "comparison": "Automatic ECG energy peaks and pulse peaks, +/-100 ms after initial delay fit, no manual beat labels",
+    "raw_interval_rmssd_mae_ms": 40.91093330473068,
+    "rmssd_n": 342
+  },
+  "accuracy_coverage": [
+    {
+      "threshold": 0.24,
+      "n": 391,
+      "coverage": 0.9221698113207547,
+      "mae": 0.6764705882352942
+    },
+    {
+      "threshold": 0.35,
+      "n": 375,
+      "coverage": 0.8844339622641509,
+      "mae": 0.552
+    },
+    {
+      "threshold": 0.45,
+      "n": 359,
+      "coverage": 0.8466981132075472,
+      "mae": 0.5292479108635098
+    },
+    {
+      "threshold": 0.55,
+      "n": 348,
+      "coverage": 0.8207547169811321,
+      "mae": 0.40373563218390807
+    },
+    {
+      "threshold": 0.65,
+      "n": 329,
+      "coverage": 0.7759433962264151,
+      "mae": 0.3844984802431611
+    },
+    {
+      "threshold": 0.75,
+      "n": 293,
+      "coverage": 0.6910377358490566,
+      "mae": 0.363481228668942
+    }
+  ],
+  "elapsed_s": 6.09274242399988,
+  "ms_median": 7.966436502101715,
+  "child_max_rss_linux_kib": 163216
+}

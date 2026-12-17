@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="pigment.css">
   <link rel="stylesheet" href="live.css">
   <link rel="stylesheet" href="readout.css">
+  <link rel="stylesheet" href="lab.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -21,6 +22,7 @@
         <button id="goPulse" aria-pressed="true" aria-controls="pulsePage"><i data-icon="wave"></i>手掌脈動</button>
         <button id="goPigment" aria-pressed="false" aria-controls="pigmentPage"><i data-icon="layers"></i>紅黑色素</button>
         <button id="goLive" aria-pressed="false" aria-controls="livePage"><i data-icon="video"></i>即時色差</button>
+        <button id="goLab" aria-pressed="false" aria-controls="labPage"><i data-icon="focus"></i>訊號分析</button>
       </nav>
       <div class="header-tools">
         <span class="privacy"><i data-icon="shield"></i>本機處理</span>
@@ -168,6 +170,10 @@
         </div>
       </div>
       <input type="file" id="liveFile" accept="video/*,.mov,.m4v,.webm,.mp4" hidden>
+      <div class="stream-strip">
+        <span><i data-icon="wave"></i><strong id="streamPulse">—</strong> BPM</span><span id="streamInfo">等待 12 秒</span>
+        <label><input type="checkbox" id="followROI">追蹤選區</label><span id="trackStatus">固定座標</span>
+      </div>
       <div class="notice" id="liveError" hidden><i data-icon="info"></i><span id="liveErrMsg"></span></div>
       <div class="monitor">
         <div class="panel livePreview">
@@ -241,16 +247,43 @@
       </section>
       <footer><i data-icon="info"></i><span>固定相機和手部。曲線顯示 RGB 色差，晃動、陰影與曝光也會造成波動，無法由此推算色素濃度。</span></footer>
     </section>
+    <section id="labPage" aria-label="訊號分析" hidden>
+      <div class="heading">
+        <div class="titleline"><h1>生醫訊號分析</h1><span class="mode"><b></b><span id="labSource">模擬訊號</span></span></div>
+        <div class="actions">
+          <button class="btn square" id="labReset" aria-label="回到訊號示範" hidden><i data-icon="reset"></i></button>
+          <button id="labFile" class="btn"><i data-icon="upload"></i>匯入影片</button>
+          <button id="labCamera" class="btn primary"><i data-icon="video"></i>開啟相機</button>
+        </div>
+      </div>
+      <div id="labPending" role="status"></div>
+      <div id="labView" hidden>
+        <div id="labTabs" class="lab-tabs"></div>
+        <div id="labStats" class="lab-stats"></div>
+        <div class="lab-tools"><label>分析區間<select id="labWindow" aria-label="分析區間"></select></label>
+          <div><select id="labExport" aria-label="報告格式"><option value="json">完整 JSON</option><option value="windows">各窗 CSV</option><option value="beats">逐搏 CSV</option><option value="spatial">空間 CSV</option><option value="sources">分量 CSV</option><option value="png">圖表 PNG</option></select>
+          <button class="btn" id="labDownload"><i data-icon="download"></i>匯出</button></div>
+        </div>
+        <div id="labPanels"></div>
+        <footer>僅供訊號研究。色彩、相位與延遲會受動作、光線與相機處理影響，無法推估實際血流、血壓或色素濃度。</footer>
+      </div>
+    </section>
   </main>
   <div class="drop" hidden id="drop"><i data-icon="upload"></i><span id="dropText">放開以匯入影片</span></div>
   <dialog id="helpbox" class="modal">
     <div class="dhead"><h2><i data-icon="help"></i>使用說明</h2><button class="icon" data-close aria-label="關閉"><i data-icon="x"></i></button></div>
+    <div class="scroll" id="labHelp" hidden>
+      <h3>影片與訊號</h3><p>共用手掌脈動頁面的本機影片。預設為獨立的 75 秒合成示範。全片最長 6 分鐘。在同一段內至少 3 區支持主頻時才顯示脈率。</p>
+      <h3>選擇片段</h3><p>12 秒視窗，每 2 秒更新。自動模式使用連續通過時間最長的片段，空間圖採品質較佳的一窗。可改選單一時間窗，拒判的窗會保留原因。</p>
+      <h3>讀圖</h3><p>點擊或移動游標查看圖上數值。相位和延遲均相對於其他區塊，受同步與動作影響。高 SQI 不保證正確，頻率區間未做臨床校準。</p>
+      <h3>逐搏與呼吸</h3><p>光學 PRV 需要至少 30 秒、約 24 Hz 以上的可靠時間戳。LF 與 HF 需要 5 分鐘有效間期。呼吸估計需要至少 45 秒且兩項調變線索接近。請勿用於診斷。</p>
+    </div>
     <div class="scroll" id="liveHelp" hidden>
       <h3>立即觀察</h3>
       <p>按「啟動相機」後即可看見兩條曲線，也可以匯入影片，依原速觀察波動。初始的模擬訊號來自合成手掌的顏色變化，僅供熟悉操作。切換來源會清除原本的曲線。</p>
       <h3>選擇比較方式</h3>
       <p>用圓圈標記 A 待測區和 B 參考區，盡量選相近的受光面。點上方的 A 區或 B 區可單獨查看該區的紅斑指數 EI 和暗度指數 MI。選 A − B 可顯示同一時刻的兩區差值。峰谷差是目前視窗內有效樣本的最大值減最小值。</p>
-      <p>區域固定在畫面座標，不會追蹤移動的手指。移動圓圈、改變半徑或切換膚色篩選會重開一段紀錄。請先匯出需要的資料。時間範圍、曲線來源和顯示圖層可隨時切換，不會清除紀錄。</p>
+      <p>預設固定兩區。勾選「追蹤選區」可跟隨小幅平移，失去追蹤時色差留空。切換追蹤、移動圓圈、改變半徑或切換膚色篩選會重開一段紀錄。請先匯出需要的資料。時間範圍、曲線來源和顯示圖層可隨時切換，不會清除紀錄。</p>
       <h3>讀值與品質</h3>
       <p>每次以新影格的有效像素中位數計算。EI = 100 log₁₀(R/G)，MI = −100 log₁₀(R)，其中 R、G 是近似線性化的紅、綠通道。兩條線會各自調整縱軸，左側刻度顯示範圍。數值為影像指標，不能解讀為色素含量或百分比。</p>
       <p>深色背景、反光、過曝和遮擋可能使有效像素不足，曲線會留白。A、B 重疊時不計算差值。鏡頭自動曝光、白平衡、陰影和晃動也會產生起伏。短時間的暗度波動不能證明黑色素增加或消退。</p>
@@ -271,7 +304,7 @@
     <div class="scroll" id="pulseHelp">
       <h3>如何拍攝</h3>
       <p>讓手掌朝向鏡頭、置於中央並填滿大部分畫面。建議使用深色背景，靠在桌面固定手腕與相機，在穩定柔和的光線下拍攝 20–30 秒。</p>
-      <p>可直接錄影或匯入本機影片。請至少錄 10 秒，建議每秒 30 格。較長的檔案只分析前 60 秒。分析時請保持頁面開啟。</p>
+      <p>可直接錄影或匯入本機影片。請至少錄 10 秒，建議每秒 30 格。較長的檔案只分析前 6 分鐘。分析時請保持頁面開啟。</p>
       <h3>如何看圖</h3>
       <p>左側是原始影像，右側疊加局部訊號。橙色為正偏移，藍色為負偏移。無色區域表示變化接近零、訊號不足或未納入計算。強度滑桿只改變疊圖的透明度。</p>
       <p>點擊波形或拖曳時間軸可查看不同時刻。可用空白鍵播放、左右鍵快轉或倒轉一秒。範例使用合成的手掌圖與模擬脈動，74 BPM 是設定值。</p>
@@ -291,6 +324,7 @@
       <div class="framing" id="framing" hidden></div>
       <span id="recordTime" hidden>00:00</span>
     </div>
+    <div id="captureOptions" class="stream-strip"><label>錄影上限<select id="captureLimit"><option value="30">30 秒</option><option value="90">90 秒</option><option value="360">6 分鐘</option></select></label><strong id="capturePulse">等待脈動</strong></div>
     <p id="camText" role="status">正在開啟相機…</p>
     <div class="dialogActions">
       <button class="btn" id="flip" hidden><i data-icon="flip"></i>切換鏡頭</button>

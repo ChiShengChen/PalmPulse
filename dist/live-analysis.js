@@ -19,6 +19,7 @@ export function sampleFrame(f,points,radius,t,mask=true){
 export function warnings(sample,view){
   if(!sample)return ''
   const issues={
+    tracking:'追蹤中斷，已暫停記錄色差。請核對兩區位置。',
     invalid_ab:'兩區的有效像素不足，請將皮膚移到圓圈內。',
     invalid_a:'A 區有效像素不足，請調整位置或光線。',
     invalid_b:'B 區有效像素不足，請調整位置或光線。',

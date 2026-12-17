@@ -1,3 +1,6 @@
+import {tracker} from './spatial.js'
+import {windowScore} from './physio.js'
+import {sampler} from './media.js'
 import {seriesNote} from './interpret.js'
 import {presenter} from './readout.js'
 import {$,canvas} from './visuals.js'
@@ -21,7 +24,22 @@ const startCapture=facing=>navigator.mediaDevices.getUserMedia({
 
 export function createLive({palm,requestCamera=startCapture}){
   const explainLive=presenter('liveNote','live')
-  const history=new History()
+  const history=new History(),tracking=tracker()
+  let pulseFeed=null,lastPulse=-Infinity,lost=false
+  function stopPulse(){
+    pulseFeed?.stop();pulseFeed=null;lastPulse=-Infinity
+    put('streamPulse','—');put('streamInfo',source==='demo'?'色差示範，未估算脈率':'等待連續影格')
+  }
+  function updatePulse(){
+    if(!pulseFeed)return
+    const frames=pulseFeed.frames,t=frames.at(-1)?.time||0
+    if(!frames.length||t-frames[0].time<11.8){put('streamInfo','取樣中 · '+Math.floor(t-(frames[0]?.time||0))+' / 12 秒');return}
+    if(t-lastPulse<2)return
+    const r=windowScore(frames.filter(f=>f.time>=t-12))
+    put('streamPulse',r.bpm||'—');put('streamInfo',r.bpm?'近 12 秒 · SQI '+r.sqi:'訊號不足 · '+r.reason)
+    lastPulse=t
+  }
+  $('followROI').onchange=()=>{resetSeries();put('trackStatus',$('followROI').checked?'等待追蹤':'固定座標')}
   const raw=canvas(2,2),read=raw.getContext('2d',{willReadFrequently:true})
   const screen=$('liveCanvas'),output=screen.getContext('2d')
   let opened=false,resumeDemo=false,source='',streamVideo=null,controller=null,epoch=0,facing='environment'
@@ -69,7 +87,7 @@ export function createLive({palm,requestCamera=startCapture}){
     put('liveEshort',diff?'ΔEI':'EI');put('liveMshort',diff?'ΔMI':'MI')
     const stale=running&&performance.now()-lastNew>1000
     explainLive(seriesNote(rows,channel,modes[source]||'未載入影像',period,stale))
-    const warning=warnings(r,channel)
+    const warning=lost?'追蹤失敗，請重設選區。':warnings(r,channel)
     for(const [ch,key,tint]of [[0,'e','#ff8296'],[1,'m','#f4b373']]){
       const s=trend($(key+'Trend'),rows,channel,ch,period,tint,running&&!stale)
       put(key+'Amp',s.count<2?'—':showReading(s.span))
@@ -125,7 +143,7 @@ export function createLive({palm,requestCamera=startCapture}){
       screen.width=raw.width=w;screen.height=raw.height=h
       pixels=read.createImageData(w,h);map=output.createImageData(w,h)
       field=null;points=null;autoPosition=true
-      history.clear();t0=null
+      history.clear();t0=null;tracking.reset()
     }
     return true
   }
@@ -144,13 +162,24 @@ export function createLive({palm,requestCamera=startCapture}){
       if(!autoPosition&&history.size){history.clear();t0=null}
     }
     if(drag==null){
+      const follow=$('followROI').checked&&source!=='demo'&&!autoPosition
+      if(follow){
+        const match=tracking.follow(pixels.data,raw.width,raw.height,points,radius)
+        lost=!match.ok
+        if(!lost)points=match.points
+      }else lost=false
+      put('trackStatus',!follow?'固定座標':lost?'追蹤中斷，請重設':'平移追蹤中')
+      updatePulse()
       if(t0==null)t0=t
-      history.push(sampleFrame(field,points,radius,Math.max(0,t-t0),mask))
+      const row=sampleFrame(field,points,radius,Math.max(0,t-t0),mask)
+      if(lost){row.a=row.b=row.diff=[null,null];row.state='tracking'}
+      history.push(row)
       lastNew=performance.now()
     }
     if(render){paint();graphs();if($('liveBlank').hidden===false)controls()}
   }
   function resetSeries(){
+    tracking.reset();lost=false
     history.clear();t0=null
     if(!running&&field&&points){
       t0=airTime
@@ -159,6 +188,7 @@ export function createLive({palm,requestCamera=startCapture}){
     paint();graphs()
   }
   function releaseSource(){
+    stopPulse();tracking.reset()
     epoch++;clearTimeout(timer);running=loading=false
     controller?.abort();controller=null
     const v=streamVideo;streamVideo=null
@@ -166,6 +196,7 @@ export function createLive({palm,requestCamera=startCapture}){
     drag=null
   }
   function freeze(finish=false){
+    stopPulse()
     if(source==='camera'){
       if(loading&&!field)source=''
       releaseSource()
@@ -204,7 +235,7 @@ export function createLive({palm,requestCamera=startCapture}){
       if(videoReady&&fresh&&airTime-lastTick>=1/TARGET_HZ-.0004){
         lastTick=airTime;lastVideoSample=frameNumber
         measure(airTime)
-      }else if(now-lastNew>1000)graphs()
+      }else if(now-lastNew>1000){put('streamPulse','—');put('streamInfo','等待連續影格');lastPulse=-Infinity;graphs()}
       if(source==='video'&&streamVideo.ended){freeze(true);return}
     }catch(err){fail(err.message||'影像處理中斷，請重新選取來源。');return}
     const delta=Math.max(0,airTime-lastTick)*1000
@@ -214,6 +245,8 @@ export function createLive({palm,requestCamera=startCapture}){
   function run(id){
     if(id!==epoch||!opened)return
     running=true;loading=false;ended=false
+    stopPulse()
+    if(source!=='demo')pulseFeed=sampler(streamVideo,false,true)
     lastNew=performance.now();controls();loop(id)
   }
   async function demo(){
