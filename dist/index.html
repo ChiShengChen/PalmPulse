@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090e14">
+  <meta name="description" content="從手掌影片觀察 rPPG 訊號，比較脈動疊圖與合成波形。影片由瀏覽器在本機處理。">
+  <title>PalmPulse · 手掌脈動影像</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap topline">
+      <div class="logo"><img src="mark.svg" alt="" width="37" height="37">PalmPulse</div>
+      <div class="header-tools">
+        <span class="privacy"><i data-icon="shield"></i>本機處理</span>
+        <span class="divider"></span>
+        <button id="help" class="plain"><i data-icon="help"></i><span>使用說明</span></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <div class="titleline"><h1>手掌脈動影像</h1><span id="mode" class="mode"><b></b><span id="source">模擬範例</span></span></div>
+      <div class="actions">
+        <button id="reset" class="btn square" aria-label="回到模擬範例" title="回到模擬範例" hidden><i data-icon="reset"></i></button>
+        <button class="btn secondary" id="upload"><i data-icon="upload"></i>匯入影片</button>
+        <button class="btn primary" id="camera"><i data-icon="video"></i>開啟相機</button>
+      </div>
+    </div>
+    <input id="file" type="file" accept="video/*,.mov,.m4v,.webm,.mp4" hidden>
+    <input id="take" type="file" accept="video/*" capture="environment" hidden>
+    <section class="views" aria-label="影片對照與分析">
+      <figure id="original" class="viewer panel">
+        <canvas id="raw" width="900" height="900" role="img" aria-label="原始手掌影像"></canvas>
+        <div class="vhead">
+          <figcaption><i data-icon="focus"></i>原始影像</figcaption>
+          <button data-zoom="original" aria-label="放大原始影像" title="放大原始影像"><i data-icon="expand"></i></button>
+        </div>
+      </figure>
+      <figure id="processed" class="viewer panel">
+        <canvas id="overlay" width="900" height="900" role="img" aria-label="手掌相對脈動的藍橙疊圖"></canvas>
+        <div class="vhead">
+          <figcaption><i data-icon="layers"></i>脈動放大</figcaption>
+          <button data-zoom="processed" aria-label="放大脈動影像" title="放大脈動影像"><i data-icon="expand"></i></button>
+        </div>
+        <div class="noMap" hidden id="noMap">訊號不足，已隱藏疊圖</div>
+      </figure>
+      <aside class="panel metrics">
+        <div class="reading">
+          <div class="metric-title"><i data-icon="heart"></i>脈率估計 <span class="method">rPPG</span></div>
+          <div class="number"><span id="rate">74</span><span class="unit">BPM</span><canvas id="mini" aria-hidden="true"></canvas></div>
+        </div>
+        <dl class="details">
+          <div><dt>訊號品質</dt><dd id="quality"><span class="bars"><b></b><b></b><b></b><b></b></span><span id="grade">良好</span></dd></div>
+          <div><dt>主頻率</dt><dd><span id="frequency">1.23</span> Hz</dd></div>
+          <div><dt>取樣率</dt><dd><span id="fps">30</span> fps</dd></div>
+        </dl>
+        <div class="control">
+          <label for="opacity">疊圖強度<output id="amount" for="opacity">80%</output></label>
+          <input type="range" id="opacity" min="0" max="100" value="80" style="--p:80%" aria-label="疊圖強度">
+          <div class="scale"><span>負偏移</span><div></div><span>正偏移</span></div>
+        </div>
+      </aside>
+    </section>
+    <div class="notice" id="warning" hidden><i data-icon="info"></i><span id="reason"></span></div>
+    <section class="panel waveform" aria-label="脈動波形與播放控制">
+      <div class="wavehead">
+        <h2><i data-icon="wave"></i>脈動波形</h2>
+        <span class="desc" id="desc">五區合成 · 相對值</span>
+        <div class="times" role="group" aria-label="波形時間視窗">
+          <button data-span="4" aria-pressed="false">4 秒</button>
+          <button data-span="8" aria-pressed="true">8 秒</button>
+          <button data-span="16" aria-pressed="false">16 秒</button>
+        </div>
+      </div>
+      <div class="plot" id="plot"><canvas id="wave" aria-label="波形圖。點選或拖曳可跳至對應的時間。" role="img"></canvas></div>
+      <div class="playbar">
+        <button id="play" class="play" title="播放 (空白鍵)" aria-label="播放"><i data-icon="play"></i></button>
+        <div class="clock"><span id="current">00:12.00</span> <span class="slash">/</span> <span id="duration">00:30.00</span></div>
+        <input type="range" id="seek" min="0" step="0.001" max="30" value="12" style="--p:40%" aria-label="播放進度">
+        <label class="speed"><select id="speed" aria-label="播放速度">
+          <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+        </select><i data-icon="down"></i></label>
+        <span class="divider"></span>
+        <button id="export" class="plain"><i data-icon="download"></i>匯出</button>
+      </div>
+    </section>
+    <footer><i data-icon="info"></i><span>顏色表示脈動訊號的相對變化，無法量測實際血流量或血氧。僅供研究參考。</span></footer>
+  </main>
+  <div class="drop" hidden id="drop"><i data-icon="upload"></i>放開以匯入影片</div>
+  <dialog id="helpbox" class="modal">
+    <div class="dhead"><h2><i data-icon="help"></i>使用說明</h2><button class="icon" data-close aria-label="關閉"><i data-icon="x"></i></button></div>
+    <div class="scroll">
+      <h3>如何拍攝</h3>
+      <p>讓手掌朝向鏡頭、置於中央並填滿大部分畫面。建議使用深色背景，靠在桌面固定手腕與相機，在穩定柔和的光線下拍攝 20–30 秒。</p>
+      <p>可直接錄影或匯入本機影片。請至少錄 10 秒，建議每秒 30 格。較長的檔案只分析前 60 秒。分析時請保持頁面開啟。</p>
+      <h3>如何看圖</h3>
+      <p>左側是原始影像，右側疊加局部訊號。橙色為正偏移，藍色為負偏移。無色區域表示變化接近零、訊號不足或未納入計算。強度滑桿只改變疊圖的透明度。</p>
+      <p>點擊波形或拖曳時間軸可查看不同時刻。可用空白鍵播放、左右鍵快轉或倒轉一秒。範例使用合成的手掌圖與模擬脈動，74 BPM 是設定值。</p>
+      <details><summary>分析方法與限制</summary>
+        <p>匯入影片後，以顏色及連通區域推估手掌範圍，依中心位置補償小幅平移。將五個區域的 RGB 時序等距重取樣，用 POS 色度投影與帶通濾波合成波形，在 45–180 BPM 內尋找全片主頻。取樣率指分析使用的平均幀率。若播放時掉格，會改為逐格定位，每秒取樣 15 次。</p>
+        <p>疊圖呈現局部色度在該頻帶的相對變化。訊號品質依頻譜集中度、分區一致性及晃動等條件判定，不能代表測量準確度。膚色、背景、光源閃爍、自動曝光、壓縮和動作都可能使估計失準。此工具未經臨床驗證，請勿用於診斷或醫療決策。</p>
+        <p>方法參考 Wang 等人，<a href="https://doi.org/10.1109/TBME.2016.2609282" target="_blank" rel="noopener noreferrer">Algorithmic Principles of Remote-PPG</a>。</p>
+      </details>
+      <h3>資料與隱私</h3>
+      <p>影格只在這個瀏覽器內處理，不會上傳。相機只擷取影像，不錄音。切換至範例或關閉頁面會釋放影片。匯出檔案由你自行保管。</p>
+    </div>
+  </dialog>
+  <dialog id="capture" class="modal">
+    <div class="dhead"><h2><i data-icon="video"></i>拍攝手掌</h2><button data-close class="icon" aria-label="取消拍攝"><i data-icon="x"></i></button></div>
+    <div class="cameraView">
+      <video id="feed" playsinline muted autoplay></video>
+      <div class="framing" id="framing" hidden></div>
+      <span id="recordTime" hidden>00:00</span>
+    </div>
+    <p id="camText" role="status">正在開啟相機…</p>
+    <div class="dialogActions">
+      <button class="btn" id="flip" hidden><i data-icon="flip"></i>切換鏡頭</button>
+      <button class="btn primary" id="record" hidden><span class="rec"></span><span id="recText">開始錄影</span></button>
+      <button class="btn" id="camUpload" hidden>匯入影片</button>
+      <button class="btn primary" id="native" hidden>使用裝置相機</button>
+    </div>
+  </dialog>
+  <dialog class="modal" id="busy">
+    <div class="dhead"><h2 id="busyTitle">正在分析影片</h2><button data-close class="icon" aria-label="取消"><i data-icon="x"></i></button></div>
+    <div class="preview" id="preview"></div>
+    <div class="meter" id="meter"><b id="progress"></b></div>
+    <p id="status" aria-live="polite"></p>
+    <div class="dialogActions"><button class="btn" data-close id="dismiss">取消</button><button id="retry" hidden class="btn primary">選擇影片</button></div>
+  </dialog>
+  <dialog class="modal" id="zoom">
+    <div class="dhead"><h2 id="zoomTitle">原始影像</h2><button class="icon" data-close aria-label="關閉"><i data-icon="x"></i></button></div>
+    <canvas id="large"></canvas>
+    <div class="zoombar"><button id="zoomPlay" class="play" aria-label="播放"><i data-icon="play"></i></button><input type="range" id="zoomSeek" min="0" step=".001" max="30" value="12" aria-label="播放進度"><span id="zoomTime"></span></div>
+  </dialog>
+  <dialog class="modal" id="exportbox">
+    <div class="dhead"><h2><i data-icon="download"></i>匯出結果</h2><button class="icon" data-close aria-label="關閉"><i data-icon="x"></i></button></div>
+    <div id="fileOptions">
+      <button class="option" id="png"><i data-icon="photo"></i><span>影像快照<small>目前畫面的雙圖、脈率與波形</small></span><b>PNG</b></button>
+      <button class="option" id="csv"><i data-icon="wave"></i><span>波形資料<small>時間、五區合成訊號與估計結果</small></span><b>CSV</b></button>
+      <button class="option" id="movie"><i data-icon="video"></i><span>對照影片<small>依原速錄製整段分析畫面，無聲音</small></span><b id="format">WebM</b></button>
+    </div>
+    <div id="movieProgress" hidden><canvas id="sheet" width="1080" height="1350"></canvas><div class="meter"><b id="movieBar"></b></div><p id="movieText">正在輸出影片，請保持頁面開啟。</p></div>
+    <p id="exportNote"></p>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>
