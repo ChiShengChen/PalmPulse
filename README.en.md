@@ -19,6 +19,16 @@ Use **English** or **繁中** in the top bar to switch languages without reloadi
 | [Live color](https://chishengchen.github.io/PalmPulse/?lang=en#live) | Monitor two color indices, simultaneous differences and quality flags |
 | [Signal lab](https://chishengchen.github.io/PalmPulse/?lang=en#lab) | Explore spatial maps, spectra, beat timing, source separation and validation |
 
+## English mobile preview
+
+These screenshots show the live app with synthetic data. Select a screenshot to see it at full size.
+
+| Pulse video | Multi-site | Waveforms |
+| --- | --- | --- |
+| [![Palm video beside a color pulse overlay](docs/PalmPulse-Pulse.en.jpg)](docs/PalmPulse-Pulse.en.jpg) | [![Aligned forehead, wrist and finger waveforms](docs/PalmPulse-Sync.en.jpg)](docs/PalmPulse-Sync.en.jpg) | [![ECG and PPG diagrams with selectable landmarks](docs/PalmPulse-Waveforms.en.jpg)](docs/PalmPulse-Waveforms.en.jpg) |
+| **Skin color** | **Live color** | **Signal lab** |
+| [![Redness and darkness maps for two points on the palm](docs/PalmPulse-Skin.en.jpg)](docs/PalmPulse-Skin.en.jpg) | [![Two live sampling regions and their relative color changes](docs/PalmPulse-Live.en.jpg)](docs/PalmPulse-Live.en.jpg) | [![Signal quality, valid windows and pulse rate in the signal lab](docs/PalmPulse-Lab.en.jpg)](docs/PalmPulse-Lab.en.jpg) |
+
 ## Follow the walkthrough
 
 [![PalmPulse walkthrough with English captions covering import, region selection, playback, manual markers, ECG and PPG diagrams, and CSV export](docs/PalmPulse-Guide.en.webp)](docs/PalmPulse-Guide.en.mp4?raw=true)

@@ -12,7 +12,7 @@
 
 點右上角 **English** 或 **繁中** 即可切換六個分頁、教學圖解、使用說明、品質提示及匯出報告。切換時會保留目前的影片、選區和手動標記。網址指定的語言優先，其次是上次手動選擇的語言，再來是瀏覽器語言。瀏覽器限制本機儲存時，仍可在當次使用中切換。
 
-[英文操作手冊](offline/README.en.md) · [英文研究方法與驗證](research/README.en.md) · [英文字幕教學影片](docs/PalmPulse-Guide.en.mp4?raw=true)
+[英文版手機截圖](README.en.md#english-mobile-preview) · [英文操作手冊](offline/README.en.md) · [英文研究方法與驗證](research/README.en.md) · [英文字幕教學影片](docs/PalmPulse-Guide.en.mp4?raw=true)
 
 OpenCV 批次版預設為繁體中文，加上 `--lang en` 即可產生英文說明與報告。數值、狀態代碼與 CSV 欄位名稱在兩種語言中保持一致。
 
