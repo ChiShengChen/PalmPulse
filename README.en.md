@@ -135,7 +135,7 @@ Lighting, exposure, camera processing and shadows affect these values. Compare s
 
 GitHub Pages serves the app over HTTPS. Allow camera access when requested. If an embedded browser blocks the camera, open the link in the device browser or import a file. Frames stay on the device. Exported images and signals may identify someone. Store them securely.
 
-Use `npm start` for development. Pushing changes under `dist/` to `main` triggers the Pages workflow. A static web server can also serve `dist/` directly.
+Use `npm start` for development. Pushing changes under `dist/` to `main` triggers the Pages workflow. It runs `node scripts/pages.mjs` to publish `build/pages/` with a shared content version on asset URLs. A static web server can also serve `dist/` directly.
 
 ## rPPG pipeline
 

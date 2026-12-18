@@ -224,7 +224,7 @@ CSV 保留最近 10 分鐘，最多 7,201 筆。每列含來源、相對秒數�
 
 線上版透過 HTTPS 提供服務。使用相機時，請允許瀏覽器存取鏡頭。若通訊軟體內建的瀏覽器無法啟動相機，可改用手機的預設瀏覽器，或直接匯入拍好的影片。音訊不參與分析或匯出。
 
-開發時可在專案根目錄執行 `npm start`。將 `dist/` 的變更推送到 `main` 後，GitHub Actions 會自動將該目錄部署到 GitHub Pages。自行架站時也可直接以 `dist/` 作為靜態網站根目錄。
+開發時可在專案根目錄執行 `npm start`。將 `dist/` 的變更推送到 `main` 後，GitHub Actions 會執行 `node scripts/pages.mjs`，為程式、詞庫與樣式網址加入同一個內容版本，再將 `build/pages/` 部署到 GitHub Pages。自行架站時也可直接以 `dist/` 作為靜態網站根目錄。
 
 ## 多部位脈波操作
 
