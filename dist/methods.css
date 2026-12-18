@@ -105,3 +105,36 @@
  .mx-card th,.mx-card td{padding:8px 3px;font-size:.76rem}
  .mx-card th{font-size:.7rem}
 }
+
+#mxTabs [data-view=foundation]{color:#ffcf92}
+#mxTabs [data-view=foundation][aria-pressed=true]{background:#3b3025;color:#ffda9d;box-shadow:inset 0 0 0 1px #6e5739}
+.net-bar,.net-group{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.net-bar{justify-content:space-between}
+.net-intro{background:linear-gradient(125deg,#152833,#161d2a)}
+.net-bar h2{margin:0}
+.net-intro details{margin-top:10px;font-size:.87rem}
+.net-intro code{font-size:.8rem;word-break:break-all}
+.net-status{font-size:.8rem;margin-left:8px;padding:4px 8px;border-radius:7px;background:#203d42;color:#98f1de;font-weight:500;white-space:nowrap}
+.net-group button{border-radius:9px;padding:7px 12px;background:#1b2b3c;border:1px solid #344b63;color:#cfdef0;font-size:.87rem;min-height:38px}
+.net-group button:hover{background:#23415a}
+.net-group button[aria-pressed=true],.net-group [data-net=load],.net-group [data-net=run]{background:#143e3f;color:#71f1da;border-color:#35706a}
+.net-group{gap:6px}
+.net-windows{margin:12px 0}
+.net-windows button{flex:1 0 auto;font-size:.8rem;padding:6px 8px}
+.net-heat{height:141px;width:100%;background:#0c1620;border-radius:7px;margin-top:14px}
+.net-intro .net-warn{color:#ffcb8e}
+.net-track{height:5px;width:100%;min-width:70px;background:#243243;margin-top:6px;border-radius:4px;overflow:hidden}
+.net-track>div{height:100%}
+#mxContent .net-group:last-child{margin-top:13px}
+@media(max-width:1200px){
+ #mxTabs button{flex:1 0 23%}
+ .net-bar{gap:9px}
+}
+@media(max-width:670px){
+ #mxTabs button{flex-basis:29%}
+ #mxTabs button[data-view=foundation]{flex-basis:100%}
+ .net-intro .net-group button{font-size:.83rem}
+ .net-windows button{flex-basis:27%}
+ .net-heat{height:102px}
+ .net-name{font-size:.78rem;white-space:nowrap}
+}

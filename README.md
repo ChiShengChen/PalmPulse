@@ -1,18 +1,28 @@
 [**立即使用 PalmPulse 線上版 ↗**](https://chishengchen.github.io/PalmPulse/) · [繁體中文介面](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant) · [**Open in English ↗**](https://chishengchen.github.io/PalmPulse/?lang=en) · [English README](README.en.md)
 
-[**脈波方法比較與資料集 ↗**](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#methods) · [**王唯工諧波分析 ↗**](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#harmonics) · [**手機指尖量測 ↗**](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#finger) · [Fingertip pulse ↗](https://chishengchen.github.io/PalmPulse/?lang=en#finger)
+[**PaPaGei-S 特徵與實測 ↗**](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=papagei#methods) · [**脈波方法比較與資料集 ↗**](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#methods) · [**王唯工諧波分析 ↗**](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#harmonics) · [**手機指尖量測 ↗**](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#finger) · [Fingertip pulse ↗](https://chishengchen.github.io/PalmPulse/?lang=en#finger)
 
 手機與電腦皆可使用，免安裝。影像只在你的瀏覽器內分析。
 
-# PalmPulse 3.0 · 指尖 PPG、多部位同步脈波與相對色差
+# PalmPulse 3.1 · 指尖 PPG、多部位同步脈波與相對色差
 
 在手機或桌機的瀏覽器中，從影片中指定的皮膚區域估計脈動主頻，同步比較原始影像、相對色度疊圖與五區合成波形。開啟相機即可即時查看兩處皮膚的泛紅和暗度波形，也可匯入單張照片或影片。單檔版在瀏覽器內運算，另提供 Python + OpenCV 批次版。兩版都在本機分析，不用上傳影像。
 
 **預設畫面為模擬範例。** 下方截圖來自實際執行的 App。手掌示範圖由 AI 生成，74 BPM、色彩分布和波形均為合成資料。開啟相機或匯入檔案後才會分析自己的影像。
 
+## 看同一分鐘裡，哪些脈波最相似
+
+[開啟 PaPaGei-S](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=papagei#methods)，選 BIDMC01 的「20–30」秒。左側顯示波形和最接近的另一筆紀錄，熱圖會框出對應的一列。每十秒有 512 個特徵，可下載 CSV 或 JSON。相似度只描述特徵方向，沒有疾病或體質的判讀意義。
+
+三筆內建範例已算好。要分析自己的指尖量測或 PPG 檔案，請從[作者的 Zenodo](https://zenodo.org/records/13983110) 取得 `papagei_s.pt`，按「載入本機權重」。網頁和離線單檔都會先比對 SHA-256，再於裝置上運算。權重另行提供，無須安裝 Python。
+
+**哪種方法估心率最準？** 在 46 個受試者 ID 的 396 段配對資料上，將監護器 PPG 降至 30 Hz 後，逐人等權的平均絕對誤差為直接偵測脈峰 **0.79 BPM**、Welch 頻譜加嶺迴歸 **3.59 BPM**、PaPaGei-S 加嶺迴歸 **6.10 BPM**。因此逐拍脈率沿用直接偵測。下方可切換取樣率與呼吸次數，比較六種預測方式的誤差與區間。[完整方法、重現和限制](research/MODEL.md)
+
+<img src="docs/PalmPulse-Foundation.png" width="870" alt="PaPaGei-S 的十秒波形、特徵熱圖和跨受試者比較">
+
 ## 在同一段脈波上比較方法
 
-[開啟脈波方法比較](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#methods) 後，選「合成雙峰波」看完整的 O、S、N、D 與二階導數 a–e。換成 BIDMC01–03 或自己的量測，就能看到哪些特徵仍可辨識。切換分頁會保留同一份輸入，所有分析都能離線執行。PaPaGei-S 另需本機 Python 環境和自備權重。
+[開啟脈波方法比較](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#methods) 後，選「合成雙峰波」看完整的 O、S、N、D 與二階導數 a–e。換成 BIDMC01–03 或自己的量測，就能看到哪些特徵仍可辨識。切換分頁會保留同一份輸入，所有分析都能離線執行。
 
 <img src="docs/PalmPulse-Methods.png" width="870" alt="合成雙峰波的形態標記、可用拍數及二階導數">
 
@@ -23,6 +33,7 @@
 | 取樣比較 | 對原始訊號抗混疊後降採樣，對照 125、60、30、15 Hz 與完整 BIDMC 統計 |
 | 諧波與呼吸 | 王氏 Cₙ、WCV、相對相位、振幅比、能量、熵、雙相干與呼吸調變 |
 | 特徵與分群 | HHSA 與學習式 HHSA、RGB 的兩種 ICA、Haar 散射與對比學習近鄰、UMAP 和分群 |
+| PaPaGei-S | 逐段特徵、餘弦近鄰、按人留出的心率與呼吸測試、配對信賴區間 |
 | 脈象與趨勢 | 傳統詞彙只供研究假說對照。按壓層級需有負載資料。可手動儲存、匯出或刪除本機摘要 |
 
 **完整資料實測**　53 筆紀錄共 424 段，125 Hz 有 396 段符合本頁品質條件，其中 341 段以五階 Fourier 的保留拍誤差最低。降至 30 Hz 時有 396 段可評估，逐紀錄等權的脈率 MAE 為 0.7425 BPM，上升時間相對原取樣率的 MAE 為 8.65 ms。這是監護器接觸式 PPG 的降採樣結果，未驗證手機準確度。下方舊版訊號分析另有獨立流程，納入條件與統計方式不同。

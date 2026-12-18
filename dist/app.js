@@ -1,5 +1,4 @@
 import {setupLanguage,translate} from './i18n.js'
-import {methodUI} from './method-ui.js'
 import {harmonicUI} from './harmonics-ui.js'
 import {fingerUI} from './contact-ui.js'
 import {ppgUI} from './ppg-ui.js'
@@ -9,6 +8,7 @@ import {pickSite,siteBars} from './site-ui.js'
 import {experience} from './experience.js'
 import {experienceUI} from './experience-ui.js'
 import {labUI} from './lab-ui.js'
+import {methodUI} from './method-ui.js'
 import {windowScore} from './physio.js'
 import {pulseNote} from './interpret.js'
 import {presenter} from './readout.js'
@@ -115,6 +115,7 @@ function setMode(mode){
   if(!live)realtime.close()
   if(mode!=='sync')sync.close()
   if(mode!=='finger')finger.close()
+  if(mode!=='methods')methods.pause()
   for(const id of Object.keys(titles)){
     $('go'+id[0].toUpperCase()+id.slice(1)).setAttribute('aria-pressed',String(mode===id||(mode==='finger'||mode==='harmonics'||mode==='methods')&&id==='pulse'))
     $(id+'Page').hidden=$(id+'Help').hidden=mode!==id

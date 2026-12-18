@@ -1,16 +1,26 @@
 [**Open PalmPulse in English ↗**](https://chishengchen.github.io/PalmPulse/?lang=en) · [繁體中文介面](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant) · [繁體中文 README](README.md)
 
-[**Pulse methods and datasets ↗**](https://chishengchen.github.io/PalmPulse/?lang=en#methods) · [**Wang pulse harmonics ↗**](https://chishengchen.github.io/PalmPulse/?lang=en#harmonics) · [**Measure a fingertip pulse ↗**](https://chishengchen.github.io/PalmPulse/?lang=en#finger) · [手機指尖量測 ↗](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#finger)
+[**PaPaGei-S features and benchmark ↗**](https://chishengchen.github.io/PalmPulse/?lang=en&view=papagei#methods) · [**Pulse methods and datasets ↗**](https://chishengchen.github.io/PalmPulse/?lang=en#methods) · [**Wang pulse harmonics ↗**](https://chishengchen.github.io/PalmPulse/?lang=en#harmonics) · [**Measure a fingertip pulse ↗**](https://chishengchen.github.io/PalmPulse/?lang=en#finger) · [手機指尖量測 ↗](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#finger)
 
-# PalmPulse 3.0
+# PalmPulse 3.1
 
 Explore pulse waves in video, compare signals from multiple skin regions and follow relative redness and darkness over time. Use the camera, import a video or photo, or compare a contact PPG CSV with camera rPPG. The browser processes frames on your device. The standalone HTML and Python/OpenCV versions work offline.
 
 **The initial palm, waveform and 74 BPM value are simulated.** The palm illustration was generated with AI. Load a recording to analyze your own data. PalmPulse is a research and teaching tool without clinical validation.
 
+## Compare ten-second pulses within a minute
+
+[Open PaPaGei-S](https://chishengchen.github.io/PalmPulse/?lang=en&view=papagei#methods) and select **20–30** on BIDMC01. The plot shows that interval and the closest match from another recording. The feature map highlights the corresponding row. Export all 512 values per interval as CSV or JSON. Cosine similarity measures the direction of two vectors and has no diagnostic interpretation.
+
+Three samples come with precomputed results. For a fingertip capture or imported PPG, obtain `papagei_s.pt` from [the authors on Zenodo](https://zenodo.org/records/13983110) and choose **Load local weights**. Both the website and the offline HTML check the SHA-256 and run the model on your device. Weights are separate. Python is optional.
+
+**Which method estimated monitor heart rate best?** Across 396 paired minutes and 46 participant IDs, direct beat detection achieved **0.79 BPM** mean absolute error on monitor PPG downsampled to 30 Hz. Ridge regression using Welch features reached **3.59 BPM** and PaPaGei-S features reached **6.10 BPM**, with equal weight per ID. Pulse rate still uses direct detection. Change the sampling rate or target to compare six predictors and their confidence intervals. [Methods, reproduction and limits](research/MODEL.md)
+
+<img src="docs/PalmPulse-Foundation.en.png" width="870" alt="Ten-second waveform, PaPaGei-S features and subject-held-out errors">
+
 ## Compare methods on one pulse recording
 
-In [Pulse methods](https://chishengchen.github.io/PalmPulse/?lang=en#methods), select **Synthetic double peak** to see O, S, N, D and the second derivative a–e. Switch to BIDMC01–03, a fingertip recording or your own file to explore which features survive. Tabs share the selected input. All browser processing works offline. The optional PaPaGei-S adapter needs Python and separate weights.
+In [Pulse methods](https://chishengchen.github.io/PalmPulse/?lang=en#methods), select **Synthetic double peak** to see O, S, N, D and the second derivative a–e. Switch to BIDMC01–03, a fingertip recording or your own file to explore which features survive. Tabs share the selected input. All browser processing works offline.
 
 <img src="docs/PalmPulse-Methods.en.png" width="870" alt="Synthetic double peak, pulse landmarks, accepted beat counts and second derivative">
 
@@ -21,6 +31,7 @@ In [Pulse methods](https://chishengchen.github.io/PalmPulse/?lang=en#methods), s
 | Sampling | Compare the native signal with antialiased lower rates and the full BIDMC benchmark |
 | Harmonics & breathing | Wang Cₙ and WCV, relative phase, amplitude ratios, energy, entropy, bicoherence and respiratory modulation |
 | Embeddings | HHSA gains, two ICA methods on RGB, Haar scattering, contrastive similarity, UMAP and clusters |
+| PaPaGei-S | Ten-second features, cosine neighbours, grouped heart and breathing rate predictions and paired intervals |
 | Trends & TCM | Explore descriptive hypotheses and measured load levels. Save, export or delete local summaries manually |
 
 **Full benchmark**　Of 424 windows across 53 records, 396 passed the native 125 Hz method checks. Five Fourier orders had the lowest held-out shape error in 341. At 30 Hz, 396 windows passed. Equal-record MAE was 0.7425 BPM against monitor rate and 8.65 ms for crest time against the 125 Hz pipeline. This downsampling test uses monitor PPG. Smartphone accuracy remains unvalidated. The earlier Signal lab benchmark below uses different gates and aggregation.

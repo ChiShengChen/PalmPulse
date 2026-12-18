@@ -13,3 +13,6 @@ build/
 PalmPulse-results/
 .venv/
 wheels/
+*.pt
+*.pth
+bidmc_data.mat

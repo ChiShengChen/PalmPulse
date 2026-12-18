@@ -11,7 +11,7 @@ const file=(name,enc='utf8')=>readFileSync(resolve(src,name),enc)
 const asset=(name,mime)=>'data:'+mime+';base64,'+file(name,'base64')
 const out=resolve(process.argv[2]||'build/PalmPulse-Offline.html')
 const visited=new Set(),active=new Set(),parts=[]
-let workerCode
+const workerCodes=new Map()
 function visit(name){
   if(visited.has(name))return
   if(active.has(name))throw Error('Circular import of '+name)
@@ -27,8 +27,10 @@ function visit(name){
     return prefix+key
   })
   if(/^\s*(?:export|import)\b/m.test(code)||/\bimport\s*\(/.test(code))throw Error('Unsupported import or export in '+name)
-  if(name==='lab-ui.js'){
-    const token="new Worker('./analysis-worker.js',{type:'module'})"
+  if(name==='lab-ui.js'||name==='foundation-ui.js'){
+    const entry=name==='lab-ui.js'?'analysis-worker.js':'foundation-worker.js'
+    const workerCode=workerCodes.get(entry)
+    const token="new Worker('./"+entry+"',{type:'module'})"
     if(!code.includes(token))throw Error('Missing worker entry')
     code=code.replace(token,()=>"(()=>{const u=URL.createObjectURL(new Blob(["+JSON.stringify(workerCode)+"],{type:'text/javascript'}));try{return new Worker(u)}finally{URL.revokeObjectURL(u)}})()")
   }
@@ -39,10 +41,13 @@ function visit(name){
   parts.push('modules['+JSON.stringify(name)+']=(()=>{\n'+code+'\nreturn {'+names.join(',')+'}\n})()')
   active.delete(name);visited.add(name)
 }
-visit('analysis-worker.js')
-workerCode='(()=>{\n"use strict"\nconst modules=Object.create(null)\n'+parts.join('\n')+'\n})()'
-new Script(workerCode)
-visited.clear();parts.length=0
+for(const entry of ['analysis-worker.js','foundation-worker.js']){
+  visit(entry)
+  const workerCode='(()=>{\n"use strict"\nconst modules=Object.create(null)\n'+parts.join('\n')+'\n})()'
+  new Script(workerCode)
+  workerCodes.set(entry,workerCode)
+  visited.clear();parts.length=0
+}
 visit('app.js')
 const js='(()=>{\n"use strict"\nconst modules=Object.create(null)\n'+parts.join('\n')+'\n})()'
 new Script(js)

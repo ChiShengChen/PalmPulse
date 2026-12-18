@@ -1,3 +1,4 @@
+import {foundationUI} from './foundation-ui.js'
 import {study,report,snapshot,baseline,readHistory,stiffness} from './study.js'
 import {download} from './media.js'
 import {example,examples,cameraInput,parseRecording,signalCSV} from './atlas.js'
@@ -164,7 +165,8 @@ function aiView(a,s,index){
      note('FastICA 與 Neural ICA 需要三個未飽和、線性獨立的 RGB 通道。單通道資料不做分離。'))+
     note('顯示頻譜最集中的分量與原脈波的絕對相關。'))
   return pair(search,map)+pair(mod,ica)+card('模型來源',
-    note('InfoNCE 使用 33 → 16 → 8 的小型編碼器。PaPaGei-S 基礎模型需另備權重，僅提供離線 Python 介面。'))
+    note('InfoNCE 使用合成脈波訓練。PaPaGei-S 分頁可檢視十秒特徵與跨受試者比較。')+
+    '<button id="mxToModel" class="plain">PaPaGei-S →</button>')
 }
 
 const historyKey='palmpulse.methods.v1'
@@ -209,6 +211,9 @@ export function methodUI(finger,video,measure){
   let id='',current=null,s=null,imported=null,prefer=false,request=0,tab='shape'
   let fit=0,match=0,order=1,height='',saved=0,blocked=false,confirm=false
   const input=get('Input'),content=get('Content')
+  if(new URL(location.href).searchParams.get('view')==='papagei')tab='foundation'
+  const model=foundationUI({get,card,fmt,note,tag,table,plot,footer,pair,saveFile,
+    refresh:()=>{if(tab==='foundation')render()}})
   function options(){
     const list=[...(finger()?['finger']:[]),...(!video()?.demo&&video()?.frames?.length?['video']:[]),
       ...(imported?['import']:[]),...examples]
@@ -230,6 +235,7 @@ export function methodUI(finger,video,measure){
     }else if(tab==='fit')content.innerHTML=fitView(m,s.fit(),fit)
     else if(tab==='rates')content.innerHTML=ratesView(m,current,s.rates())
     else if(tab==='spectrum')content.innerHTML=frequencyView(m,current,s.spectral(),s.breathing(),order)
+    else if(tab==='foundation')content.innerHTML=model.view()
     else if(tab==='ai')content.innerHTML=aiView(s.features(),s.sources(),match)
     else content.innerHTML=historyView(current,s,saved,blocked,confirm)
   }
@@ -239,6 +245,7 @@ export function methodUI(finger,video,measure){
     current=key==='import'?imported:key==='finger'?cameraInput(finger()):key==='video'?cameraInput(video(),true):example(key)
     const r=current
     s=study(r)
+    model.reset(s.reason?null:r)
     const m=s.m
     get('Error').hidden=!s.reason
     get('Result').hidden=get('JSON').disabled=!!s.reason
@@ -266,6 +273,7 @@ export function methodUI(finger,video,measure){
   function clear(key){
     if(id!==key)return
     id='';s=null;current=null;height='';request++
+    model.reset(null)
     for(const k of ['Strip','Stats','Content','Info'])get(k).replaceChildren()
     get('Result').hidden=true
   }
@@ -281,11 +289,16 @@ export function methodUI(finger,video,measure){
   }
   get('Tabs').onclick=e=>{
     const b=e.target.closest('button[data-view]')
-    if(b){tab=b.dataset.view;confirm=false;render()}
+    if(b){
+      if(b.dataset.view!=='foundation')model.pause()
+      tab=b.dataset.view;confirm=false;render()
+    }
   }
   content.onclick=e=>{
     const button=e.target.closest('button')
     if(!button||!s||s.reason)return
+    if(button.id==='mxToModel'){tab='foundation';render();get('Tabs').scrollIntoView();return}
+    if(tab==='foundation')return model.click(button)
     const d=button.dataset
     if(d.example)return show(d.example)
     if(d.fit!==undefined)fit=+d.fit
@@ -314,7 +327,9 @@ export function methodUI(finger,video,measure){
   get('Measure').onclick=measure
   get('Import').onclick=()=>get('File').click()
   get('File').onchange=e=>{importFile(e.target.files[0]);e.target.value=''}
-  get('JSON').onclick=()=>{if(s&&!s.reason)saveFile('Methods-'+id,report(current,s,+height))}
+  get('JSON').onclick=()=>{
+    if(s&&!s.reason)saveFile('Methods-'+id,{...report(current,s,+height),foundation:model.result()})
+  }
   get('CSV').onclick=()=>{if(current?.x)saveFile('Signal-'+id,signalCSV(current))}
-  return {open,clear,importFile,loadText,showExample:key=>{options();show(key)},preferVideo:()=>{prefer=true}}
+  return {open,clear,pause:model.pause,importFile,loadText,showExample:key=>{options();show(key)},preferVideo:()=>{prefer=true}}
 }

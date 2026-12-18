@@ -1,4 +1,4 @@
-# PalmPulse 3.0 · 脈波方法比較 / Pulse methods
+# PalmPulse 3.1 · 脈波方法比較 / Pulse methods
 
 [繁體中文](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#methods) · [English](https://chishengchen.github.io/PalmPulse/?lang=en#methods)
 
@@ -76,10 +76,6 @@ node offline/methods.mjs BIDMC01 > bidmc01.json
 node offline/methods.mjs double > double.json
 ~~~
 
-選用的 [PaPaGei-S](https://github.com/Nokia-Bell-Labs/papagei-foundation-model) 介面只在本機 Python 執行。請自行確認模型和相依套件的使用條款。本軟體沒有附模型權重，亦無此模型的實測結果。
+3.1 的 [PaPaGei-S](MODEL.md) 支援離線網頁、Node.js 和 Python。三筆量化波形各附六個十秒向量。完整資料集比較使用原始波形，另依受試者分組評分。
 
-The optional adapter expects a trusted upstream checkout with its dependencies, PyTorch supporting weights-only loading and the official PaPaGei-S checkpoint. It uses complete 10 s windows, 125 Hz resampling and the 512-dimensional embedding head. The application neither downloads weights nor invokes Python. The adapter has not been validated with an actual checkpoint.
-
-~~~sh
-PYTHONPATH=/path/to/papagei-foundation-model python research/papagei.py bidmc01.csv /path/to/papagei_s.pt > features.json
-~~~
+[PaPaGei-S in version 3.1](MODEL.md) runs in the offline browser, Node.js and Python. Six vectors accompany each quantized example. The full comparison uses original monitor signals and evaluates held-out participant groups.

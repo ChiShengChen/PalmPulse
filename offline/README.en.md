@@ -1,17 +1,21 @@
 [繁體中文](README.md) · **English**
 
-# PalmPulse 3.0 offline guide
+# PalmPulse 3.1 offline guide
 
 ## Pulse methods
 
 From **Pulse video**, open **Pulse methods**. Review the synthetic double peak, then select BIDMC or a fingertip recording. Choose a fit or a harmonic to inspect it. CSV accepts `time_s,ppg`, `time_s,ppg,resp` and `time_s,pressure_mmhg` with optional third column `load_kpa`. Only manually saved summaries persist in browser history. No camera images are saved there.
 
-The samples folder contains 60 s excerpts of the first three records of [PhysioNet BIDMC 1.0.0](https://physionet.org/content/bidmc/1.0.0/) under [ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/). Each ends with a # attribution line. See [data and methods](research/DATA.md) for details. The PaPaGei-S Python adapter requires separate third-party weights.
+The samples folder contains 60 s excerpts of the first three records of [PhysioNet BIDMC 1.0.0](https://physionet.org/content/bidmc/1.0.0/) under [ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/). Each ends with a # attribution line. See [data and methods](research/DATA.md) for details.
+
+Choose PaPaGei-S in Pulse methods to inspect three precomputed examples and the grouped comparison. To run your own waveform offline, first obtain [the original papagei_s.pt](https://zenodo.org/records/13983110). Open the HTML offline and select **Load local weights**. Use 10–120 s of regularly timed optical pulses sampled at 25–500 Hz. File size and SHA-256 are checked on device. Each complete ten seconds yields one vector. Weights are separate. See [validation and limitations](research/MODEL.md).
 
 ~~~sh
 node offline/methods.mjs BIDMC01 > result.json
 node offline/methods.mjs samples/double.csv > shape.json
 node offline/methods.mjs --benchmark
+node offline/methods.mjs --probes > comparison.json
+node offline/methods.mjs samples/BIDMC01.csv --weights papagei_s.pt > local.json
 ~~~
 
 ## Getting started
