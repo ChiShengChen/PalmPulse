@@ -57,7 +57,7 @@ export function orient(study,base='A'){
   return {...study,base,pairs}
 }
 
-export function syncStudy(groups,source='video',estimated=false){
+export function syncStudy(groups,source='video',estimated=false,analyzer=analyze){
   if(groups.length<2||groups.length>4)throw Error('需 2 到 4 個部位。')
   const first=groups[0],n=first.length
   if(n<2)throw Error('有效影格不足。')
@@ -74,7 +74,7 @@ export function syncStudy(groups,source='video',estimated=false){
     if(frames.length!==n||frames.some((v,k)=>v.time!==first[k].time))throw Error('各部位必須使用同一組影格時間。')
     const target=frames[0].target
     if(!target||frames.some(f=>f.target!==target&&(f.target?.site!==target.site||String(f.target.roi)!==String(target.roi))))throw Error('分析期間的選區有變動。')
-    const r=analyze(frames,span,false)
+    const r=analyzer(frames,span,false)
     if(frames.filter(f=>f.repeated).length>n*.4){
       r.bpm=null;r.code='repeated';r.reason='重複影格過多，請使用原始影片。'
     }
@@ -108,7 +108,7 @@ export function syncCSV(s,mode='pairs',display=v=>v){
   const cell=v=>typeof v==='number'?+v.toFixed(7):csvField(display(v))
   const rows=[]
   if(mode==='waves'){
-    rows.push(['time_s',...s.tracks.map(t=>t.id+'_'+t.target.site+'_relative_pos')])
+    rows.push(['time_s',...s.tracks.map(t=>t.id+'_'+t.target.site+(s.source==='fingertip'?'_contact_ppg_'+(s.channel||'unavailable'):'_relative_pos'))])
     for(let i=0;i<s.n;i++)rows.push([s.start+i/s.fs,...s.tracks.map(t=>t.signal?.[i])])
   }else{
     const fields=['id','site','x','y','width','height','bpm','quality','status']

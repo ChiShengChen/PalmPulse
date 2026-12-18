@@ -1,3 +1,4 @@
+import {bestColor,colorCanvas,fingerPoints,colorLimit,colorWarning} from './contact-color.js'
 import {csvField} from './csv.js'
 import {locale,translate} from './i18n.js'
 import {photoNote} from './interpret.js'
@@ -12,6 +13,8 @@ const names=['原始影像','紅斑指數  ΔEI','暗度指數  ΔMI']
 const demoPoints=()=>[[.655,.18],[.521,.601]]
 export function pigmentUI({notify,palm,getFrame}){
   const explainPhoto=presenter('photoNote','photo')
+  let contact=null
+  const moment=$('photoMoment')
   const displays=['picOrig','picRed','picBrown'].map($)
   let images=[],rgba,f,points,summary,radius=.03,active=0,kind='',label='',version=0,drag=null,pending=0
   const text=(id,t)=>{$(id).textContent=t}
@@ -33,34 +36,42 @@ export function pigmentUI({notify,palm,getFrame}){
     cancelAnimationFrame(pending);pending=0;drag=null
     version++;images=[raw,canvas(w,h),canvas(w,h)]
     rgba=source;kind=type;label=tag
-    for(const d of displays){d.width=w;d.height=h}
+    // Paint markers at display resolution without counting interpolated pixels.
+    const scaleUI=kind==='fingertip'?8:1
+    for(const d of displays){d.width=w*scaleUI;d.height=h*scaleUI}
     text('photoMode',tag);$('photoReset').hidden=kind==='demo'
-    $('skinOnly').checked=true
-    f=fields(rgba,w,h,true)
+    const finger=kind==='fingertip'
+    if(!finger)contact=null
+    $('photoFinger').hidden=!finger
+    $('skinOnly').disabled=finger
+    $('skinOnly').checked=!finger
+    $('spotSize').min=finger?5:1
+    f=fields(rgba,w,h,!finger)
     reset()
   }
   function reset(){
     if(!f)return
-    $('spotSize').value=3
+    $('spotSize').value=kind==='fingertip'?10:3
     resize()
-    points=kind==='demo'?demoPoints():choosePoints(f,radius)
+    points=kind==='fingertip'?fingerPoints():kind==='demo'?demoPoints():choosePoints(f,radius)
     pick(0);update(true)
   }
   function resize(){
     const s=$('spotSize')
     radius=s.valueAsNumber/100
     text('spotValue',s.value+'%')
-    s.style.setProperty('--p',100*(s.valueAsNumber-1)/9+'%')
+    s.style.setProperty('--p',100*(s.valueAsNumber-s.min)/(10-s.min)+'%')
   }
   function draw(){
     if(!f)return
     const {w,h}=f
     for(let i=0;i<3;i++){
       const dest=displays[i],g=dest.getContext('2d')
+      g.setTransform(dest.width/w,0,0,dest.height/h,0,0)
       g.clearRect(0,0,w,h);g.drawImage(images[i],0,0)
       const c=dest.getBoundingClientRect()
       const short=Math.min(w,h),factor=1/Math.max(.03,Math.min(c.width/w,c.height/h))
-      const unit=clamp(factor,short/620,short/235)
+      const unit=clamp(factor,short/620,short/(contact?170:235))
       const r=radius*short
       for(const n of [1-active,active]){
         const x=points[n][0]*(w-1),y=points[n][1]*(h-1)
@@ -84,7 +95,15 @@ export function pigmentUI({notify,palm,getFrame}){
     summary=compare(f,points,radius)
     const {a,b,ei,mi}=summary
     const ok=summary.ok&&!summary.overlap
-    explainPhoto(photoNote(summary,label,points,radius,$('skinOnly').checked,w,h))
+    const report=photoNote(summary,label,points,radius,$('skinOnly').checked,w,h)
+    if(contact){
+      const help=$('photoFingerNote')
+      help.textContent=summary.ok?colorLimit:colorWarning
+      help.classList.toggle('warn',!summary.ok)
+      if(!summary.ok)report.detail=colorWarning
+      report.caution=colorLimit
+    }
+    explainPhoto(report)
     if(repaint){
       for(let j=0;j<2;j++){
         const ctx=images[j+1].getContext('2d'),map=ctx.createImageData(w,h)
@@ -209,8 +228,32 @@ export function pigmentUI({notify,palm,getFrame}){
     const file=e.target.files[0];e.target.value='';importPhoto(file)
   }
   new ResizeObserver(()=>{if(!$('pigmentPage').hidden)draw()}).observe(displays[0])
-  return {importPhoto,capture(video){load(video,'camera','相機照片')},open(){
+  function inspect(initial=false){
+    if(!contact)return
+    const sample=contact[moment.valueAsNumber],time=sample.row.t.toFixed(2)+' s'
+    text('photoMomentLabel',time)
+    moment.style.setProperty('--p',100*moment.valueAsNumber/Math.max(1,Number(moment.max))+'%')
+    label='指尖量測 · '+time
+    if(initial){load(colorCanvas(sample),'fingertip',label);return}
+    rgba=sample.pixels
+    text('photoMode',label)
+    images[0].getContext('2d').putImageData(new ImageData(rgba,f.w,f.h),0,0)
+    f=fields(rgba,f.w,f.h,false,f)
+    update(true)
+  }
+  moment.oninput=()=>inspect()
+  return {importPhoto,capture(video){load(video,'camera','相機照片')},clearFinger(){
+    if(!contact)return
+    cancelAnimationFrame(pending);pending=0;version++
+    images=[];contact=f=rgba=summary=points=null;kind=label=''
+    for(const d of displays)d.width=1
+    $('photoFinger').hidden=true
+  },open(record){
     $('grabFrame').hidden=!getFrame()
-    if(!kind){if(getFrame())fromFrame();else demo()}else draw()
+    if(record){
+      contact=record.colors;moment.max=contact.length-1
+      moment.value=contact.indexOf(bestColor(contact))
+      inspect(true)
+    }else if(!kind){if(getFrame())fromFrame();else demo()}else draw()
   }}
 }

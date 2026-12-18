@@ -2,7 +2,7 @@
 
 [**Measure a fingertip pulse ↗**](https://chishengchen.github.io/PalmPulse/?lang=en#finger) · [手機指尖量測 ↗](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#finger)
 
-# PalmPulse 2.6
+# PalmPulse 2.7
 
 Explore pulse waves in video, compare signals from multiple skin regions and follow relative redness and darkness over time. Use the camera, import a video or photo, or compare a contact PPG CSV with camera rPPG. The browser processes frames on your device. The standalone HTML and Python/OpenCV versions work offline.
 
@@ -27,18 +27,39 @@ Open [Fingertip pulse](https://chishengchen.github.io/PalmPulse/?lang=en#finger)
 
 1. Tap **Start with flash** and allow camera access. Opening the page alone does not activate the camera.
 2. Rest a fingertip gently over the active rear lens, leaving the flash uncovered. Look for a red preview. If you can see the room, try another lens. **Lift your finger and stop immediately if you feel heat or discomfort.**
-3. Keep still. A preliminary rate may appear after eight seconds of stable contact following exposure adjustment. The app checks the most recent 15 seconds and stops on success, cancellation, switching views or a 30-second timeout.
-4. Select **Compare waves**, or export CSV and JSON before restarting. The camera feed is never recorded or uploaded.
+3. In standard mode, keep still. A preliminary rate may appear after eight seconds of stable contact following exposure adjustment. The app checks the most recent 15 seconds and stops on success, cancellation, switching views or a 30-second timeout.
+4. Watch EI and MI for A, B or A − B during capture. Each analysis page opens with the completed recording on your first visit. Choose **Use fingertip data** to return to it after loading another source.
 
 <img src="docs/PalmPulse-Fingertip.en.png" width="286" alt="Mobile fingertip placement guide with flash and ambient light controls">
+
+### Using one fingertip recording across views
+
+| View | Available analysis |
+| --- | --- |
+| Fingertip results | RGB, pulse rate and waveform, 8 × 8 pulsation replay, a local report, reference notes and manual S–T markers |
+| Skin color | Scrub through the 64 × 64 samples and move A and B to compare redness and darkness at a given time |
+| Live color | Review the EI and MI histories. Moving either region or changing the radius recalculates the entire recording |
+| Signal lab | Contact PPG, 12-second windows, beats, derivatives, spatial and time-frequency analysis. RGB separation requires adequate exposure |
+| Multi-site | Four quadrants from one lens share the same clock. Six pairs show local optical differences and cannot measure transit time between sites |
+| Waveforms | Track B loads your pulse. Compare it with the illustration on A or choose another recording or a quadrant |
+
+For PRV and respiration choose **Ambient light for 60 s**. The torch stays off and the camera stops within 90 s. PRV requires at least 30 s, adequate original frame timing and consecutive accepted intervals. Respiration requires at least 45 s plus agreement between a measured baseline change and another modulation cue. Neither duration reaches the five minutes required for LF/HF.
+
+**If the pulse is weak**, the camera timeout can still retain colour data from a complete, continuous segment with usable samples. Cancelling or leaving early discards the unfinished recording.
+
+**If red clips,** the green channel may still yield a pulse. Unusable EI and MI readings stay blank. Try steady ambient light. A and B default to the left and right sides of the central crop. Colour samples are collected at about 10 Hz without the ordinary skin mask. Exposure and usable-pixel checks remain in force. Compare optical trends within one recording only. These values cannot measure hemoglobin or melanin concentration. See [smartphone chromophore imaging under controlled lighting](https://pubmed.ncbi.nlm.nih.gov/26405818/).
+
+The screenshots below use a synthetic 81 BPM camera stream.
+
+<img src="docs/PalmPulse-Finger-Trends.en.png" width="242" alt="Fingertip redness and darkness trends with region controls"> <img src="docs/PalmPulse-Finger-Review.en.png" width="242" alt="Reviewing the same fingertip colour recording"> <img src="docs/PalmPulse-Finger-Map.en.png" width="242" alt="Fingertip colour map with A and B sampling positions">
 
 If flash control is unavailable, try **Use ambient light** in bright, steady light. Some phones allow lens selection after stopping. If your file viewer or in-app browser blocks camera access, open the HTTPS link in your phone browser.
 
 **Signal checks.** The contact mode averages RGB brightness over four central regions and excludes channels with too many dark or clipped pixels. It resamples frame timestamps to 30 Hz and applies a 0.68–3.15 Hz bandpass. Rates in the 45–180 BPM range are checked for spectral concentration, periodicity and agreement between regions and time windows. Losing contact, abrupt changes in light and frame gaps restart the interval. Pressure, motion, camera processing and flicker may still cause errors. A single usable channel cannot support a cross-channel flicker check. This feature has no clinical validation.
 
-The `time_s,ppg` CSV can be loaded into **Waveforms**. JSON adds estimated pulse rate, sampling rate, channel, light status and quality. Resampling cannot improve time resolution. The separate **Finger** option under body sites is for remote video and requires some background in the frame.
+The `time_s,ppg` CSV can be loaded into **Waveforms**. The colour CSV includes A, B, differences, quality flags and coordinates. JSON includes timestamped RGB means, colour indices, pulse notes, pulse rate, sampling rate, channel, light status and quality. Colour samples and pulse data stay in page memory. Nothing is automatically uploaded. Export before restarting or reloading. Resampling cannot improve time resolution. The separate **Finger** option under body sites is for remote video and requires some background in the frame.
 
-Run `node tests/contact.mjs` for 21 synthetic rate and frame-rate combinations, saturation, interference and camera lifecycle checks. After building the offline HTML, run `python tests/contact_browser.py` with Playwright and Chromium for a synthetic 81 BPM camera stream and a mock torch. These tests do not measure accuracy on a person or verify physical phone hardware.
+Run `node tests/contact.mjs` for 21 synthetic rate and frame-rate combinations, saturation, interference and camera lifecycle checks. Run `node tests/contact-study.mjs` for contact colour, quadrants, signal analysis, timing and clipping checks. After building the offline HTML, run `python tests/contact_browser.py` with Playwright and Chromium for a synthetic 81 BPM camera stream and a mock torch. These tests do not measure accuracy on a person or verify physical phone hardware.
 
 See [Google Fit’s placement instructions](https://support.google.com/fit/answer/10477667?hl=en), [smartphone PPG color channels and regions](https://pmc.ncbi.nlm.nih.gov/articles/PMC5677398/) and the [W3C camera torch specification](https://www.w3.org/TR/image-capture/).
 

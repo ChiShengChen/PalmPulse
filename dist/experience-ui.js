@@ -185,8 +185,8 @@ export function experienceUI(el){
     el.hidden=false
     const full=card.scope==='recording',rate=card.rate,a=rate.deltaBpm
     get('.ex-refs').textContent=card.pulseST.references.join(' ／ ')
-    get('.ex-source').textContent=(card.source==='demo'?'合成示範':'本機影片')+' · '+(full?'全片':'分析區間')+' · '+card.target.label
-    get('.ex-label').textContent=full?'全片脈率':'區間脈率中位數'
+    get('.ex-source').textContent=(card.source==='fingertip'?'接觸式 PPG':card.source==='demo'?'合成示範':'本機影片')+' · '+(full?(card.source==='fingertip'?'全段':'全片'):'分析區間')+' · '+card.target.label
+    get('.ex-label').textContent=card.source==='fingertip'?'脈率估計':full?'全片脈率':'區間脈率中位數'
     get('.ex-reading strong').textContent=fmt(rate.bpm,2)
     get('.ex-diff').textContent=a===null?'筆記參考 86 BPM':a===0?'與筆記參考值 86 相同':'較參考值 86 '+(a>0?'高 ':'低 ')+fmt(Math.abs(a),2)+' BPM'
     get('.ex-state').textContent=rate.over100===null?'未判讀':rate.over100?'超過 100 BPM':'未超過 100 BPM'

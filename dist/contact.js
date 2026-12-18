@@ -75,8 +75,9 @@ function scoreChannel(frames,k){
   if(beats<44.85||beats>180.15||p.fraction<.42||p.ratio<1.9)return null
   const width=Math.round(signal.length*.59)
   const parts=[signal.slice(0,width),signal.slice(-width)]
-  if(parts.some(part=>{
-    const q=peak(part)
+  const peaks=parts.map(peak)
+  if(parts.some((part,i)=>{
+    const q=peaks[i]
     return Math.abs(q.bpm-beats)>Math.max(6,beats*.065)||q.fraction<.37||sd(part)<scale*.38
   }))return null
   // Periodicity, recent energy and spatial agreement are independent gates.
@@ -92,7 +93,7 @@ function scoreChannel(frames,k){
   }
   if(agree<2)return null
   const score=.46*p.fraction+.34*periodic+.12*(agree/indices.length)+.08*Math.min(1,scale/level*180)
-  return {score,bpm:clamp(beats,45,180),signal,relative:scale/level,channel:data.channel}
+  return {stats:{score,agree,zones:indices.length,fraction:p.fraction,ratio:p.ratio,early:peaks[0].bpm,late:peaks[1].bpm},score,bpm:clamp(beats,45,180),signal,relative:scale/level,channel:data.channel}
 }
 
 export function fingerAnalysis(frames){
@@ -114,7 +115,7 @@ export function fingerAnalysis(frames){
   if(ranked.slice(1).some(x=>Math.abs(x.relative/best.relative-1)<.12&&corr(best.signal,x.signal)>.975))
     return {...base,code:'flicker'}
   const {channel,bpm,signal,score}=best
-  return {...base,code:'ok',channel,bpm:Math.round(bpm*10)/10,signal,fs:rate,quality:score>.78?'good':'fair'}
+  return {...base,stats:best.stats,code:'ok',channel,bpm:Math.round(bpm*10)/10,signal,fs:rate,quality:score>.78?'good':'fair'}
 }
 
 // Preview only. No heart-rate number is derived from this short trace.
@@ -129,7 +130,7 @@ export function fingerPreview(frames,channel){
 
 // Discard the entire interval on loss of contact, an exposure jump or a
 // timestamp discontinuity. Never splice apart pulses across a missing span.
-export function contactSession(){
+export function contactSession(duration=contactSeconds){
   let samples=[],previous,readyAt=0,lastCheck=-Infinity,reading=blank('waiting')
   function reset(code){
     previous=null;samples=[];lastCheck=-Infinity
@@ -147,16 +148,16 @@ export function contactSession(){
     previous=frame
     if(t<readyAt)return reading=blank('settling')
     samples.push(frame)
-    while(samples.length>1&&t-samples[1].time>=contactSeconds)samples.shift()
+    while(samples.length>1&&t-samples[1].time>=duration)samples.shift()
     const span=t-samples[0].time
-    const due=span>=contactSeconds&&reading.seconds<contactSeconds
+    const due=span>=duration&&reading.seconds<duration
     if(t-lastCheck>=.75||due||span>=8&&reading.seconds<8){
       reading=fingerAnalysis(samples)
       lastCheck=t
     }
-    return {...reading,seconds:span,fps:span?(samples.length-1)/span:0,done:span>=contactSeconds&&reading.bpm!==null}
+    return {...reading,seconds:span,fps:span?(samples.length-1)/span:0,done:span>=duration&&reading.bpm!==null&&lastCheck===t}
   }
-  return {push,preview:()=>previous?fingerPreview(samples.filter(f=>f.time>=previous.time-6),reading.channel):[]}
+  return {push,frames:()=>samples,preview:()=>previous?fingerPreview(samples.filter(f=>f.time>=previous.time-6),reading.channel):[]}
 }
 
 export function fingerCSV(result){

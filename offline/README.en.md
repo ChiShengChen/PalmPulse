@@ -1,6 +1,6 @@
 [繁體中文](README.md) · **English**
 
-# PalmPulse 2.6 offline guide
+# PalmPulse 2.7 offline guide
 
 Open **PalmPulse-Offline.html** in a current browser with JavaScript enabled. The file contains the app, both languages, the example image and the analysis worker. It needs no web server or network connection. If a file preview shows only text, download the file and open it in a browser. Some mobile file viewers and browsers restrict camera use. Import a recording when necessary.
 
@@ -18,9 +18,15 @@ The examples use synthetic data. The tool is for research and education. It cann
 
 Open **Pulse video → Fingertip pulse → Start with flash** and allow camera access. Cover the active rear lens gently with a finger pad, leaving the flash uncovered. Keep still for about 15 seconds after the preview turns red. If you feel heat or discomfort, lift your finger and stop immediately. The separate **Finger** setting under body sites is for contactless video.
 
-The camera stops on completion, cancellation, switching views, leaving the page or after 30 seconds. If flash control is unavailable, try **Use ambient light** in bright, steady light. If your browser blocks camera access for local files, try the [HTTPS fingertip page](https://chishengchen.github.io/PalmPulse/?lang=en#finger). This mode runs in the browser. The Python batch tool does not control your camera.
+In standard mode the camera stops on completion, cancellation, switching views, leaving the page or after 30 seconds. If flash control is unavailable, try **Use ambient light** in bright, steady light. If your browser blocks camera access for local files, try the [HTTPS fingertip page](https://chishengchen.github.io/PalmPulse/?lang=en#finger). This mode runs in the browser. The Python batch tool does not control your camera.
 
-Use **Compare waves** or export CSV and JSON before restarting. The CSV holds a relative waveform resampled to 30 Hz. JSON adds the actual mean sampling rate, estimated pulse rate, channel, quality and light status. Light, pressure, motion and camera processing can affect results. This feature has no clinical validation.
+During capture, inspect RGB and the EI and MI traces for A, B or their difference. When finished, replay the 8 × 8 pulse map, mark S–T, or open Skin color, Live color, Signal lab, Multi-site or Waveforms. Moving the Live color regions recalculates the full series. Multi-site compares four parts of one finger. Select **Use fingertip data** to return after changing sources.
+
+At timeout, a complete continuous interval with usable colour data remains available even if the pulse is rejected. Stopping early clears the unfinished recording.
+
+**Ambient light for 60 s** keeps the torch off and stops the camera within 90 seconds. It provides a longer signal for PRV and breathing estimates if timing and signal checks pass. If red clips, another channel may still yield a pulse. Invalid EI and MI stay blank. These are relative optical changes within one recording and cannot measure pigment concentrations.
+
+Low-resolution colour samples stay in page memory. Export the colour CSV, PPG CSV or JSON with RGB means, colour samples and notes before resetting. The PPG CSV holds a relative waveform resampled to 30 Hz. JSON adds the actual mean sampling rate, estimated pulse rate, channel, quality and light status. Light, pressure, motion and camera processing can affect results. This feature has no clinical validation.
 
 ### Waveforms
 

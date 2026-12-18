@@ -184,14 +184,14 @@ export function ppgUI(getPulse,getSync,video,openSync,getFinger=()=>null){
         selected=['clear',records[0].id]
         focusData=true
       }
-      else if(sync!==prevSync&&sync&&sync.source!=='simulation'){
+      else if(sync!==prevSync&&sync&&sync.source!=='simulation'&&sync.source!=='fingertip'){
         focusData=true
         const tracks=records.slice(1)
         selected=[tracks.find(t=>t.id.startsWith('sync_'+sync.base+'_')).id]
         selected.push(tracks.find(t=>t.id!==selected[0]).id)
       }
       if(finger)records.push(profileFromSignal({id:'finger',kind:'contact',name:'指尖量測 · 相機 PPG',
-        signal:finger.signal,fs:finger.fs,bpm:finger.bpm,start:0,timing:'resampled'}))
+        signal:finger.signal,fs:finger.fs,bpm:finger.bpm,start:0,timing:finger.approx?'estimated':finger.frameGap?'gaps':finger.fps<23.5?'low_rate':'resampled'}))
       prevPulse=pulse.signal;prevSync=sync;prevFinger=finger
       menu(records)
     }
@@ -268,5 +268,7 @@ export function ppgUI(getPulse,getSync,video,openSync,getFinger=()=>null){
     if(!available.has('finger'))return
     selected=['clear','finger'];mode='beat';cursor=.43;update();compare()
   }
-  return {open,importCSV:importFile,showFinger}
+  return {open,importCSV:importFile,showFinger,clearFinger(){
+    if(prevFinger||prevSync?.source==='fingertip')open()
+  }}
 }

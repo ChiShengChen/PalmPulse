@@ -41,6 +41,11 @@
     </div>
   </header>
   <main class="wrap">
+    <aside class="fg-link" id="fingerLink" hidden>
+      <button class="plain" id="fingerReturn"><i data-icon="back"></i>指尖結果</button>
+      <span id="fingerSummary"></span>
+      <button class="plain" id="fingerLoad">載入指尖資料</button>
+    </aside>
     <div id="pulsePage">
     <div class="heading">
       <div class="titleline"><h1>多部位脈波</h1><span id="mode" class="mode"><b></b><span id="source">模擬範例</span></span></div>
@@ -179,10 +184,17 @@
           <div id="fingerControls">
             <button class="btn primary" id="fingerStart"><i data-icon="bolt"></i>開燈並開始量測</button>
             <button class="btn" id="fingerAmbient">改用環境光</button>
+            <button class="btn" id="fingerLong">環境光 60 秒 · 逐搏變異與呼吸</button>
             <button class="btn" id="fingerStop" hidden><i data-icon="stop"></i><span id="fingerStopText">停止並關閉相機</span></button>
             <button class="btn primary" id="fingerAgain" hidden><i data-icon="reset"></i>重新量測</button>
           </div>
-          <div class="fg-caution" id="fingerCaution"><i data-icon="info"></i><span>若感到發熱，請立即移開手指並停止。相機最多開啟 30 秒。</span></div>
+          <div class="fg-caution" id="fingerCaution"><i data-icon="info"></i><span id="fingerCautionText">若感到發熱請立即停止。一般量測取樣 15 秒，最多開啟相機 30 秒。長時量測全程不開燈。</span></div>
+          <div id="fingerTools" hidden>
+            <button class="btn" id="fingerPigment" data-finger="pigment"><i data-icon="layers"></i>紅黑色素</button>
+            <button class="btn" id="fingerLive" data-finger="live"><i data-icon="wave"></i>色差回顧</button>
+            <button class="btn" id="fingerLab" data-finger="lab"><i data-icon="focus"></i>訊號分析</button>
+            <button class="btn" id="fingerSync" data-finger="sync"><i data-icon="sync"></i>四區同步</button>
+          </div>
         </section>
         <section class="panel fg-data" aria-label="指尖量測結果">
           <div class="fg-metrics">
@@ -195,20 +207,60 @@
               <div><dt>取樣通道</dt><dd id="fingerChannel">—</dd></div>
             </dl>
           </div>
+          <div class="fg-readings" id="fingerQuick" hidden>
+            <span id="fingerRaw"></span><span id="fingerIndex"></span>
+          </div>
           <div class="fg-trace-title"><h2><i data-icon="wave"></i>指尖脈波</h2><small id="fingerSpan"></small></div>
           <div class="fg-graph">
             <canvas id="fingerTrace" role="img" aria-label="指尖接觸式 PPG 相對波形"></canvas>
             <span id="fingerEmpty">等待指尖訊號</span>
           </div>
           <div id="fingerExports" hidden>
-            <button class="btn" id="fingerCompare">比較波形</button>
-            <button class="btn" id="fingerCSV"><i data-icon="download"></i>CSV</button>
+            <button class="btn" id="fingerCompare" data-finger="ppg">比較波形</button>
+            <button class="btn" id="fingerCSV"><i data-icon="download"></i>PPG CSV</button>
             <button class="btn" id="fingerJSON"><i data-icon="download"></i>JSON</button>
           </div>
           <p class="fg-hint" id="fingerHint">接觸穩定後最快 8 秒顯示暫估值。訊號不足時不顯示脈率。</p>
         </section>
       </div>
-      <footer><i data-icon="shield"></i><span>影像僅在本機處理，不錄影、不上傳。僅供研究參考，無法量測血氧、血壓或診斷疾病。</span></footer>
+      <section class="panel fg-color" id="fingerColors" hidden>
+        <div class="fg-color-head">
+          <h2>指尖色彩變化</h2>
+          <div class="times" role="group" aria-label="波形來源">
+            <button data-zone="a" aria-pressed="true">A 區</button><button data-zone="b" aria-pressed="false">B 區</button><button data-zone="diff" aria-pressed="false">A − B</button>
+          </div>
+        </div>
+        <div class="fg-trends">
+          <div><div class="fg-index"><span class="dotEI"></span>泛紅 EI<strong id="fingerEI">—</strong></div>
+            <canvas id="fingerTrendE" aria-label="紅斑指數隨時間的變化"></canvas></div>
+          <div><div class="fg-index"><span class="dotMI"></span>暗度 MI<strong id="fingerMI">—</strong></div>
+            <canvas id="fingerTrendM" aria-label="暗度指數隨時間的變化"></canvas></div>
+        </div>
+        <p id="fingerColorStatus" class="fg-hint"></p>
+        <div class="fg-color-foot"><p id="fingerColorLimit" class="fg-hint"></p>
+          <button class="btn" id="fingerColorCSV" hidden><i data-icon="download"></i>色差 CSV</button>
+        </div>
+      </section>
+      <details id="fingerReplay" class="fg-replay panel" hidden>
+        <summary>回放指尖脈動分布</summary>
+        <div class="fg-images">
+          <figure><figcaption>指尖取樣</figcaption><canvas id="fingerSample" width="64" height="64"></canvas></figure>
+          <figure><figcaption>相對脈動 · 8 × 8</figcaption><canvas id="fingerMap" width="256" height="256"></canvas></figure>
+        </div>
+        <div class="fg-player">
+          <button class="btn square" id="fingerPlay" aria-label="播放"><i data-icon="play"></i></button>
+          <input type="range" min="0" max="1" id="fingerScrub" aria-label="移動指尖取樣時間" step="1" value="0">
+          <output for="fingerScrub" id="fingerMoment"></output>
+        </div>
+        <p class="fg-hint">依取樣通道的相對脈波著色，橙色為正、藍色為負。深色格表示訊號不足。顏色不代表血流量或色素濃度。</p>
+      </details>
+      <section class="panel local-note" id="fingerNote" aria-label="本機判讀" hidden>
+        <span class="note-icon"><i data-icon="shield"></i></span>
+        <div><div class="note-head"><span class="note-label">本機判讀</span><h3></h3></div><p></p></div>
+        <div class="note-actions"><button class="btn saveText" disabled>判讀文字</button><button class="btn saveJSON" disabled>JSON</button></div>
+      </section>
+      <section id="fingerExperience" hidden></section>
+      <footer><i data-icon="shield"></i><span>指尖取樣與低解析度色彩圖只暫存於此頁，重新量測即清除，不上傳。僅供研究，無法測量血氧、血壓或診斷疾病。</span></footer>
     </section>
     <section id="syncPage" hidden aria-label="多部位同步比較">
       <div class="heading">
@@ -253,14 +305,14 @@
               <div class="times" role="group" aria-label="波形顯示方式"><button id="syncOverlay" aria-pressed="true">疊合</button><button id="syncStack" aria-pressed="false">分軌</button></div>
             </div>
             <div id="syncRates"></div>
-            <div class="sy-plot"><canvas id="syncPlot" role="img" aria-label="同一時間軸的多部位相對 POS 波形"></canvas></div>
+            <div class="sy-plot"><canvas id="syncPlot" role="img" aria-label="同一時間軸的各區相對脈波"></canvas></div>
             <div class="sy-track"><span id="syncSeconds"></span><input type="range" aria-label="同步波形顯示起點" id="syncPos" min="0" value="0" step=".05">
               <select id="syncSpan" aria-label="波形顯示長度"><option value="2">2 秒</option><option value="4" selected>4 秒</option><option value="8">8 秒</option></select></div>
           </section>
         </div>
         <section class="panel sy-pairs">
           <div class="sy-head">
-            <h2><i data-icon="layers"></i>部位間比較</h2>
+            <h2><i data-icon="layers"></i><span id="syncPairTitle">部位間比較</span></h2>
             <div class="sy-controls"><label>基準<select id="syncBase"></select></label><label>區間<select id="syncRange"></select></label></div>
             <div class="sy-controls"><select id="syncFormat" aria-label="同步匯出格式"><option value="json">完整 JSON</option><option value="pairs">配對 CSV</option><option value="waves">波形 CSV</option></select>
               <button class="btn" id="syncSave"><i data-icon="download"></i>匯出</button></div>
@@ -375,6 +427,12 @@
           <button class="btn primary" id="photoCamera"><i data-icon="photo"></i>拍攝照片</button>
         </div>
       </div>
+      <div class="fg-review" id="photoFinger" hidden>
+        <label for="photoMoment">指尖取樣時間</label>
+        <input type="range" id="photoMoment" min="0" max="1" step="1" value="0">
+        <output for="photoMoment" id="photoMomentLabel"></output>
+        <p id="photoFingerNote"></p>
+      </div>
       <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" hidden>
       <input type="file" id="photoNative" accept="image/*" capture="environment" hidden>
       <div class="photoGrid">
@@ -430,6 +488,7 @@
           <button class="btn primary" id="liveCamera"><i data-icon="video"></i><span id="liveCameraText">啟動相機</span></button>
         </div>
       </div>
+      <div class="fg-review" id="liveFinger" hidden><p id="liveFingerNote"></p></div>
       <input type="file" id="liveFile" accept="video/*,.mov,.m4v,.webm,.mp4" hidden>
       <div class="stream-strip">
         <span><i data-icon="wave"></i><strong id="streamPulse">—</strong> BPM</span><span id="streamInfo">等待 12 秒</span>
@@ -490,7 +549,7 @@
             <canvas id="mTrend" aria-label="暗度指數隨時間的變化"></canvas>
           </section>
           <div class="liveRow liveSpan"><div class="times" role="group" aria-label="即時時間範圍">
-            <button data-period="10" aria-pressed="true">10 秒</button><button data-period="30" aria-pressed="false">30 秒</button><button data-period="60" aria-pressed="false">60 秒</button>
+            <button data-period="10" aria-pressed="true">10 秒</button><button id="livePeriod15" data-period="15" aria-pressed="false" hidden>15 s</button><button data-period="30" aria-pressed="false">30 秒</button><button data-period="60" aria-pressed="false">60 秒</button>
           </div><span id="liveRate">— Hz</span></div>
         </div>
       </div>
@@ -611,9 +670,12 @@
       <h3>找到正確的鏡頭</h3>
       <p>用手機瀏覽器開啟 HTTPS 網頁，允許相機權限。指腹輕覆正在使用的後鏡頭，別蓋住燈。預覽應該整片偏紅。若有多顆鏡頭，可停止後改選鏡頭。</p>
       <p>遇到過曝、無法開燈或燈離鏡頭太遠，可選「改用環境光」，在穩定明亮的光線下再試。若感到熱或不舒服，立即移開手指並停止。</p>
+      <h3>同一次量測，多種分析</h3>
+      <p>A、B 為鏡頭中央裁切區的左側及右側。完成後可調整兩區，重算整段色差，或拖曳時間軸查看紅黑色素圖。紅光過曝時，脈波可能仍可用，EI 與 MI 會留白。</p>
+      <p>若需要較長片段，可選環境光 60 秒。全程不開補光燈，相機最多開啟 90 秒。逐搏變異和呼吸仍須通過各自的品質檢查。</p>
       <h3>如何估計指尖脈率</h3>
       <p>本模式分析鏡頭中央四區的亮度起伏，自動避開過曝通道。穩定接觸後先等 1 秒讓曝光調整，再取連續 15 秒。手指移開、亮度突變或影格中斷都會重新計時。</p>
-      <p>僅在 45–180 BPM 內估計。品質檢查會比對分區、前後段及波形週期。動作、壓力及光源閃爍仍可能造成誤判。相機最多開啟 30 秒，切換分頁或離開時自動停止。</p>
+      <p>僅在 45–180 BPM 內估計。品質檢查會比對分區、前後段及波形週期。動作、壓力及光源閃爍仍可能造成誤判。一般模式最多開啟相機 30 秒，切換分頁或離開時自動停止。</p>
       <p>CSV 為重取樣至 30 Hz 的相對脈波，可在「波形圖解」匯入。JSON 另含原始平均幀率、通道、補光狀態及品質。重取樣不會增加原始時間解析度。</p>
     </div>
     <div class="scroll" id="pulseHelp">

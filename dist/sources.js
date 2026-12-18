@@ -62,7 +62,16 @@ function nmf(x){
   }
   return h
 }
-export function separate(rgb,fs,reference,light,motion){
+export function components(raw,fs){
+  const dcLevel=avg(raw),n=raw.length,rad=Math.round(fs*2)
+  const x=raw.map(v=>v/dcLevel-1)
+  const sum=new Float64Array(n+1)
+  for(let i=0;i<n;i++)sum[i+1]=sum[i]+x[i]
+  const DC=vec(n,i=>{const l=Math.max(i-rad,0),h=Math.min(n,i+rad+1);return (sum[h]-sum[l])/(h-l)})
+  const AC=band(x.slice(),fs)
+  return {DC,AC,Residual:x.map((v,i)=>v-DC[i]-AC[i])}
+}
+export function separate(rgb,fs,reference,light,motion,referenceLabel='POS',channel=1){
   const [r,g,b]=rgb.map(row=>{const dc=avg(row);return row.map(t=>t/dc-1)})
   const x=[r,g,b],n=r.length,w=whiten(x),rank=w.values.filter(v=>v>Math.max(1e-11,w.values[0]*1e-7)).length
   const u=band(r.map((v,i)=>3*v-2*g[i]),fs),v=band(r.map((y,i)=>1.5*y+g[i]-1.5*b[i]),fs)
@@ -77,7 +86,7 @@ export function separate(rgb,fs,reference,light,motion){
     }).filter(Boolean)
     if(choices.length)methods[label]=choices.sort((a,b)=>b.fraction-a.fraction)
   }
-  add('POS',[reference],true);add('CHROM',[chrom],true);add('PCA',w.pcs.slice(0,rank))
+  add(referenceLabel,[reference],true);add('CHROM',[chrom],true);add('PCA',w.pcs.slice(0,rank))
   if(rank===3){add('FastICA',ica(w.z));add('Neural ICA',ica(w.z,true))}
   add('NMF',nmf(x))
   // NLMS against separately measured background and centroid displacement.
@@ -91,17 +100,11 @@ export function separate(rgb,fs,reference,light,motion){
     }
     add('NLMS',[residual])
   }
-  const average=(a,rad)=>{
-    const sum=new Float64Array(n+1)
-    for(let i=0;i<n;i++)sum[i+1]=sum[i]+a[i]
-    return vec(n,i=>{const l=Math.max(i-rad,0),h=Math.min(n,i+rad+1);return (sum[h]-sum[l])/(h-l)})
-  }
-  const dc=average(g,Math.round(fs*2)),ac=band(g.slice(),fs)
   const ei=rgb[0].map((rr,i)=>100*Math.log10(((rr+14.025)/(rgb[1][i]+14.025))**2.4))
   const mi=rgb[0].map(rr=>-240*Math.log10((rr+14.025)/269.025))
-  const channels={R:rgb[0],G:rgb[1],B:rgb[2],EI:ei,MI:mi,DC:dc,AC:ac,
-    Residual:g.map((y,i)=>y-dc[i]-ac[i]),Motion:motion}
-  if(light.every(Number.isFinite))channels.Background=light
+  const channels={R:rgb[0],G:rgb[1],B:rgb[2],EI:ei,MI:mi,...components(rgb[channel],fs)}
+  if(motion)channels.Motion=motion
+  if(light?.every(Number.isFinite))channels.Background=light
   return {methods,rank,channels:Object.fromEntries(Object.entries(channels).map(([k,a])=>[k,Array.from(a)]))}
 }
 // A masked node is predicted using only its neighbours, with a shared

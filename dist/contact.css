@@ -115,3 +115,61 @@
  #fingerControls .btn{font-size:.8rem;padding-inline:7px}
  .fg-tips li{gap:8px}
 }
+
+#fingerLong{grid-column:1/-1;color:#b6ddd9}
+#fingerTools,.fg-trends{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#fingerTools .btn{font-size:.92rem;min-height:43px;height:auto;padding:8px;white-space:normal}
+#fingerTools svg{color:var(--aqua);width:17px}
+#fingerExports .btn{white-space:normal;height:auto;min-height:42px;padding:6px;line-height:1.35}
+#fingerExports #fingerCSV{flex:1.25}
+.fg-color,#fingerExperience{margin-top:16px}
+.fg-color{padding:clamp(14px,2vw,22px);font-variant-numeric:tabular-nums}
+.fg-color-head,.fg-color-foot,.fg-index,.fg-link,.fg-review{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fg-color-head,.fg-color-foot,.fg-link{justify-content:space-between}
+.fg-color-head h2{font-size:1.04rem}
+.fg-trends{margin:14px 0;gap:16px}
+.fg-trends>div{padding:11px 12px 6px;border-radius:12px;border:1px solid var(--line2);background:#0b151e}
+.fg-index{color:#c9d8e4;font-size:.95rem;padding:0 5px 4px}
+.fg-index strong{font-size:1.62rem;line-height:1.25;margin-left:auto;color:#ff91a4}
+#fingerMI{color:#ffc78e}
+.fg-color canvas{display:block;width:100%;height:124px}
+.fg-color-foot{margin-top:7px}
+.fg-color-foot p{flex:1 1 240px}
+#fingerColorCSV{height:36px;font-size:.87rem}
+#fingerColorStatus{color:#83dfcd}
+#fingerColorStatus.warn,.fg-review p.warn{color:#ffca85}
+.fg-link,.fg-review{background:#11252c;padding:10px 15px;border:1px solid #29504f;border-radius:12px;color:#c4dcdf;font-size:.88rem;line-height:1.55}
+.fg-link{margin-top:12px;font-variant-numeric:tabular-nums}
+.fg-link .plain{color:var(--aqua);gap:5px;font-size:.9rem;min-height:29px}
+.fg-link svg{width:17px}
+.fg-review{margin-bottom:14px}
+.fg-review input{flex:1;min-width:84px}
+.fg-review p{flex-basis:100%}
+.fg-review output{color:var(--aqua);font-variant-numeric:tabular-nums}
+@media(max-width:700px){
+ .fg-trends{grid-template-columns:1fr;gap:10px}
+ .fg-color,#fingerExperience{margin-top:10px}
+ .fg-color canvas{height:104px}
+ .fg-link{gap:5px;padding:7px 11px}
+ #fingerSummary{display:none}
+ #fingerTools .btn{font-size:.84rem;gap:6px}
+ #fingerTools svg{width:15px}
+ #fingerExports svg{display:none}
+}
+
+
+.fg-readings,.fg-player{display:flex;align-items:center;gap:6px 13px;flex-wrap:wrap;color:#b9ced9;font-size:.84rem;font-variant-numeric:tabular-nums;justify-content:space-between}
+#fingerIndex{color:#87ecda}
+#fingerIndex.warn{color:#ffca85}
+.fg-readings{margin-top:-4px}
+.fg-replay{margin-top:14px;padding:15px 19px}
+.fg-replay summary{font-weight:600;color:#a1ebdf;cursor:pointer}
+.fg-images{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:552px;margin:14px auto}
+.fg-images figure{margin:0;min-width:0}
+.fg-images figcaption{text-align:center;color:#b9ced9;font-size:.85rem;margin-bottom:9px}
+.fg-images canvas{display:block;width:100%;height:auto;border-radius:10px;aspect-ratio:1}
+.fg-player{max-width:552px;margin:0 auto 12px}
+.fg-player input{flex:1;min-width:70px}
+.fg-player output{min-width:56px;text-align:right}
+.fg-color-head .times button{padding-inline:7px}
+.liveSpan{flex-wrap:wrap;gap:4px}

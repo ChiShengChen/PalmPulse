@@ -1,3 +1,4 @@
+import {cropSize,fingerPoints,fingerRadius,colorReader,colorLimit,colorWarning} from './contact-color.js'
 import {translate} from './i18n.js'
 import {region,pixelBox} from './sites.js'
 import {pickSite} from './site-ui.js'
@@ -20,7 +21,7 @@ const two=n=>String(n).padStart(2,'0')
 const elapsed=t=>two(Math.floor(t/60))+':'+two(Math.floor(t)%60)
 const demoPoints=()=>[[.655,.18],[.5,.55]]
 const markerColors=['#57f1d7','#f3f7ff']
-const modes={demo:'模擬訊號',video:'本機影片',camera:'即時相機'}
+const modes={fingertip:'指尖量測回顧',demo:'模擬訊號',video:'本機影片',camera:'即時相機'}
 const startCapture=facing=>navigator.mediaDevices.getUserMedia({
   audio:false,video:{facingMode:{ideal:facing},width:{ideal:960},height:{ideal:720},frameRate:{ideal:30}}
 })
@@ -28,6 +29,7 @@ const startCapture=facing=>navigator.mediaDevices.getUserMedia({
 export function createLive({palm,requestCamera=startCapture}){
   const explainLive=presenter('liveNote','live')
   const history=new History(),tracking=tracker()
+  let contact=null,prior=null,recalc=0
   let pulseFeed=null,lastPulse=-Infinity,lost=false,pulseTarget=region()
   $('liveSite').onclick=async()=>{
     if(!streamVideo||loading||source==='demo')return
@@ -88,6 +90,8 @@ export function createLive({palm,requestCamera=startCapture}){
     put('liveImageTag',layer===1?'相對紅斑圖':layer===2?'相對暗度圖':source==='demo'?'模擬影像':source==='camera'?'相機畫面':'原始影像')
     $('liveImageTag').hidden=!field
     $('liveBlank').hidden=!!field
+    $('livePause').hidden=$('liveClear').hidden=!!contact
+    $('liveFinger').hidden=$('livePeriod15').hidden=!contact
     $('livePause').disabled=loading||!source||source==='camera'&&!running
     $('livePause').innerHTML=icon(running?'pause':'play')
     $('livePause').setAttribute('aria-label',source==='camera'?'暫停並關閉相機':label)
@@ -104,15 +108,23 @@ export function createLive({palm,requestCamera=startCapture}){
     put('liveMname',diff?'暗度差':prefix+'暗度')
     put('liveEshort',diff?'ΔEI':'EI');put('liveMshort',diff?'ΔMI':'MI')
     const stale=running&&performance.now()-lastNew>1000
-    explainLive(seriesNote(rows,channel,modes[source]||'未載入影像',period,stale))
-    const warning=lost?'追蹤失敗，請重設選區。':warnings(r,channel)
+    const report=seriesNote(rows,channel,modes[source]||'未載入影像',period,stale)
+    const dark=contact&&r?.state.startsWith('invalid')&&r[channel][0]==null
+    if(contact){
+      put('liveFingerNote',dark?colorWarning:colorLimit)
+      $('liveFingerNote').classList.toggle('warn',!!dark)
+      report.caution=colorLimit
+      if(dark)report.detail=colorWarning
+    }
+    explainLive(report)
+    const warning=dark?colorWarning:lost?'追蹤失敗，請重設選區。':warnings(r,channel)
     for(const [ch,key,tint]of [[0,'e','#ff8296'],[1,'m','#f4b373']]){
       const s=trend($(key+'Trend'),rows,channel,ch,period,tint,running&&!stale)
       put(key+'Amp',s.count<2?'—':showReading(s.span))
       put(key+'Range',s.count?'最低 '+showReading(s.min)+'　最高 '+showReading(s.max):'')
       put('live'+key.toUpperCase(),stale?'—':showReading(r?.[channel][ch],diff))
     }
-    put('liveTime',elapsed(r?.t||0))
+    put('liveTime',elapsed(contact?Math.round(r?.t||0):r?.t||0))
     const hz=history.rate()
     put('liveRate',(stale||!hz?'—':hz.toFixed(1))+' Hz')
     $('liveClear').disabled=loading||!history.size
@@ -120,6 +132,7 @@ export function createLive({palm,requestCamera=startCapture}){
     if(loading)state('正在開啟影像…','paused')
     else if(!source)state('尚未取樣','paused')
     else if(!running&&warning&&r[channel][0]==null)state(warning,'warn')
+    else if(contact)state('量測已結束，相機已關閉','paused')
     else if(!running)state(ended?'影片已結束':source==='camera'?'鏡頭已關閉，保留最後讀值':'已暫停','paused')
     else if(stale)state('等候新影格，請檢查影像來源。','warn')
     else if(drag!=null)state('調整選區中','paused')
@@ -130,12 +143,15 @@ export function createLive({palm,requestCamera=startCapture}){
   function paint(){
     if(!field||!points)return
     const {w,h}=field
+    const raster=contact?read:output
     if(layer){
       const ref=area(field,points[1],radius)
       paintField(field,pixels.data,map.data,layer-1,ref)
-      output.putImageData(map,0,0)
+      raster.putImageData(map,0,0)
       put('liveImageTag',!ref.ok?'請調整 B 區':layer===1?'相對紅斑圖':'相對暗度圖')
-    }else output.putImageData(pixels,0,0)
+    }else raster.putImageData(pixels,0,0)
+    output.setTransform(screen.width/w,0,0,screen.height/h,0,0)
+    if(contact)output.drawImage(raw,0,0)
     const scale=Math.min(screen.clientWidth/w,screen.clientHeight/h)
     const unit=clamp(1/Math.max(scale,.01),Math.min(w,h)/560,Math.min(w,h)/155)
     if(pulseTarget.roi&&source!=='demo'){
@@ -161,7 +177,7 @@ export function createLive({palm,requestCamera=startCapture}){
     if(w<1||h<1)return false
     const scale=Math.min(1,(source==='demo'?320:512)/Math.max(w,h))
     w=Math.round(scale*w);h=Math.round(scale*h)
-    if(Math.min(w,h)<88)throw Error('影像解析度太低，請換用較大的影片。')
+    if(Math.min(w,h)<(contact?cropSize:88))throw Error('影像解析度太低，請換用較大的影片。')
     if(screen.width!==w||screen.height!==h||!pixels){
       screen.width=raw.width=w;screen.height=raw.height=h
       pixels=read.createImageData(w,h);map=output.createImageData(w,h)
@@ -201,8 +217,61 @@ export function createLive({palm,requestCamera=startCapture}){
     }
     if(render){paint();graphs();if($('liveBlank').hidden===false)controls()}
   }
+  function setControls(){
+    $('liveMask').checked=mask
+    $('liveMask').disabled=$('followROI').disabled=!!contact
+    const slider=$('liveRadius')
+    slider.min=contact?5:2;slider.value=radius*100
+    put('liveSize',slider.value+'%')
+    slider.style.setProperty('--p',(slider.valueAsNumber-slider.min)*100/(10-slider.min)+'%')
+    for(const el of $('livePage').querySelectorAll('[data-period]'))pressed(el,Number(el.dataset.period)===period)
+    for(const el of $('livePage').querySelectorAll('[data-view]'))pressed(el,el.dataset.view===channel)
+  }
+  function leaveContact(){
+    if(!contact)return
+    clearTimeout(recalc)
+    contact=null
+    mask=prior.mask;radius=prior.radius;channel=prior.channel;period=prior.period
+    $('followROI').checked=prior.follow
+    prior=null;setControls()
+  }
+  function review(record){
+    begin('fingertip')
+    prior={mask,radius,channel,period,follow:$('followROI').checked}
+    contact=record.colors
+    loading=lost=autoPosition=false
+    channel='a';period=record.seconds<30?15:60
+    mask=false;radius=fingerRadius;$('followROI').checked=false
+    configure(cropSize,cropSize)
+    screen.width=screen.height=cropSize*8
+    pixels.data.set(contact.at(-1).pixels)
+    field=fields(pixels.data,cropSize,cropSize,false)
+    points=fingerPoints()
+    for(const sample of contact)history.push(sample.row)
+    put('trackStatus','固定座標')
+    put('streamPulse',record.bpm??'—')
+    put('streamInfo','指尖量測 · '+(record.channel||'訊號不足')+' · '+Math.round(record.seconds)+' s')
+    setControls();controls();paint();graphs()
+  }
+  function recalculate(){
+    if(!contact)return
+    const measure=colorReader()
+    history.clear()
+    for(const sample of contact)history.push(measure(sample.pixels,sample.row.t,points,radius))
+    graphs();controls()
+  }
   function resetSeries(){
     tracking.reset();lost=false
+    if(contact){
+      paint();clearTimeout(recalc)
+      if(drag==null)recalculate()
+      else{
+        state('調整選區中','paused')
+        $('liveCsv').disabled=true
+        recalc=setTimeout(recalculate,100)
+      }
+      return
+    }
     history.clear();t0=null
     if(!running&&field&&points){
       t0=airTime
@@ -237,7 +306,7 @@ export function createLive({palm,requestCamera=startCapture}){
     history.clear();error(message);controls();graphs()
   }
   function begin(next){
-    releaseSource();source=next;loading=true;ended=false;pulseTarget=region()
+    leaveContact();releaseSource();source=next;loading=true;ended=false;pulseTarget=region()
     field=seed=pixels=points=null
     output.clearRect(0,0,screen.width,screen.height);history.clear()
     error();t0=null;pauseAt=airTime=0;lastTick=-Infinity;lastNew=performance.now()
@@ -322,7 +391,7 @@ export function createLive({palm,requestCamera=startCapture}){
   async function toggle(){
     if(loading)return
     if(running){freeze();return}
-    if(!opened||!source||source==='camera')return
+    if(!opened||!source||source==='camera'||contact)return
     const id=epoch
     if(source==='video'){
       if(ended){streamVideo.currentTime=0;history.clear();t0=null;lastTick=-Infinity;lastVideoSample=null}
@@ -365,7 +434,7 @@ export function createLive({palm,requestCamera=startCapture}){
   $('liveRadius').oninput=()=>{
     radius=$('liveRadius').valueAsNumber/100
     put('liveSize',$('liveRadius').value+'%')
-    $('liveRadius').style.setProperty('--p',(radius-.02)*1250+'%')
+    setControls()
     resetSeries()
   }
   $('liveRadius').style.setProperty('--p','18.75%')
@@ -376,8 +445,8 @@ export function createLive({palm,requestCamera=startCapture}){
   }
   $('liveReset').onclick=()=>{
     if(!field)return
-    points=source==='demo'?demoPoints():choosePoints(field,radius)
-    autoPosition=source!=='demo'&&points.some(pt=>!area(field,pt,radius).ok)
+    points=contact?fingerPoints():source==='demo'?demoPoints():choosePoints(field,radius)
+    autoPosition=!contact&&source!=='demo'&&points.some(pt=>!area(field,pt,radius).ok)
     select(0);resetSeries()
   }
   function coords(e){
@@ -411,7 +480,7 @@ export function createLive({palm,requestCamera=startCapture}){
     const {x,y}=coords(e)
     move(x,y)
   }
-  screen.onlostpointercapture=e=>{if(drag===e.pointerId){drag=null;graphs()}}
+  screen.onlostpointercapture=e=>{if(drag===e.pointerId){drag=null;if(contact){clearTimeout(recalc);recalculate()}else graphs()}}
   screen.onkeydown=e=>{
     const step=e.shiftKey ? .025 : .005
     const delta={ArrowUp:[0,-step],ArrowDown:[0,step],ArrowLeft:[-step,0],ArrowRight:[step,0]}[e.key]
@@ -430,7 +499,14 @@ export function createLive({palm,requestCamera=startCapture}){
   document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()})
   window.addEventListener('pagehide',suspend)
   return {
-    open(){
+    clearFinger(){
+      if(!contact)return
+      leaveContact();releaseSource()
+      source='';field=pixels=map=points=null;history.clear()
+      screen.width=raw.width=1;controls()
+    },
+    open(record){
+      if(record){opened=true;resumeDemo=false;review(record);return}
       if(opened)return
       opened=true
       if(!source&&!errorShown)demo()

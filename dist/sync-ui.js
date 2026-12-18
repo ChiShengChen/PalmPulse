@@ -1,3 +1,5 @@
+import {contactGroups,contactSync,quadrantNote} from './contact-study.js'
+import {colorCanvas,bestColor} from './contact-color.js'
 import {localize,translate} from './i18n.js'
 import {$,canvas} from './visuals.js'
 import {icon} from './icons.js'
@@ -7,7 +9,7 @@ import {syncEditor} from './sync-editor.js'
 import {drawBoxes,drawPlot,showMetrics,schematic} from './sync-view.js'
 import {scanGroups,streamGroups,rollingGroups} from './sync-media.js'
 
-const sources={simulation:'合成示範',video:'本機影片',camera:'相機取樣'}
+const sources={fingertip:'指尖四區',simulation:'合成示範',video:'本機影片',camera:'相機取樣'}
 export function syncUI(getClip){
   const editor=syncEditor(),slider=$('syncPos'),range=$('syncRange'),base=$('syncBase')
   const plot=$('syncPlot'),still=$('syncStill'),actions=$('syncActions')
@@ -37,7 +39,7 @@ export function syncUI(getClip){
   function measure(){
     const interval=current.ranges[+range.value||0]
     const data=current.groups.map(g=>g.slice(interval.lo,interval.hi))
-    study=syncStudy(data,current.source,current.estimated)
+    study=current.source==='fingertip'?contactSync(data,current.channel,current.estimated):syncStudy(data,current.source,current.estimated)
     study.sampling=current.sampling||(current.source==='camera'?(current.estimated?'playback':'callback'):'generated')
     bounds(true);shown()
   }
@@ -69,6 +71,7 @@ export function syncUI(getClip){
   function install(data){
     const continuing=data.source==='camera'&&session?.showing
     current=data
+    if(data.source!=='fingertip')message()
     const demo=data.source==='simulation',camera=data.source==='camera'
     current.ranges=syncRanges(data.groups)
     if(camera)current.ranges.length=1
@@ -76,13 +79,14 @@ export function syncUI(getClip){
       base.replaceChildren()
       data.groups.forEach((g,i)=>base.append(new Option('ABCD'[i]+' · '+g[0].target.label,'ABCD'[i])))
       range.replaceChildren()
-      current.ranges.forEach((w,i)=>range.append(new Option(i?w.start.toFixed(1)+' – '+w.end.toFixed(1)+' s':camera?'近 12 秒':'全片',i)))
+      current.ranges.forEach((w,i)=>range.append(new Option(i?w.start.toFixed(1)+' – '+w.end.toFixed(1)+' s':camera?'近 12 秒':data.source==='fingertip'?'全段':'全片',i)))
       range.disabled=camera
     }
     if(camera)session.showing=true
+    $('syncPairTitle').textContent=data.source==='fingertip'?'指尖分區比較':'部位間比較'
     $('syncArt').hidden=!demo
     still.hidden=demo
-    $('syncMapTitle').textContent=demo?'取樣位置示意':camera?'相機取樣影格':'影片取樣位置'
+    $('syncMapTitle').textContent=data.source==='fingertip'?'指尖四區':demo?'取樣位置示意':camera?'相機取樣影格':'影片取樣位置'
     if(!demo)drawBoxes(still,data.frame,data.groups.map(g=>g[0].target))
     else still.width=1
     // Retain only the rendered preview, not a second full-size frame.
@@ -225,7 +229,18 @@ export function syncUI(getClip){
   }
   schematic()
   return {
-    open(){if(!current)demo();else{header();redraw()}},
+    open(record){
+      if(record){
+        dispose();message(quadrantNote)
+        install({source:'fingertip',groups:contactGroups(record),channel:record.channel,estimated:record.approx,
+          sampling:record.approx?'playback':'callback',frame:colorCanvas(bestColor(record.colors))})
+      }else if(!current)demo()
+      else{header();redraw()}
+    },
+    clearFinger(){
+      if(current?.source!=='fingertip')return
+      current=study=view=null;still.width=plot.width=1;message()
+    },
     snapshot:()=>view,
     close:dispose,
     importVideo:file=>prepare(file),

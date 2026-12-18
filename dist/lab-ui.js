@@ -1,4 +1,5 @@
 import {localize,translate} from './i18n.js'
+import {contactStudy} from './contact-study.js'
 import {experienceUI} from './experience-ui.js'
 import {$} from './visuals.js'
 import {download} from './media.js'
@@ -69,16 +70,18 @@ export function labUI(palm,getResult){
   }
   function render(){
     if(!report||$('labPage').hidden)return
-    const s=report,w=s.series,p=s.pulse,best=s.chosen
+    const s=report,w=s.series,p=s.pulse,best=s.chosen,contact=s.source==='fingertip'
     $('labExperience').hidden=!!p&&tab!==0&&tab!==3
     paint=[];panels.replaceChildren();$('labStats').replaceChildren()
     tabs.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===tab));b.disabled=!p&&i!==5})
-    tile('脈率中位數',fmt(s.bpm,1),'BPM',p?'選取時段 '+interval(s.range):'未通過判讀',aqua)
+    tile(contact?'脈率估計':'脈率中位數',fmt(s.bpm,1),'BPM',p?'選取時段 '+interval(s.range):'未通過判讀',aqua)
     tile('訊號品質',fmt(best?.sqi,0),'/ 100',p?best.agree+' 區支持主頻 · SQI':'缺少可用訊號',blue)
     tile('有效時間窗',pct(s.accepted/w.length),'',s.accepted+' / '+w.length+' 個分析窗',gold)
     tile('呼吸估計',fmt(p?.resp.rpm,1),'次 / 分',p?.resp.rpm?'調變線索一致 · 研究值':'需 45 秒及兩個一致線索',pink)
     const mapChart=(k,style='third',h=263)=>{
-      const [name,u]=keys[k]
+      let [name,u]=keys[k]
+      if(contact&&k==='motion')u=s.channel
+      if(contact&&k==='amplitude')name='對數光強振幅'
       plot(name,u,c=>spatial(c,s.spatial,k,u),style,h,blue,'位置以取樣網格表示')
     }
     const timeline=()=>table('時間窗判讀','點選有效時間窗查看細節',['時段','BPM','SQI','主頻比 dB','支持區','位移 P90','亮度 CV','狀態'],
@@ -86,6 +89,9 @@ export function labUI(palm,getResult){
     const drawSeries=()=>plot('脈率隨時間變化','BPM · 窗中心時間',c=>line(c,w.map(a=>a.bpm),[(w[0].start+w[0].end)/2,(w.at(-1).start+w.at(-1).end)/2]),'',183)
     if(!p)note(s.missing||w.find(r=>r.reason)?.reason||'沒有可判讀的連續區段。請重新拍攝。',true)
     if(p){
+      if(contact)note('指尖接觸式 PPG · '+s.channel+' · '+fmt(s.fps)+' fps → '+fmt(s.fs)+' Hz。'+
+        '分區取自同一指尖，沒有背景或位移參考。重取樣不會提高時間解析度。'+
+        (s.duration<30?'如需檢查逐搏變異與呼吸，請用環境光量測 60 秒。':''))
       const sec=s.range.end-s.range.start,fs=s.fs
       const axis=[s.range.start,s.range.end],tf=s.stft
       const showSpectrum=(title,r,style='')=>plot(title,r.count+' 段 · 功率 / Hz',c=>line(c,r.power,[0,r.df*(r.power.length-1)],'Hz',blue,[0,Math.max(...r.power)*1.1||1]),style,198,blue)
@@ -96,7 +102,7 @@ export function labUI(palm,getResult){
         plot(title,u+' · 首 '+fmt(n/fs,0)+' 秒',c=>line(c,y.slice(0,n),[axis[0],axis[0]+(n-1)/fs],'s',color,null,marks),style,167,color)
       }
       if(tab===0){
-        plot('脈動波形','五區 POS · '+fmt(fs)+' Hz',c=>{
+        plot('脈動波形',(contact?'PPG '+s.channel+' · ':'五區 POS · ')+fmt(fs)+' Hz',c=>{
           const n=Math.min(s.signal.length,Math.round(12*fs))
           line(c,s.signal.slice(0,n),[axis[0],axis[0]+(n-1)/fs],'s',aqua,null,p.beats)
         },'wide',210,aqua,'前 12 秒 · 白點為有效脈峰，橙點為首拍或未採用的間期')
@@ -137,14 +143,15 @@ export function labUI(palm,getResult){
         else note('Poincaré 圖需要足夠的連續逐搏間期。樣本熵和 DFA 需至少 100 個連續間期。LF、HF 需連續有效間期合計至少 5 分鐘。')
         plot('逐搏間期','ms · 依脈峰順序',c=>line(c,p.beats.map(b=>b.ok?b.ms:null),[1,p.beats.length],'拍',pink),'',166,pink)
         metrics('呼吸調變','可用線索 · 次 / 分',[['振幅 AM','AM'],['基線 DC','DC'],['間期 IBI','IBI']].map(([label,k])=>[label,fmt(p.resp.estimates.find(e=>e.source===k)?.rpm)]).concat([['綜合估計',fmt(p.resp.rpm)]]),'',gold)
-        trace('脈峰與波形',s.signal,'POS',aqua,'full',p.beats)
+        trace('脈峰與波形',s.signal,contact?'PPG '+s.channel:'POS',aqua,'full',p.beats)
         trace('一階微分',p.d1,'相對值 / s',blue);trace('二階微分',p.d2,'相對值 / s²',gold)
         note('PRV 依光學脈峰估算，與 ECG 的 HRV 不可互換。微分取自濾波後的相對波形，無法據此推算動脈硬化。呼吸估計只保留互相接近的調變頻率。')
       }
       if(tab===4){
         const src=s.sources,graph=s.graph
-        table('來源分離比較','依各方法分量的頻譜集中度選取候選值',['方法','分量','候選 BPM','主頻占比','與 POS 相關'],Object.entries(src.methods).map(([k,[r]])=>[k,r.component,fmt(r.peak),pct(r.fraction),fmt(r.corr,3)]))
-        note('分量沒有生理標籤。ICA 極性與順序可改變，候選峰不會覆寫主判讀。'+(src.rank<3?'RGB 秩不足，略過 ICA。':'Neural ICA 採用四次更新，權重來自合成混合訊號。'))
+        table('來源分離比較','依各方法分量的頻譜集中度選取候選值',['方法','分量','候選 BPM','主頻占比',contact?'與 PPG 相關':'與 POS 相關'],Object.entries(src.methods).map(([k,[r]])=>[k,r.component,fmt(r.peak),pct(r.fraction),fmt(r.corr,3)]))
+        if(src.limited)note('RGB 通道有過曝或欠曝。保留原始通道均值和可用的脈波，略過多色分離。',true)
+        else note('分量沒有生理標籤。ICA 極性與順序可改變，候選峰不會覆寫主判讀。'+(src.rank<3?'RGB 秩不足，略過 ICA。':'Neural ICA 採用四次更新，權重來自合成混合訊號。'))
         for(const [k,[r]] of Object.entries(src.methods))trace(k,r.signal,'分量 '+r.component,k==='Neural ICA'?gold:aqua)
         for(const [k,v] of Object.entries(src.channels))trace(k,v,'影像特徵',blue)
         if(graph)metrics('自監督圖卷積','遮住一區，用其他區重建。時間切分為同一片段內的探索性測試。',[['圖卷積 RMSE',fmt(graph.rmse,3)],['鄰區平均 RMSE',fmt(graph.meanRMSE,3)],['訓練至',clock(graph.trainEnd)],['評估起點',clock(graph.validationStart)]],'full')
@@ -199,10 +206,11 @@ export function labUI(palm,getResult){
   async function run(pick=-1){
     const token=++seq
     worker?.terminate();worker=null
-    const r=getResult()
+    const r=getResult(),contact=r.source==='fingertip'
+    $('labSite').hidden=contact
     current=r;report=null;paint=[];card(null)
     $('labReset').hidden=!!r.demo
-    $('labSource').textContent=r.demo?'手掌示範 · 75 秒':r.target.label+(r.offline?' · 15 Hz 重取樣':' · 本機影片')
+    $('labSource').textContent=contact?'指尖量測 · '+Math.round(r.seconds)+' s':r.demo?'手掌示範 · 75 秒':r.target.label+(r.offline?' · 15 Hz 重取樣':' · 本機影片')
     view.hidden=true;pending.hidden=false;pending.textContent='正在本機計算時間窗、空間分布與時頻圖…'
     const finish=data=>{
       if(token!==seq)return
@@ -210,7 +218,7 @@ export function labUI(palm,getResult){
       report=data;view.hidden=false;pending.hidden=true
       card(report.experience,report.signal)
       if(!report.pulse)tab=5
-      selection.replaceChildren(new Option('自動 · 最長連續有效片段','-1'))
+      selection.replaceChildren(new Option(contact?'全段指尖脈波':'自動 · 最長連續有效片段','-1'))
       data.series.forEach((w,i)=>{
         const opt=new Option(interval(w)+(w.bpm?' · '+w.bpm+' BPM':' · 訊號不足'),String(i))
         opt.disabled=!w.bpm;selection.append(opt)
@@ -230,14 +238,14 @@ export function labUI(palm,getResult){
       const fallback=()=>{
         if(token!==seq)return
         worker?.terminate();worker=null
-        try{finish(analyzeStudy(template?simulate(template):r.frames,r.demo?'demo':'video',!!r.offline,pick))}
+        try{finish(contact?contactStudy(r.frames,r.approx,pick):analyzeStudy(template?simulate(template):r.frames,r.demo?'demo':'video',!!r.offline,pick))}
         catch{pending.hidden=false;pending.textContent='分析中斷，請改用較短的原始影片。'}
       }
       try{
         worker=launch();worker.onmessage=e=>finish(e.data);worker.onerror=fallback
         // Omit playback overlays and masks from the worker's structured clone.
         const frames=template?null:r.frames.map(({local,mask,dx,dy,...f})=>f)
-        worker.postMessage({template,frames,approx:!!r.offline,pick})
+        worker.postMessage({template,frames,contact,approx:contact?r.approx:!!r.offline,pick})
       }catch{fallback()}
     }catch{pending.textContent='無法讀取影像，請重新匯入影片。'}
   }
@@ -245,5 +253,5 @@ export function labUI(palm,getResult){
     if(getResult()===current&&report){render();return}
     if(getResult()===current&&worker)return
     tab=0;run()
-  },clear(){++seq;card(null);worker?.terminate();worker=null;report=current=null;paint=[];panels.replaceChildren()}}
+  },clear(){++seq;card(null);$('labSite').hidden=false;worker?.terminate();worker=null;report=current=null;paint=[];panels.replaceChildren()}}
 }

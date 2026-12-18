@@ -44,15 +44,37 @@ $('jumpExperience').onclick=()=>{
 }
 const sync=syncUI(()=>lastClip)
 $('goSync').onclick=()=>changeView('sync')
-const finger=fingerUI(()=>{changeView('ppg');ppg.showFinger()})
+// Send one accepted contact recording to each view on first visit. A later
+// explicit file, camera or demo selection belongs to that view until reloaded.
+let labFinger=null
+const pendingFinger=new Set()
+function useFinger(mode){
+  pendingFinger.add(mode)
+  window.scrollTo(0,0)
+  changeView(mode)
+}
+const finger=fingerUI(useFinger,record=>{
+  pendingFinger.clear()
+  if(record){
+    for(const mode of ['live','pigment','sync','lab','ppg'])pendingFinger.add(mode)
+    setText('fingerSummary',Math.round(record.seconds)+' s · '+(record.bpm?record.bpm+' BPM · '+record.channel:'僅色彩資料'))
+  }else{
+    if(labFinger){labFinger=null;lab.clear()}
+    colors.clearFinger();realtime.clearFinger();sync.clearFinger();ppg.clearFinger()
+    setText('fingerSummary','')
+  }
+})
 const ppg=ppgUI(()=>result,()=>sync.snapshot(),()=>{askForBox=true;choose('file')},()=>changeView('sync'),finger.snapshot)
 $('tryFinger').onclick=$('goFinger').onclick=()=>{changeView('finger');window.scrollTo(0,0)}
 $('fingerBack').onclick=()=>{changeView('pulse');window.scrollTo(0,0)}
 $('goPpg').onclick=()=>changeView('ppg')
-const lab=labUI(palm,()=>result)
+const lab=labUI(palm,()=>labFinger||result)
 $('labFile').onclick=()=>choose('file')
 $('labCamera').onclick=()=>{openBox('capture');prepareCamera()}
-$('labReset').onclick=()=>$('reset').click()
+$('labReset').onclick=()=>{
+  if(labFinger){labFinger=null;lab.clear();lab.open()}
+  else $('reset').click()
+}
 $('goLab').onclick=()=>changeView('lab')
 const titles={pulse:'多部位脈波',finger:'指尖量測',sync:'同步比較',ppg:'PPG 波形比較',lab:'生醫訊號分析',live:'即時紅黑色素',pigment:'紅黑色素分析'}
 const currentMode=()=>Object.hasOwn(titles,location.hash.slice(1))?location.hash.slice(1):'pulse'
@@ -69,18 +91,22 @@ function setMode(mode){
   }
   setText('dropText',mode==='ppg'?'放開以匯入 PPG CSV 或影片':pigmentMode?'放開以匯入照片':'放開以匯入影片')
   document.title='PalmPulse · '+titles[mode]
-  if(mode==='ppg')ppg.open()
+  const contact=pendingFinger.delete(mode)?finger.snapshot():null
+  $('fingerLink').hidden=!finger.snapshot()||mode==='finger'||mode==='pulse'
+  if(mode==='ppg'){ppg.open();if(contact)ppg.showFinger()}
   else if(mode==='finger')finger.draw()
-  else if(mode==='sync')sync.open()
-  else if(mode==='lab')lab.open()
-  else if(live)realtime.open()
-  else if(pigmentMode)colors.open()
+  else if(mode==='sync')sync.open(contact)
+  else if(mode==='lab'){if(contact)labFinger=contact;lab.open()}
+  else if(live)realtime.open(contact)
+  else if(pigmentMode)colors.open(contact)
   else draw()
 }
 function changeView(mode){
   try{history.replaceState(null,'','#'+mode)}catch{location.hash=mode}
   setMode(mode)
 }
+$('fingerReturn').onclick=$('goFinger').onclick
+$('fingerLoad').onclick=()=>useFinger(currentMode())
 $('goLive').onclick=()=>changeView('live')
 $('goPigment').onclick=()=>changeView('pigment')
 $('goPulse').onclick=()=>changeView('pulse')
@@ -150,7 +176,7 @@ async function toggle(){
 function show(r,s){
   pause()
   if(!result.demo && source!==s)release(source)
-  lab.clear();source=s;result=r;bars.show(r)
+  labFinger=null;pendingFinger.delete('lab');lab.clear();source=s;result=r;bars.show(r)
   if(r.demo)lastClip=null
   const card=experience(r,'recording')
   pulseCard(card,r.signal)

@@ -18,14 +18,15 @@ export function experience(r,scope='segment'){
     Number.isFinite(start)&&signal?.length>1&&signal.every(Number.isFinite)&&(full||!!r.pulse)
   const estimated=!!(r.approx||r.offline)
   const gap=!!r.frameGap||(Array.isArray(r.frames)&&r.frames.some((f,i)=>i>0&&f.time-r.frames[i-1].time>=.115))
-  const timing=ok&&!estimated&&!gap&&fs>=23.5
+  const nativeRate=r.fps??fs
+  const timing=ok&&!estimated&&!gap&&nativeRate>=23.5
   const pulse=ok&&(r.pulse||(timing&&signal.length/fs>=30?pulses(signal,fs,r.bpm,null,true):null))
   const pp=timing&&pulse?.prv?pulse.beats.filter(b=>b.ok&&Number.isFinite(b.ms)&&b.ms>0).map(b=>b.ms):[]
   return {
     source,scope,target:r.target||region(),available:!!ok,
     startS:ok?start:null,endS:ok?start+(signal.length-1)/fs:null,
     sampleCount:ok?signal.length:0,fs:ok?fs:null,stepMs:ok?1000/fs:null,
-    timing:!ok?'unavailable':estimated?'estimated':gap?'gaps':fs<23.5?'low_rate':'sample_grid',
+    timing:!ok?'unavailable':estimated?'estimated':gap?'gaps':nativeRate<23.5?'low_rate':'sample_grid',
     rate:rateComparison(ok?r.bpm:null),
     opticalPpi:{medianMs:pp.length?median(pp):null,count:pp.length},
     rrNote:{comparison:'> 10',unit:null,definition:null,status:'pending',evaluated:false},

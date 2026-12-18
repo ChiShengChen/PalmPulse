@@ -1,7 +1,15 @@
 import {fingerCamera} from './contact-camera.js'
 import {contactSeconds,fingerCSV} from './contact.js'
 import {download} from './media.js'
-import {translate} from './i18n.js'
+import {contactReplay} from './contact-replay.js'
+import {fingerRecord} from './contact-study.js'
+import {colorLimit,colorWarning} from './contact-color.js'
+import {trend,showReading} from './live-chart.js'
+import {History} from './live-analysis.js'
+import {experienceUI} from './experience-ui.js'
+import {presenter} from './readout.js'
+import {pulseNote} from './interpret.js'
+import {translate,localize} from './i18n.js'
 import {$,mint} from './visuals.js'
 
 const status={
@@ -19,6 +27,7 @@ const status={
   weak:['尚未找到穩定脈波','放輕指腹壓力，保持光線穩定。'],
   flicker:['可能有光源閃爍','多個通道同步變亮變暗。請避開閃爍的光源。'],
   ok:['已偵測到脈波','目前為暫估值。請保持不動，等候量測完成。'],
+  colorOnly:['已保留色彩資料','相機已關閉。脈波未通過品質檢查，可查看色差或重新量測。'],
   done:['量測完成','已關閉相機，可移開手指。']
 }
 const errors={
@@ -29,6 +38,7 @@ const errors={
   interrupted:'無法取得連續影像，已停止量測。請確認相機未被占用，再試一次。',
   unsupported:'無法存取相機。請用手機瀏覽器直接開啟 HTTPS 線上版。',
   timeout:'已達 30 秒上限，未取得穩定讀值。相機已關閉，請移開手指，稍後再試。',
+  timeoutLong:'已達 90 秒上限，未取得連續的 60 秒讀值。相機已關閉。',
   suspended:'畫面已切換，相機已關閉。請重新開始量測。',
   stopped:'量測已取消，相機已關閉。'
 }
@@ -66,7 +76,43 @@ function trace(canvas,values,full){
   ctx.strokeStyle=mint;ctx.lineJoin='round';ctx.lineWidth=2;ctx.stroke()
 }
 
-export function fingerUI(compare){
+export function fingerUI(navigate,changed){
+  const replay=contactReplay()
+  const card=experienceUI($('fingerExperience')),explain=presenter('fingerNote','fingertip')
+  const zoneButtons=document.querySelectorAll('#fingerColors [data-zone]')
+  const caution=$('fingerCautionText').textContent
+  let rows=[],zone='a',duration=contactSeconds
+  text('fingerColorLimit',colorLimit)
+  function drawColors(){
+    $('fingerQuick').hidden=!rows.length
+    if(!rows.length){
+      text('fingerIndex','');text('fingerColorStatus','')
+      text('fingerEI','—');text('fingerMI','—')
+      $('fingerColors').hidden=true
+      return
+    }
+    $('fingerColors').hidden=false
+    const last=rows.at(-1),period=completed?duration:Math.min(15,duration)
+    const part=completed?rows:rows.filter(row=>row.t>=last.t-period)
+    for(const [i,id,color] of [[0,'E','#ff8296'],[1,'M','#f4b373']]){
+      text('finger'+id+'I',showReading(last[zone][i],zone==='diff'))
+      trend($('fingerTrend'+id),part,zone,i,period,color,!completed)
+    }
+    const label=zone==='a'?'A':zone==='b'?'B':'A−B'
+    $('fingerIndex').classList.toggle('warn',last[zone][0]==null)
+    text('fingerIndex',last[zone][0]==null?'色彩取樣不足':
+      label+' · EI '+showReading(last[zone][0])+' · MI '+showReading(last[zone][1]))
+    const n=rows.filter(row=>row[zone][0]!=null).length
+    $('fingerColorStatus').classList.toggle('warn',last[zone][0]==null)
+    text('fingerColorStatus',last[zone][0]==null?colorWarning:
+      'A 左側 · B 右側 · 有效樣本 '+n+' / '+rows.length)
+  }
+  function selectZone(key){
+    zone=key
+    for(const b of zoneButtons)b.setAttribute('aria-pressed',String(b.dataset.zone===zone))
+    drawColors()
+  }
+  for(const b of zoneButtons)b.onclick=()=>selectZone(b.dataset.zone)
   const page=$('fingerPage'),video=$('fingerFeed'),selector=$('fingerDevice'),canvas=$('fingerTrace')
   let camera=null,completed=null,values=[],epoch=0
   function state(name,lamp){
@@ -75,13 +121,19 @@ export function fingerUI(compare){
     $('fingerLamp').hidden=!lamp
     text('fingerLampState',lampText[lamp]||'')
   }
-  function draw(){if(!page.hidden)trace(canvas,values,!!completed)}
+  function draw(){
+    if(page.hidden)return
+    trace(canvas,values,!!completed)
+    drawColors()
+  }
+  window.addEventListener('palmpulse-language',draw)
   new ResizeObserver(draw).observe(canvas)
-  function display(r={},series=[],left=null,lamp){
-    values=series
-    if(r.code)state(r.done?'done':r.code,r.done?null:lamp)
-    if(r.seconds>=contactSeconds&&!r.done&&r.code==='weak')
-      text('fingerTip','已取滿 15 秒，正持續檢查最新片段。請保持輕觸。')
+  function display(r={},series=[],left=null,lamp,colors=[]){
+    values=series;rows=colors
+    text('fingerRaw',r.rgb?r.rgb.map((v,k)=>'RGB'[k]+' '+Math.round(v)).join('  '):'')
+    if(r.code)state(r.done?(r.bpm?'done':'colorOnly'):r.code,r.done?null:lamp)
+    if(r.seconds>=duration&&!r.done&&r.code==='weak')
+      text('fingerTip','正持續檢查最新片段。請保持輕觸。')
     const metric=r.quality==='good'?'良好':r.quality==='fair'?'普通':['weak','slow','clipped','flicker'].includes(r.code)?'不足':'—'
     text('fingerRateLabel',r.bpm&&!r.done?'暫估脈率':'脈率估計')
     text('fingerRate',r.bpm?String(Math.round(r.bpm)):'—')
@@ -89,10 +141,12 @@ export function fingerUI(compare){
     text('fingerFps',r.fps&&r.seconds>.25?r.fps.toFixed(1)+' fps':'—')
     text('fingerQuality',metric)
     $('fingerQuality').dataset.level=metric==='不足'?'weak':''
-    $('fingerProgress').value=Math.min(contactSeconds,r.seconds||0)
-    text('fingerTime',Math.min(contactSeconds,Math.floor(r.seconds||0))+' / '+contactSeconds+' s')
-    text('fingerSpan',r.done?'15 s':series.length?'6 s':'')
+    $('fingerProgress').max=duration
+    $('fingerProgress').value=Math.min(duration,r.seconds||0)
+    text('fingerTime',Math.min(duration,Math.floor(r.seconds||0))+' / '+duration+' s')
+    text('fingerSpan',r.done?duration+' s':series.length?'6 s':'')
     $('fingerEmpty').hidden=!!series.length
+    text('fingerEmpty',r.done&&!r.bpm?'訊號不足':'等待指尖訊號')
     if(left!==null)text('fingerStopText','停止量測 · 自動停止倒數 '+Math.max(0,left)+' s')
     draw()
   }
@@ -101,7 +155,10 @@ export function fingerUI(compare){
     page.dataset.state=done?'done':busy?'active':'idle'
     $('fingerSession').hidden=!busy&&!done
     $('fingerIntro').hidden=busy||done
-    $('fingerStart').hidden=$('fingerAmbient').hidden=busy||done
+    $('fingerStart').hidden=$('fingerAmbient').hidden=$('fingerLong').hidden=busy||done
+    $('fingerCSV').disabled=$('fingerCompare').disabled=$('fingerSync').disabled=!completed?.bpm
+    $('fingerTools').hidden=$('fingerNote').hidden=$('fingerColorCSV').hidden=!done
+    text('fingerCautionText',busy&&duration===60?'環境光長時量測，補光燈關閉。相機最多開啟 90 秒，如感不適請立即停止。':caution)
     $('fingerAgain').hidden=$('fingerExports').hidden=!done
     $('fingerStop').hidden=!busy
     $('fingerCaution').hidden=done
@@ -110,13 +167,14 @@ export function fingerUI(compare){
     $('fingerError').hidden=!error
     text('fingerError',errors[error]||'')
   }
-  function start(torch){
+  function start(torch,extended=false){
     if(camera||page.hidden||document.hidden)return
     const id=++epoch
-    completed=null;display()
+    duration=extended?60:contactSeconds
+    completed=null;display();selectZone('a')
     state('opening')
     text('fingerStopText','停止並關閉相機')
-    camera=fingerCamera({video,media:navigator.mediaDevices,deviceId:selector.value,torch,state,update:display,
+    camera=fingerCamera({video,media:navigator.mediaDevices,deviceId:selector.value,torch,extended,state,update:display,
       devices(list,selected){
         if(id!==epoch)return
         const choices=list.filter(d=>d.deviceId===selected||!/front|user facing|facetime|前置|前鏡/i.test(d.label))
@@ -130,10 +188,15 @@ export function fingerUI(compare){
         if(id!==epoch)return
         camera=null
         if(code==='done'){
-          completed={...r,lamp}
-          controls();display(r,r.signal)
+          completed=fingerRecord(r,lamp);replay.set(r.bpm?completed:null)
+          const stats=r.stats&&{...r.stats,early:+r.stats.early.toFixed(1),late:+r.stats.late.toFixed(1)}
+          const note=pulseNote({...r,code:r.bpm?null:r.code,zones:stats?.zones??0,stats,span:r.seconds,fs:r.fps,
+            reason:status.colorOnly[1],quality:!r.bpm?'不足':r.quality==='good'?'良好':'普通'})
+          explain({...note,source:'指尖量測',experience:completed.experience})
+          card(completed.experience,r.signal)
+          controls();display(r,r.signal,null,lamp,r.colors.map(c=>c.row));changed(completed)
         }else{
-          controls(code);display()
+          controls(extended&&code==='timeout'?'timeoutLong':code);display()
         }
       }
     })
@@ -142,22 +205,37 @@ export function fingerUI(compare){
   }
   $('fingerStart').onclick=()=>start(true)
   $('fingerAmbient').onclick=()=>start(false)
+  $('fingerLong').onclick=()=>start(false,true)
   $('fingerStop').onclick=()=>camera?.stop()
-  $('fingerAgain').onclick=()=>{completed=null;display();controls()}
-  $('fingerCompare').onclick=()=>{if(completed)compare()}
+  $('fingerAgain').onclick=()=>{
+    completed=null;duration=contactSeconds;card(null);replay.set(null);changed(null);display();controls()
+    window.scrollTo(0,0)
+  }
+  for(const button of page.querySelectorAll('[data-finger]')){
+    button.onclick=()=>{if(completed)navigate(button.dataset.finger)}
+  }
+  $('fingerColorCSV').onclick=()=>{
+    if(!completed)return
+    const history=new History()
+    for(const row of rows)history.push(row)
+    download(new Blob([history.csv('fingertip')],{type:'text/csv;charset=utf-8'}),'PalmPulse-Fingertip-color-'+Date.now()+'.csv')
+  }
   function save(asCSV){
     if(!completed)return
     const {bpm,fs,signal,channel,quality,fps,lamp}=completed
     const content=asCSV?fingerCSV(completed):JSON.stringify({
-      source:'fingertip_camera_ppg',estimated_bpm:bpm,quality,channel,torch:lamp,
-      camera_fps:+fps.toFixed(2),resampled_hz:fs,ppg:Array.from(signal,v=>+v.toFixed(7))
-    },null,2)
+      source:'fingertip_camera_ppg',status:completed.code,estimated_bpm:bpm,quality:quality??null,channel,torch:lamp,
+      camera_fps:+fps.toFixed(2),resampled_hz:fs??null,ppg:Array.from(signal,v=>+v.toFixed(7)),
+      approximate_timing:completed.approx,frame_gap:completed.frameGap,experience:completed.experience,
+      optical:{indices:['EI','MI'],notice:colorLimit,samples:rows},
+      channels:{columns:['time_s','red','green','blue'],samples:completed.frames.map(f=>[f.time,...f.rgb].map(n=>+n.toFixed(6)))}
+    },localize)
     download(new Blob([content],{type:asCSV?'text/csv;charset=utf-8':'application/json'}),
       'PalmPulse-Fingertip-'+Date.now()+(asCSV?'.csv':'.json'))
   }
   $('fingerCSV').onclick=()=>save(true)
   $('fingerJSON').onclick=()=>save(false)
-  const close=()=>camera?.stop('suspended')
+  const close=()=>{replay.pause();camera?.stop('suspended')}
   document.addEventListener('freeze',close)
   return {close,draw,snapshot:()=>completed}
 }
