@@ -1,3 +1,4 @@
+import {clipInspector} from './clip-review.js'
 import {setupLanguage,translate} from './i18n.js'
 import {harmonicUI} from './harmonics-ui.js'
 import {fingerUI} from './contact-ui.js'
@@ -20,6 +21,7 @@ import {clamp, analyze} from './rppg.js'
 import {download,csvString,loadVideo,scan,sampler,release,mimeType} from './media.js'
 
 setupLanguage()
+const updateClip=clipInspector($,t=>{pause();seek(t)},download)
 const pulseCard=experienceUI($('pulseExperience'))
 const explainPulse=presenter('pulseNote','pulse')
 const palm=new Image(),demo=demoData()
@@ -97,6 +99,14 @@ function openMethods(r){
   window.scrollTo(0,0);changeView('methods')
 }
 $('goMethods').onclick=()=>openMethods(result)
+$('openWorkshop').onclick=()=>{
+  openMethods(result)
+  methods.select('quality')
+}
+$('fingerReview').onclick=()=>{
+  useFinger('methods')
+  methods.select('quality')
+}
 $('labMethods').onclick=()=>openMethods(labFinger||result)
 $('haMethods').onclick=()=>{
   const chosen=harmonic.selection()
@@ -214,6 +224,7 @@ function show(r,s){
   if(r.demo)lastClip=null
   const card=experience(r,'recording')
   pulseCard(card,r.signal)
+  updateClip(r)
   explainPulse({...pulseNote(r),target:r.target,experience:card})
   if(!$('labPage').hidden)lab.open()
   if(!$('ppgPage').hidden)ppg.open()

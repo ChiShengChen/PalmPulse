@@ -1,3 +1,4 @@
+import {workspace} from './workspace.js'
 import {foundationUI} from './foundation-ui.js'
 import {study,report,snapshot,baseline,readHistory,stiffness} from './study.js'
 import {download} from './media.js'
@@ -7,7 +8,8 @@ import {comparison} from './atlas-bench.js'
 const get=name=>document.getElementById('mx'+name)
 const fmt=(v,p=1,u='')=>Number.isFinite(v)?v.toFixed(p)+u:'—'
 const mint='#5de6cb',blue='#97bfff',gold='#ffc178',lilac='#cdacff',muted='#8194ac'
-const names={wang:'王氏合成壓力波',load:'合成三階負載',double:'合成雙峰波',single:'合成單峰波',artifact:'合成雜訊',
+const names={'BUT-finger-0':'BUT · 手指靜止','BUT-finger-1':'BUT · 手指動作',
+  'BUT-ear-0':'BUT · 耳部靜止','BUT-ear-1':'BUT · 耳部動作',wang:'王氏合成壓力波',load:'合成三階負載',double:'合成雙峰波',single:'合成單峰波',artifact:'合成雜訊',
   finger:'本次指尖',video:'影片取樣',import:'匯入檔案'}
 const label=id=>names[id]||id
 const errors={
@@ -170,8 +172,8 @@ function aiView(a,s,index){
 }
 
 const historyKey='palmpulse.methods.v1'
-function historyView(r,s,saved,blocked,confirm){
-  const m=s.m,v=m.variability,a=m.metrics,levels=s.levels(),current=snapshot(r,s)
+function historyView(r,s,saved,blocked,confirm,ws){
+  const m=s.m,v=m.variability,a=m.metrics,levels=s.levels(),current=snapshot(r,s,Date.now(),ws.contextRead())
   const notes=[
     ['遲、數','脈搏週期',fmt(60000/m.bpm,0,' ms')],
     ['滑、澀','二階差分 RMS',fmt(a.roughness.value,4)],
@@ -192,14 +194,14 @@ function historyView(r,s,saved,blocked,confirm){
   const buttons=`<div class="mx-actions"><button id="mxSave" class="btn" ${!current||saved||blocked?'disabled':''}>${saved?'已儲存':'儲存本次摘要'}</button><button id="mxHistory" class="plain" ${rows.length?'':'disabled'}>JSON (${rows.length})</button><button class="plain" id="mxDelete" ${rows.length?'':'disabled'}>${confirm?'確認清除全部':'清除紀錄'}</button></div>`
   const matches=prior.matching
   const history=card('個人基準與變化',
-    note('只在按下儲存後，將數值摘要保留在此瀏覽器，最多 100 筆。共用裝置的其他使用者也可能看到紀錄。')+buttons+
+    note('按下儲存才會在這個瀏覽器保留摘要、情境和正規化單拍，最多一百筆。共用裝置請留意隱私。')+ws.historyControls(!current||saved||blocked)+buttons+
     (blocked?note('瀏覽器無法儲存，請使用 JSON 匯出。'):'')+
     (!current?note('內建範例不寫入歷史。請選自己的量測或匯入檔案。'):
       note(labeled('相符的過去紀錄',matches.length))+
       table(['特徵','本次','基準','z*'],prior.metrics.map((v,i)=>[fields[i],fmt(v.value,i>2?3:1),fmt(v.med,i>2?3:1),fmt(v.z,2)]))+
       (matches.length>1?plot([[matches.map(v=>v.bpm),mint]],{h:100})+footer(new Date(matches[0].when).toLocaleDateString(),'BPM · '+new Date(matches.at(-1).when).toLocaleDateString()):'')+
       note('依來源類型、部位、照明、通道、取樣率、時鐘和階數配對。至少三筆計算中位數，MAD 非零才顯示穩健 z 分數。匯入資料請自行確認量測條件相同。')))
-  return pair(tcm,history)
+  return pair(tcm,history)+ws.trends(rows,saved)
 }
 function saveFile(name,data){
   const csv=typeof data==='string'
@@ -211,7 +213,18 @@ export function methodUI(finger,video,measure){
   let id='',current=null,s=null,imported=null,prefer=false,request=0,tab='shape'
   let fit=0,match=0,order=1,height='',saved=0,blocked=false,confirm=false
   const input=get('Input'),content=get('Content')
-  if(new URL(location.href).searchParams.get('view')==='papagei')tab='foundation'
+  const query=new URL(location.href).searchParams
+  let start=examples.includes(query.get('sample'))?query.get('sample'):''
+  const route=query.get('view')
+  if(route==='papagei')tab='foundation'
+  else if(route==='report'||route==='rgb'||Array.from(get('Tabs').children).some(b=>b.dataset.view===route))tab=route
+  function select(key){
+    if(key!=='foundation')model.pause()
+    ws.leave();tab=key;confirm=false;render()
+  }
+  const ws=workspace({get,fmt,card,note,plot,footer,pair,table,tag,saveFile,refresh:render,go:select})
+  content.onchange=ws.selectChange
+  get('Report').onclick=()=>{select('report');get('Content').scrollIntoView({block:'start'})}
   const model=foundationUI({get,card,fmt,note,tag,table,plot,footer,pair,saveFile,
     refresh:()=>{if(tab==='foundation')render()}})
   function options(){
@@ -222,7 +235,7 @@ export function methodUI(finger,video,measure){
   function render(){
     if(!s||s.reason)return
     const m=s.m
-    for(const b of get('Tabs').children)b.setAttribute('aria-pressed',String(b.dataset.view===tab))
+    for(const b of get('Tabs').children)b.setAttribute('aria-pressed',String(b.dataset.view===(tab==='rgb'?'bench':tab)))
     if(tab==='shape'){
       content.innerHTML=shapeView(m,current)
       const h=get('Height')
@@ -237,7 +250,8 @@ export function methodUI(finger,video,measure){
     else if(tab==='spectrum')content.innerHTML=frequencyView(m,current,s.spectral(),s.breathing(),order)
     else if(tab==='foundation')content.innerHTML=model.view()
     else if(tab==='ai')content.innerHTML=aiView(s.features(),s.sources(),match)
-    else content.innerHTML=historyView(current,s,saved,blocked,confirm)
+    else if(tab==='history')content.innerHTML=historyView(current,s,saved,blocked,confirm,ws)
+    else content.innerHTML=ws.view(tab)
   }
   function show(key){
     ++request;id=key;input.value=id
@@ -246,6 +260,8 @@ export function methodUI(finger,video,measure){
     const r=current
     s=study(r)
     model.reset(s.reason?null:r)
+    ws.reset(r,s,request===1&&query.get('paired')==='1'&&query.get('sample')===key)
+    get('Report').disabled=!!s.reason
     const m=s.m
     get('Error').hidden=!s.reason
     get('Result').hidden=get('JSON').disabled=!!s.reason
@@ -265,7 +281,8 @@ export function methodUI(finger,video,measure){
   }
   function open(contact){
     options()
-    const key=prefer?'video':contact?'finger':id||input.value
+    const key=prefer?'video':contact?'finger':id||start||input.value
+    start=''
     prefer=false
     if(!s||id!==key||contact)show(key)
     else{input.value=id;render()}
@@ -274,6 +291,7 @@ export function methodUI(finger,video,measure){
     if(id!==key)return
     id='';s=null;current=null;height='';request++
     model.reset(null)
+    ws.reset(null,null);get('Report').disabled=true
     for(const k of ['Strip','Stats','Content','Info'])get(k).replaceChildren()
     get('Result').hidden=true
   }
@@ -289,16 +307,15 @@ export function methodUI(finger,video,measure){
   }
   get('Tabs').onclick=e=>{
     const b=e.target.closest('button[data-view]')
-    if(b){
-      if(b.dataset.view!=='foundation')model.pause()
-      tab=b.dataset.view;confirm=false;render()
-    }
+    if(b)select(b.dataset.view)
   }
   content.onclick=e=>{
     const button=e.target.closest('button')
     if(!button||!s||s.reason)return
     if(button.id==='mxToModel'){tab='foundation';render();get('Tabs').scrollIntoView();return}
     if(tab==='foundation')return model.click(button)
+    if(button.dataset.ws)return ws.click(button)
+    ws.remember()
     const d=button.dataset
     if(d.example)return show(d.example)
     if(d.fit!==undefined)fit=+d.fit
@@ -309,7 +326,7 @@ export function methodUI(finger,video,measure){
         const rows=readHistory(localStorage)
         if(button.id==='mxHistory')return saveFile('History',rows)
         if(button.id==='mxSave'&&!saved){
-          const row=snapshot(current,s)
+          const row=snapshot(current,s,Date.now(),ws.contextRead())
           if(row){localStorage.setItem(historyKey,JSON.stringify([...rows,row].slice(-100)));saved=row.when}
           confirm=false
         }
@@ -328,8 +345,8 @@ export function methodUI(finger,video,measure){
   get('Import').onclick=()=>get('File').click()
   get('File').onchange=e=>{importFile(e.target.files[0]);e.target.value=''}
   get('JSON').onclick=()=>{
-    if(s&&!s.reason)saveFile('Methods-'+id,{...report(current,s,+height),foundation:model.result()})
+    if(s&&!s.reason)saveFile('Methods-'+id,{...report(current,s,+height),foundation:model.result(),referenceCheck:ws.reference(),context:ws.contextRead()})
   }
   get('CSV').onclick=()=>{if(current?.x)saveFile('Signal-'+id,signalCSV(current))}
-  return {open,clear,pause:model.pause,importFile,loadText,showExample:key=>{options();show(key)},preferVideo:()=>{prefer=true}}
+  return {open,clear,select,pause:model.pause,importFile,loadText,showExample:key=>{options();show(key)},preferVideo:()=>{prefer=true}}
 }

@@ -151,6 +151,11 @@ def run(page):
             assert len(report['channels']['samples'])>170 and 'pixels' not in data
         else:
             assert data.startswith('time_s,ppg') and len(data.splitlines())>=451
+    click('fingerReview')
+    assert page.input_value('#mxInput')=='finger'
+    assert page.locator('.rv-overview').count()==1
+    assert 'RGB' in page.inner_text('#mxContent')
+    click('fingerReturn')
     click('fingerMethods')
     assert page.input_value('#mxInput')=='finger'
     assert page.is_visible('#mxStats'), (page.inner_text('#mxError'),report['harmonics']['reason'],report['camera_fps'])
@@ -158,6 +163,7 @@ def run(page):
         click('mxJSON')
     summary=json.loads(methods.value.path().read_text())
     assert summary['source']=='finger' and 77<summary['bpm']<85
+    assert summary['advanced']['audit']['review']['model']=='BUT-RGB-HR-v1'
     assert summary['channel']=='G' and not summary['separation']['ica']
     assert summary['metrics']['agi']['value'] is None
     assert summary['harmonics']['rows'][0]['cn'] is not None
@@ -227,7 +233,11 @@ def check_colour(page, long=False):
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
     page.evaluate("sim.color='colour'")
     click('fingerLong' if long else 'fingerAmbient')
-    page.wait_for_selector('#fingerColors:visible')
+    deadline=time.monotonic()+15
+    while not page.evaluate("document.querySelector('#fingerProgress').value>2 && !document.querySelector('#fingerColors').hidden"):
+        if time.monotonic()>deadline:
+            raise AssertionError(page.inner_text('#fingerPage'))
+        page.wait_for_timeout(100)
     assert page.inner_text('#fingerEI')!='—'
     assert page.is_visible('#fingerColors')
     assert page.evaluate('sim.toggles.length===0')

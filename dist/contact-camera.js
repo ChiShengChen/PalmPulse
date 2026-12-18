@@ -98,6 +98,7 @@ export function fingerCamera({video,media,deviceId,torch,state,devices,update,fi
         ctx.drawImage(video,w*.1,h*.1,w*.8,h*.8,0,0,size,size)
         const pixels=ctx.getImageData(0,0,size,size).data
         const frame=fingerFrame(pixels,size,t),reading=capture.push(frame)
+        if(!vfc)reading.audit=null
         const samples=capture.frames()
         if(samples.length){
           addFeatures(frame,pixels,samples.length===1)

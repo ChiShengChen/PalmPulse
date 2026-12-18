@@ -142,6 +142,10 @@ export function fingerUI(navigate,changed){
     text('fingerFps',r.fps&&r.seconds>.25?r.fps.toFixed(1)+' fps':'—')
     text('fingerQuality',metric)
     $('fingerQuality').dataset.level=metric==='不足'?'weak':''
+    const q=r.audit,box=$('fingerAudit')
+    $('fingerReview').hidden=!(r.done&&r.bpm)
+    box.hidden=!q
+    box.textContent=q?'十秒複核分數 '+Math.round(q.score*100)+' / 100 · '+(q.pass?'已達探索門檻':'請穩定手指再測')+' · 分數非個人準確率':''
     $('fingerProgress').max=duration
     $('fingerProgress').value=Math.min(duration,r.seconds||0)
     text('fingerTime',Math.min(duration,Math.floor(r.seconds||0))+' / '+duration+' s')
@@ -226,7 +230,7 @@ export function fingerUI(navigate,changed){
     const {bpm,fs,signal,channel,quality,fps,lamp}=completed
     const content=asCSV?fingerCSV(completed):JSON.stringify({
       source:'fingertip_camera_ppg',status:completed.code,estimated_bpm:bpm,quality:quality??null,channel,torch:lamp,
-      camera_fps:+fps.toFixed(2),resampled_hz:fs??null,ppg:Array.from(signal,v=>+v.toFixed(7)),
+      ten_second_review:completed.audit??null,camera_fps:+fps.toFixed(2),resampled_hz:fs??null,ppg:Array.from(signal,v=>+v.toFixed(7)),
       approximate_timing:completed.approx,frame_gap:completed.frameGap,harmonics:completed.harmonics,experience:completed.experience,
       optical:{indices:['EI','MI'],notice:colorLimit,samples:rows},
       channels:{columns:['time_s','red','green','blue'],samples:fingerSamples(completed.frames)}

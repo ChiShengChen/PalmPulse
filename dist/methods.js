@@ -18,7 +18,7 @@ export function quantile(values,p){
 export function template(beats,p=.5){
   return series(101,i=>quantile(beats.map(b=>b.shape[i]),p))
 }
-function smooth(x,sigma){
+export function smooth(x,sigma){
   const n=Math.ceil(sigma*3),w=vec(2*n+1,k=>Math.exp(-.5*((k-n)/sigma)**2))
   const sum=w.reduce((a,b)=>a+b,0)
   return vec(x.length,i=>{
@@ -64,7 +64,7 @@ function acceleration(y,s,n,fs){
   const ratios=[b,c,d,e].map(i=>z[i]/z[a])
   return {curve:z,points:[a,b,c,d,e],ratios,agi:ratios[0]-ratios[1]-ratios[2]-ratios[3]}
 }
-function cycle(x,start,end,fs,precise){
+export function cycle(x,start,end,fs,precise){
   const size=end-start,ms=1000/fs
   const y=vec(size+1,i=>x[start+i]-x[start]-(x[end]-x[start])*i/size)
   const s=best(y,1,size-1),amp=y[s]
@@ -110,7 +110,7 @@ export function morphology(input){
     const length=(feet[i]-feet[i-1])/fs
     if(!peaks[i].ok||length*peak.bpm/60<.62||length*peak.bpm/60>1.4)continue
     const b=cycle(signal,feet[i-1],feet[i],fs,!approx)
-    if(b)raw.push({...b,interval:peaks[i].ms,ordinal:i})
+    if(b)raw.push({...b,interval:peaks[i].ms,peakStart:peaks[i-1].t,peakEnd:peaks[i].t,ordinal:i})
   }
   if(raw.length<5)return fail('beats')
   const center=template(raw),scale=median(raw.map(b=>b.amp))

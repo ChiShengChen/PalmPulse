@@ -11,7 +11,32 @@ export function indices(r,g){
   return [100*Math.log10(r/g),-100*Math.log10(r)]
 }
 const logs=Float64Array.from(linear,x=>x>0?100*Math.log10(x):0)
-export function fields(rgba,w,h,mask=true,buffer=null){
+// Reference patches must be in the same photograph. Reject clipped and
+// textured patches before obtaining per-channel linear-light medians.
+export function samplePatch(rgba,w,h,[px,py],radius){
+  const x=px*(w-1),y=py*(h-1),r=Math.max(2,radius*Math.min(w,h))
+  const a=[[],[],[]]
+  let total=0
+  for(let j=Math.floor(y-r);j<=y+r;j++)for(let i=Math.floor(x-r);i<=x+r;i++){
+    if((i-x)**2+(j-y)**2>r*r)continue
+    total++
+    if(i<0||j<0||i>=w||j>=h)continue
+    const k=(i+j*w)*4
+    if(rgba[k+3]<250||[0,1,2].some(c=>rgba[k+c]<8||rgba[k+c]>=248))continue
+    for(let c=0;c<3;c++)a[c].push(rgba[k+c])
+  }
+  if(a[0].length<Math.max(24,.9*total))return null
+  const m=a.map(median)
+  if(a.some((v,c)=>median(v.map(t=>Math.abs(t-m[c])))>6)||
+     Math.max(...m)-Math.min(...m)>32)return null
+  return m.map(toLinear)
+}
+export function referenceLUT(dark,white){
+  if(![dark,white].every(a=>a?.length===3&&a.every(v=>Number.isFinite(v)&&v>=0&&v<=1))
+    ||dark.some((v,c)=>v>.2||white[c]-v<.3))return null
+  return dark.map((d,c)=>linear.map(x=>.03+.87*(x-d)/(white[c]-d)))
+}
+export function fields(rgba,w,h,mask=true,buffer=null,lut=null){
   const n=w*h
   const {ei,mi,light,valid}=buffer?.w===w&&buffer.h===h?buffer:{
     ei:new Float32Array(n),mi:new Float32Array(n),light:new Float32Array(n),valid:new Uint8Array(n)
@@ -21,9 +46,12 @@ export function fields(rgba,w,h,mask=true,buffer=null){
   for(let k=0,i=0;i<n;i++,k+=4){
     const r=rgba[k],g=rgba[k+1],b=rgba[k+2]
     if(rgba[k+3]<250 || Math.max(r,g,b)>=250 || Math.min(r,g)<12 || (mask&&!skin(r,g,b)))continue
-    const y=.2126*linear[r]+.7152*linear[g]+.0722*linear[b]
+    const R=lut?lut[0][r]:linear[r],G=lut?lut[1][g]:linear[g],B=lut?lut[2][b]:linear[b]
+    if(lut&&(Math.min(R,G,B)<=0||Math.max(R,G,B)>1))continue
+    const y=.2126*R+.7152*G+.0722*B
     if(y<.007||y>.92)continue
-    ei[i]=logs[r]-logs[g];mi[i]=-logs[r];light[i]=y;valid[i]=1;count++
+    const red=lut?100*Math.log10(R):logs[r]
+    ei[i]=red-(lut?100*Math.log10(G):logs[g]);mi[i]=-red;light[i]=y;valid[i]=1;count++
   }
   return {ei,mi,light,valid,w,h,count}
 }

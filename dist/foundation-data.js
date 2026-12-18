@@ -41,5 +41,5 @@ export function vectorCSV(report){
   const header=['start_s','end_s',...Array.from({length:512},(_,i)=>'f'+i)]
   return [header,...report.embeddings.map((v,i)=>[i*10,i*10+10,...v])].map(x=>x.join(',')).join('\n')
     +'\n# PaPaGei-S '+report.protocol+' '+report.mode+' '+report.weights_sha256+
-    (report.attribution?'\n# '+attribution:'')
+    (report.attribution?'\n# '+report.attribution:'')
 }

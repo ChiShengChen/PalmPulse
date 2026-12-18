@@ -1,5 +1,6 @@
 // Contact PPG uses the light transmitted through a fingertip. A covered
 // lens has neither a background reference nor normal skin-tone pixels.
+import {cameraQuality} from './checks.js'
 import {band,clamp,uniform} from './rppg.js'
 import {avg,sd,corr,psd} from './spectral.js'
 
@@ -153,6 +154,7 @@ export function contactSession(duration=contactSeconds){
     const due=span>=duration&&reading.seconds<duration
     if(t-lastCheck>=.75||due||span>=8&&reading.seconds<8){
       reading=fingerAnalysis(samples)
+      if(reading.bpm)reading.audit=cameraQuality(samples,reading.channel)
       lastCheck=t
     }
     return {...reading,seconds:span,fps:span?(samples.length-1)/span:0,done:span>=duration&&reading.bpm!==null&&lastCheck===t}

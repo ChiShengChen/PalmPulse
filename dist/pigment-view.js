@@ -4,7 +4,7 @@ import {locale,translate} from './i18n.js'
 import {photoNote} from './interpret.js'
 import {presenter} from './readout.js'
 import {clamp} from './rppg.js'
-import {fields,choosePoints,compare,paintField} from './pigment.js'
+import {samplePatch,referenceLUT,fields,choosePoints,compare,paintField} from './pigment.js'
 import {canvas,$} from './visuals.js'
 import {download} from './media.js'
 
@@ -13,7 +13,7 @@ const names=['原始影像','紅斑指數  ΔEI','暗度指數  ΔMI']
 const demoPoints=()=>[[.655,.18],[.521,.601]]
 export function pigmentUI({notify,palm,getFrame}){
   const explainPhoto=presenter('photoNote','photo')
-  let contact=null
+  let contact=null,cal={},lut=null
   const moment=$('photoMoment')
   const displays=['picOrig','picRed','picBrown'].map($)
   let images=[],rgba,f,points,summary,radius=.03,active=0,kind='',label='',version=0,drag=null,pending=0
@@ -46,6 +46,9 @@ export function pigmentUI({notify,palm,getFrame}){
     $('skinOnly').disabled=finger
     $('skinOnly').checked=!finger
     $('spotSize').min=finger?5:1
+    cal={};lut=null
+    $('wsCard').hidden=finger
+    text('cardInfo','尚未校正')
     f=fields(rgba,w,h,!finger)
     reset()
   }
@@ -96,6 +99,10 @@ export function pigmentUI({notify,palm,getFrame}){
     const {a,b,ei,mi}=summary
     const ok=summary.ok&&!summary.overlap
     const report=photoNote(summary,label,points,radius,$('skinOnly').checked,w,h)
+    if(lut){
+      report.detail=translate(report.detail)+' · '+translate('已套用雙點校正')
+      report.metrics.two_point={linear_rgb_dark:cal.dark,linear_rgb_light:cal.white,targets:[.03,.9]}
+    }
     if(contact){
       const help=$('photoFingerNote')
       help.textContent=summary.ok?colorLimit:colorWarning
@@ -180,8 +187,8 @@ export function pigmentUI({notify,palm,getFrame}){
     update(true)
     if(!summary?.ok||summary.overlap)return
     const {a,b,ei,mi,notice}=summary
-    const headers='source,source_label,width_px,height_px,mask_on,radius_fraction,ax_fraction,ay_fraction,bx_fraction,by_fraction,valid_a,valid_b,a_valid_ratio,b_valid_ratio,delta_ei,delta_mi,log2_luma_ratio,warning'
-    const row=[kind,label,f.w,f.h,Number($('skinOnly').checked),radius,...points.flat().map(v=>v.toFixed(6)),a.count,b.count,a.fraction.toFixed(5),b.fraction.toFixed(5),ei.toFixed(5),mi.toFixed(5),summary.light.toFixed(5),notice]
+    const headers='source,source_label,width_px,height_px,mask_on,radius_fraction,ax_fraction,ay_fraction,bx_fraction,by_fraction,valid_a,valid_b,a_valid_ratio,b_valid_ratio,delta_ei,delta_mi,log2_luma_ratio,warning'+(lut?',dark_linear_r,dark_linear_g,dark_linear_b,light_linear_r,light_linear_g,light_linear_b':'')
+    const row=[kind,label,f.w,f.h,Number($('skinOnly').checked),radius,...points.flat().map(v=>v.toFixed(6)),a.count,b.count,a.fraction.toFixed(5),b.fraction.toFixed(5),ei.toFixed(5),mi.toFixed(5),summary.light.toFixed(5),notice,...(lut?[...cal.dark,...cal.white]:[])]
     download(new Blob(['\ufeff'+headers+'\r\n'+row.map(v=>csvField(translate(v))).join(',')+'\r\n'],{type:'text/csv;charset=utf-8'}),filename('csv'))
   }
   function exportPNG(){
@@ -194,6 +201,7 @@ export function pigmentUI({notify,palm,getFrame}){
     g.fillStyle='#0c141f';g.fillRect(0,0,out.width,out.height)
     say('PalmPulse',42,67,36,'#5beed5',true)
     say('紅黑色素分析   /   '+label,265,67,30)
+    if(lut)say('已套用雙點校正',1110,67,24,'#5beed5')
     for(let i=0;i<3;i++){
       const d=displays[i],x=44+i*511,scale=Math.min(486/d.width,514/d.height)
       const w=d.width*scale,h=d.height*scale
@@ -214,11 +222,25 @@ export function pigmentUI({notify,palm,getFrame}){
   }
   $('pickA').onclick=()=>{pick(0);draw()}
   $('pickB').onclick=()=>{pick(1);draw()}
+  function applyCard(key){
+    if(!f||kind==='fingertip')return
+    if(!key)cal={}
+    else cal[key]=samplePatch(rgba,f.w,f.h,points[0],radius)
+    lut=referenceLUT(cal.dark,cal.white)
+    text('cardInfo',!key?'尚未校正':!cal[key]?'校正未套用。請選均勻、無反光且未過曝的中性區域。':
+      lut?'已套用雙點校正':cal.dark&&cal.white?'明暗範圍不足，請重新取色。':
+      cal.dark?'已記錄深色塊，還需亮色塊。':'已記錄亮色塊，還需深色塊。')
+    f=fields(rgba,f.w,f.h,$('skinOnly').checked,null,lut)
+    update(true)
+  }
+  $('cardDark').onclick=()=>applyCard('dark')
+  $('cardWhite').onclick=()=>applyCard('white')
+  $('cardReset').onclick=()=>applyCard()
   $('pickReset').onclick=reset
   $('spotSize').oninput=()=>{resize();schedule()}
   $('skinOnly').onchange=()=>{
     if(!f)return
-    f=fields(rgba,f.w,f.h,$('skinOnly').checked);update(true)
+    f=fields(rgba,f.w,f.h,$('skinOnly').checked,null,lut);update(true)
   }
   $('grabFrame').onclick=fromFrame
   $('photoReset').onclick=demo

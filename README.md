@@ -4,11 +4,35 @@
 
 手機與電腦皆可使用，免安裝。影像只在你的瀏覽器內分析。
 
-# PalmPulse 3.1 · 指尖 PPG、多部位同步脈波與相對色差
+# PalmPulse 4.1 · 指尖 PPG、多部位同步脈波與相對色差
 
 在手機或桌機的瀏覽器中，從影片中指定的皮膚區域估計脈動主頻，同步比較原始影像、相對色度疊圖與五區合成波形。開啟相機即可即時查看兩處皮膚的泛紅和暗度波形，也可匯入單張照片或影片。單檔版在瀏覽器內運算，另提供 Python + OpenCV 批次版。兩版都在本機分析，不用上傳影像。
 
 **預設畫面為模擬範例。** 下方截圖來自實際執行的 App。手掌示範圖由 AI 生成，74 BPM、色彩分布和波形均為合成資料。開啟相機或匯入檔案後才會分析自己的影像。
+
+## 逐段找出手掌影片中可用的脈波
+
+[手指波形與 ECG 標記](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=quality&sample=BUT-finger-0&paired=1#methods) · [監視器分段範例](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=quality&sample=BIDMC01&paired=1#methods) · [RGB 實測](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=rgb#methods) · [重現實驗](research/RGB.md)
+
+匯入手掌影片，展開分段檢查，點選任一完整的 10 秒片段，就會跳回該段中點。可查看五區 POS 脈率、未通過的原因及與同步參考值的差異，並匯出 CSV。若整段影片未通過，所有分段脈率都會隱藏。
+
+接觸式指尖量測另提供紅、綠、藍三色複核。用相同的 0.70 門檻，手指與耳部留出組從原本紅光通過 42 段，增加至 **95／1,176 段**。兩種方法都通過的 40 段，誤差沒有明確改善。這組結果尚不能證明手掌影片的準確度。可先用七筆內建範例，免開相機。
+
+<img src="docs/PalmPulse-RGB.png" width="30%" alt="RGB 波形與心電標記"> <img src="docs/PalmPulse-Paired.png" width="30%" alt="同步配對誤差"> <img src="docs/PalmPulse-Monitor.png" width="30%" alt="BIDMC 一分鐘的六段訊號">
+
+## 從脈波看訊號品質、調變和個人變化
+
+[**開啟研究工作台**](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=quality#methods) · [跨資料集實測](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=bench#methods) · [同步與標註](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=reference#methods) · [操作、授權與重現](research/WORKSPACE.md)
+
+<img src="docs/PalmPulse-Reconstruction.png" width="30%" alt="合成雙峰波的 Neural HHSA 重建與瞬時頻率"> <img src="docs/PalmPulse-Dynamics.png" width="30%" alt="合成 512 拍距的 Poincaré 與遞迴圖"> <img src="docs/PalmPulse-Transfer.png" width="30%" alt="BUT PPG 保留組的品質門檻、通過率和誤差">
+
+先選訊號，再看原始與濾波波形、穩定切跡和反射峰。試試 [HHSA 與 Morlet 重建](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=modulation&sample=double#methods)。在[非線性動力學](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=dynamics#methods)按「合成 512 拍距」，可看 Poincaré、RQA、多尺度熵、DFA 與分形分析。也可匯入自己的連續拍距。
+
+- **手機與離線**　首頁按「安裝與離線」，等儲存完成再加入主畫面。也可用單檔版。指尖的十秒品質複核獨立於主要脈率讀值。照片支援同畫面雙點中性色卡校正，結果僅供比較相對色差。
+- **個人紀錄**　手動儲存後，可按裝置和情境篩選 7、30 或 90 天的紀錄，比較最相似的單拍和諧波雷達圖。整合報告支援列印、PDF 與 JSON。
+- **把脈研究**　可匯入同步 ECG、R 峰、參考脈率或橈動脈壓力。多位評閱者可獨立記錄寸關尺與按壓層級，再合併標註計算一致率及 Cohen κ。手機未量得實際按壓負載，無法依此診斷或推定臟腑狀態。
+
+**手機資料的限制**　BUT PPG 手機波形共 3,888 段，排除 48 段格式異常。原版紅光模型在 0.70 門檻下通過 **42／1,176 段（3.6%）**，通過片段平均絕對誤差 **4.40 BPM**。本實驗使用已擷取的波形，沒有測試本 App 在個別手機的完整相機流程。另有 BIDMC、PPG-DaLiA 和 WESAD 實測。CapnoBase、PulseDB、PURE、UBFC 目前提供格式轉換與測試範例。
 
 ## 看同一分鐘裡，哪些脈波最相似
 
@@ -16,7 +40,7 @@
 
 三筆內建範例已算好。要分析自己的指尖量測或 PPG 檔案，請從[作者的 Zenodo](https://zenodo.org/records/13983110) 取得 `papagei_s.pt`，按「載入本機權重」。網頁和離線單檔都會先比對 SHA-256，再於裝置上運算。權重另行提供，無須安裝 Python。
 
-**哪種方法估心率最準？** 在 46 個受試者 ID 的 396 段配對資料上，將監護器 PPG 降至 30 Hz 後，逐人等權的平均絕對誤差為直接偵測脈峰 **0.79 BPM**、Welch 頻譜加嶺迴歸 **3.59 BPM**、PaPaGei-S 加嶺迴歸 **6.10 BPM**。因此逐拍脈率沿用直接偵測。下方可切換取樣率與呼吸次數，比較六種預測方式的誤差與區間。[完整方法、重現和限制](research/MODEL.md)
+**哪種方法估心率最準？** 在 46 個受試者 ID 的 396 段配對資料上，將監護器 PPG 降至 30 Hz 後，逐人等權的平均絕對誤差為直接偵測脈峰 **0.79 BPM**、Welch 頻譜加嶺迴歸 **3.59 BPM**、PaPaGei-S 加嶺迴歸 **6.10 BPM**。因此逐拍脈率沿用直接偵測。下方可切換取樣率與呼吸次數，比較 30 Hz 的十種方法與 125 Hz 的六種方法。30 Hz 下 Morlet 的誤差為 3.07 BPM，與 Welch 的配對差異區間涵蓋零。[完整方法、重現和限制](research/MODEL.md)
 
 <img src="docs/PalmPulse-Foundation.png" width="870" alt="PaPaGei-S 的十秒波形、特徵熱圖和跨受試者比較">
 

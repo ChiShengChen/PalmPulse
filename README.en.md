@@ -2,11 +2,35 @@
 
 [**PaPaGei-S features and benchmark ↗**](https://chishengchen.github.io/PalmPulse/?lang=en&view=papagei#methods) · [**Pulse methods and datasets ↗**](https://chishengchen.github.io/PalmPulse/?lang=en#methods) · [**Wang pulse harmonics ↗**](https://chishengchen.github.io/PalmPulse/?lang=en#harmonics) · [**Measure a fingertip pulse ↗**](https://chishengchen.github.io/PalmPulse/?lang=en#finger) · [手機指尖量測 ↗](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#finger)
 
-# PalmPulse 3.1
+# PalmPulse 4.1
 
 Explore pulse waves in video, compare signals from multiple skin regions and follow relative redness and darkness over time. Use the camera, import a video or photo, or compare a contact PPG CSV with camera rPPG. The browser processes frames on your device. The standalone HTML and Python/OpenCV versions work offline.
 
 **The initial palm, waveform and 74 BPM value are simulated.** The palm illustration was generated with AI. Load a recording to analyze your own data. PalmPulse is a research and teaching tool without clinical validation.
+
+## Inspect ten seconds at a time
+
+[Finger with ECG markers](https://chishengchen.github.io/PalmPulse/?lang=en&view=quality&sample=BUT-finger-0&paired=1#methods) · [Monitor examples](https://chishengchen.github.io/PalmPulse/?lang=en&view=quality&sample=BIDMC01&paired=1#methods) · [RGB results](https://chishengchen.github.io/PalmPulse/?lang=en&view=rgb#methods) · [Reproduce the comparison](research/RGB.md)
+
+Import a palm video, open the segment review and tap a ten-second window to return to its midpoint. Inspect the five-region POS result, the reason for rejection and the difference from a synchronized reference. A failed recording withholds every local rate. The review runs on your device.
+
+For contact fingertip measurements, inspect the red, green and blue channels alongside the main reading. The RGB check keeps **95 of 1,176** held-out finger and ear windows at 0.70, up from 42 for red. The 40 shared windows show no clear MAE improvement. These results cannot establish palm-video accuracy. Try the seven embedded examples without enabling a camera.
+
+<img src="docs/PalmPulse-RGB.en.png" width="30%" alt="RGB traces with ECG markers"> <img src="docs/PalmPulse-Paired.en.png" width="30%" alt="Paired rate errors"> <img src="docs/PalmPulse-Monitor.en.png" width="30%" alt="One minute of BIDMC PPG">
+
+## Review quality, modulation and changes over time
+
+[**Open the workspace**](https://chishengchen.github.io/PalmPulse/?lang=en&view=quality#methods) · [Transfer results](https://chishengchen.github.io/PalmPulse/?lang=en&view=bench#methods) · [References and ratings](https://chishengchen.github.io/PalmPulse/?lang=en&view=reference#methods) · [Methods, credits and reproduction](research/WORKSPACE.md)
+
+<img src="docs/PalmPulse-Reconstruction.en.png" width="30%" alt="Neural HHSA reconstruction and instantaneous frequency of a synthetic double peak"> <img src="docs/PalmPulse-Dynamics.en.png" width="30%" alt="Poincaré and recurrence plots for 512 synthetic intervals"> <img src="docs/PalmPulse-Transfer.en.png" width="30%" alt="Coverage and error at the selected cutoff for held-out BUT recordings">
+
+Select a recording, compare raw and filtered signals, and review the stability of pulse landmarks. Try [HHSA and Morlet reconstruction](https://chishengchen.github.io/PalmPulse/?lang=en&view=modulation&sample=double#methods). Open [nonlinear dynamics](https://chishengchen.github.io/PalmPulse/?lang=en&view=dynamics#methods) and choose **512 synthetic intervals** to explore Poincaré plots, recurrence, multiscale entropy, DFA and fractal features. You can also load your own continuous interval series.
+
+- **Mobile and offline** — Select **Install & offline** on the home screen, wait for caching and add the app to the home screen. A standalone HTML build is also available. A separate ten-second quality check supplements fingertip measurement. Neutral-card correction in the photo view measures relative colour contrast only.
+- **Personal history** — Save summaries manually, then filter by device and context over 7, 30 or 90 days. Compare similar beats and harmonic radar plots. Print or export the current report as PDF or JSON.
+- **Pulse research** — Pair ECG, R peaks, reference rate or radial pressure with an optical trace. Collect independent ratings by wrist, position and load, then merge for agreement and Cohen κ. Phone brightness cannot measure applied pressure. The tool provides no clinical diagnosis or organ assessment.
+
+**Phone data limitations** — We screened 3,888 BUT PPG records and excluded 48 malformed headers. The original red-only check at 0.70 retained **42 of 1,176 held-out windows (3.6%)**, with **4.40 BPM** mean absolute error among accepted windows. This evaluates existing phone waveforms. Accuracy of the full capture path on specific devices remains unknown. We also evaluated BIDMC, PPG-DaLiA and WESAD. CapnoBase, PulseDB, PURE and UBFC have format adapters tested on synthetic fixtures.
 
 ## Compare ten-second pulses within a minute
 
@@ -14,7 +38,7 @@ Explore pulse waves in video, compare signals from multiple skin regions and fol
 
 Three samples come with precomputed results. For a fingertip capture or imported PPG, obtain `papagei_s.pt` from [the authors on Zenodo](https://zenodo.org/records/13983110) and choose **Load local weights**. Both the website and the offline HTML check the SHA-256 and run the model on your device. Weights are separate. Python is optional.
 
-**Which method estimated monitor heart rate best?** Across 396 paired minutes and 46 participant IDs, direct beat detection achieved **0.79 BPM** mean absolute error on monitor PPG downsampled to 30 Hz. Ridge regression using Welch features reached **3.59 BPM** and PaPaGei-S features reached **6.10 BPM**, with equal weight per ID. Pulse rate still uses direct detection. Change the sampling rate or target to compare six predictors and their confidence intervals. [Methods, reproduction and limits](research/MODEL.md)
+**Which method estimated monitor heart rate best?** Across 396 paired minutes and 46 participant IDs, direct beat detection achieved **0.79 BPM** mean absolute error on monitor PPG downsampled to 30 Hz. Ridge regression using Welch features reached **3.59 BPM** and PaPaGei-S features reached **6.10 BPM**, with equal weight per ID. Pulse rate still uses direct detection. Compare ten predictors at 30 Hz and six at 125 Hz. Morlet features achieved 3.07 BPM at 30 Hz. The paired interval against Welch includes zero. [Methods, reproduction and limits](research/MODEL.md)
 
 <img src="docs/PalmPulse-Foundation.en.png" width="870" alt="Ten-second waveform, PaPaGei-S features and subject-held-out errors">
 

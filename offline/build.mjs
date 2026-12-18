@@ -56,6 +56,8 @@ const digest=createHash('sha256').update(js).digest('base64')
 const policy="default-src 'none'; connect-src 'none'; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'; img-src blob: data:; media-src blob: data:; style-src 'unsafe-inline'; script-src 'sha256-"+digest+"'"
 let html=file('index.html').replace(/\r\n/g,'\n')
   .replace('<meta charset="utf-8">','<meta charset="utf-8">\n  <meta http-equiv="Content-Security-Policy" content="'+policy+'">')
+  .replace(/<link rel="(?:manifest|apple-touch-icon)"[^>]+>/g,'')
+  .replace(/<script src="install.js" defer><\/script>/g,'')
   .replace(/<link rel="stylesheet" href="([\w.-]+\.css)">/g,(_,name)=>'<style>\n'+file(name)+'\n</style>')
   .replaceAll('mark.svg',asset('mark.svg','image/svg+xml'))
   .replace('<script type="module" src="app.js"></script>','')

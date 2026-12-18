@@ -1,6 +1,32 @@
 [繁體中文](README.md) · **English**
 
-# PalmPulse 3.1 offline guide
+# PalmPulse 4.1 offline guide
+
+[4.1 video review, ECG reference and RGB results](research/RGB.md)
+
+In the video player, open segment review to jump to a ten-second window. In the workspace, open a BUT finger record or BIDMC monitor record to try the paired reference without uploading a file. From the extracted folder run
+
+```sh
+node offline/methods.mjs BUT-finger-0 --windows sample
+node offline/methods.mjs BIDMC01 --paired
+node offline/methods.mjs --rgb
+```
+
+## Research workspace
+
+Open the self-contained HTML in a browser and select the pulse research workspace. Choose a BUT finger or ear example. Compare coverage and error as you change the three thresholds. The results use extracted waveforms and do not measure the accuracy of a specific phone.
+
+The nonlinear view accepts a column headed `ibi_ms`. In the reference view, pair rate, ECG, R-peak or radial-pressure recordings using a known timing offset. Independent ratings are matched by anonymous record code, side, location, load and modality. Print the report or save as PDF or JSON. Ratings, history and separate intervals have independent exports.
+
+The package includes research tools, aggregate results on four sources and four BUT examples. Personal videos, external model weights and expert labels are excluded. See `research/WORKSPACE.md` inside the ZIP for protocols, credits and reproduction.
+
+```sh
+node offline/methods.mjs BUT-finger-0
+node offline/methods.mjs --transfer
+node offline/methods.mjs signal.csv --reference ecg.csv 0
+node offline/methods.mjs --intervals intervals.csv
+node offline/methods.mjs --ratings labels.json
+```
 
 ## Pulse methods
 

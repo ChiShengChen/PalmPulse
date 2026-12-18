@@ -1,0 +1,24 @@
+{
+  "name": "PalmPulse · PPG",
+  "short_name": "PalmPulse",
+  "id": "./",
+  "start_url": "./#methods",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090e14",
+  "theme_color": "#090e14",
+  "icons": [
+    {
+      "src": "pwa-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "pwa-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ]
+}

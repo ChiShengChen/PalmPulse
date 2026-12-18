@@ -20,7 +20,11 @@
   <link rel="stylesheet" href="contact.css">
   <link rel="stylesheet" href="harmonics.css">
   <link rel="stylesheet" href="methods.css">
+  <link rel="stylesheet" href="workspace.css">
+  <link rel="manifest" href="app.webmanifest">
+  <link rel="apple-touch-icon" href="pwa-192.png">
   <script type="module" src="app.js"></script>
+  <script src="install.js" defer></script>
 </head>
 <body>
   <header class="top">
@@ -71,6 +75,8 @@
       <span class="fg-entry-tip">BIDMC · APG · AI</span><i data-icon="next"></i>
     </button>
     </div>
+    <section class="ws-home"><button id="openWorkshop"><b>脈波研究工作台</b><span>十秒複核、同步參考與個人報告 →</span></button><button id="wsInstall" hidden>安裝與離線</button></section>
+    <p id="installHint" hidden role="status"></p>
     <div id="pulseSite" class="site-bar"></div>
     <input id="file" type="file" accept="video/*,.mov,.m4v,.webm,.mp4" hidden>
     <input id="take" type="file" accept="video/*" capture="environment" hidden>
@@ -134,6 +140,21 @@
         <button id="export" class="plain"><i data-icon="download"></i>匯出</button>
       </div>
     </section>
+    <details class="mx-card" id="clipReview" hidden>
+      <summary>影片分段檢查 · 每十秒</summary>
+      <p>點選區間，回到該段影片中點。這裡使用五區 POS，整段未通過時保留原因並隱藏所有脈率。</p>
+      <div id="clipSegments" class="rv-strip"></div>
+      <div id="clipStatus" role="status"></div>
+      <div id="clipControls">
+        <label>起始偏移秒數 <input id="clipOffset" type="number" min="-3600" max="3600" step="0.01" value="0"></label>
+        <button id="clipAdd" class="btn">載入參考 CSV</button>
+        <button id="clipClear" hidden class="plain">移除對照</button>
+        <button id="clipExport" class="plain">分段 CSV</button>
+        <input id="clipCSV" type="file" accept=".csv,text/csv" hidden>
+      </div>
+      <p id="clipSubtitle">以影片零秒對應參考時鐘秒數。支援 time_s,bpm、r_peak_s 或 time_s,ecg。請用同步事件對時。</p>
+      <p id="clipAlert" role="alert" hidden></p>
+    </details>
     <section id="pulseExperience" hidden></section>
     <footer><i data-icon="info"></i><span>顏色表示脈動訊號的相對變化，無法量測實際血流量或血氧。僅供研究參考。</span></footer>
     </div>
@@ -221,6 +242,8 @@
               <div><dt>取樣通道</dt><dd id="fingerChannel">—</dd></div>
             </dl>
           </div>
+          <div id="fingerAudit" hidden></div>
+          <button class="plain" id="fingerReview" hidden>查看 RGB 分段複核 →</button>
           <div class="fg-readings" id="fingerQuick" hidden>
             <span id="fingerRaw"></span><span id="fingerIndex"></span>
           </div>
@@ -280,6 +303,7 @@
       <div class="heading">
         <div class="titleline"><h1 id="mxTitle">脈波方法比較</h1><span class="mode">PPG</span></div>
         <div class="mx-actions">
+          <button id="mxReport" class="btn">整合報告</button>
           <button id="mxImport" class="btn"><i data-icon="upload"></i>匯入資料</button>
           <button id="mxMeasure" class="btn primary"><i data-icon="print"></i>指尖量測</button>
           <input id="mxFile" type="file" accept=".csv,.json,text/csv,application/json" hidden>
@@ -307,15 +331,22 @@
           <button data-view="ai">特徵與分群</button>
           <button data-view="history">脈象與趨勢</button>
           <button data-view="foundation">PaPaGei-S</button>
+          <button data-view="quality">品質複核</button>
+          <button data-view="dynamics">非線性動力學</button>
+          <button data-view="modulation">調變與重建</button>
+          <button data-view="reference">同步與標註</button>
+          <button data-view="bench">跨資料集</button>
         </nav>
         <template id="mxModelSource"><a href="https://zenodo.org/records/13983110" target="_blank" rel="noopener noreferrer">Zenodo 13983110</a></template>
         <input type="file" id="mxWeights" accept=".pt,application/octet-stream" hidden>
+        <input type="file" id="mxAux" accept=".csv,.json,.txt" hidden>
         <div id="mxContent"></div>
       </div>
       <details class="mx-card mx-notes">
         <summary>資料來源、格式與限制</summary>
         <p>內建前三筆各取前 60 秒，保留 125 Hz 的脈波與阻抗呼吸，各量化為 12 位元。參考值採監護器心率中位數與兩位標註者的平均呼吸次數。</p>
         <p>Pimentel et al. · <a href="https://physionet.org/content/bidmc/1.0.0/" target="_blank" rel="noopener noreferrer">PhysioNet BIDMC 1.0.0</a> · DOI 10.13026/C2208R · <a href="https://opendatacommons.org/licenses/by/1-0/" target="_blank" rel="noopener noreferrer">ODC-By 1.0</a></p>
+        <p>Nemcova et al. · BUT PPG 2.0.0 · 10 s · RGB + QRS · 30 Hz · <a href="https://physionet.org/content/butppg/2.0.0/" target="_blank" rel="noopener noreferrer">PhysioNet</a> · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/</p>
         <p class="mx-license" translate="no">https://physionet.org/content/bidmc/1.0.0/ · https://opendatacommons.org/licenses/by/1-0/</p>
         <p>支援指尖 JSON 或 10–120 秒的 CSV，取樣率 12–500 Hz。請用遞增時間與向上脈峰。可選第三欄輸入同步呼吸或按壓負載。</p>
         <code>time_s,ppg[,resp]</code> · <code>time_s,pressure_mmhg[,load_kpa]</code>
@@ -615,6 +646,13 @@
           <button class="btn" id="photoCSV"><i data-icon="download"></i>匯出 CSV</button>
         </div>
       </div>
+      <details class="panel" id="wsCard">
+        <summary>色卡校正 · 選用</summary>
+        <p>用同張照片的中性灰階卡。把 A 圈移到深色塊記錄，再移到亮色塊記錄。完成後把 A 移回皮膚。</p>
+        <div class="ws-actions"><button id="cardDark">記錄深色塊 3%</button><button id="cardWhite">記錄亮色塊 90%</button><button id="cardReset">清除校正</button></div>
+        <p id="cardInfo" role="status"></p>
+        <small>僅校正這張照片的相對色差。更換照片即清除，無法換算色素濃度或跨裝置比較。</small>
+      </details>
       <section class="panel local-note" id="photoNote" aria-label="本機判讀">
         <span class="note-icon"><i data-icon="shield"></i></span>
         <div><div class="note-head"><span class="note-label">本機判讀</span><h3></h3></div><p></p></div>

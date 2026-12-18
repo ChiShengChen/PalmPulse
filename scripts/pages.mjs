@@ -13,6 +13,7 @@ for(const name of readdirSync(src).sort()){
   files.set(name,bytes)
   hash.update(name).update(bytes)
 }
+hash.update(readFileSync(new URL('./worker.js',import.meta.url)))
 const version=hash.digest('hex').slice(0,16)
 mkdirSync(out,{recursive:true})
 for(const [name,bytes] of files){
@@ -25,3 +26,7 @@ for(const [name,bytes] of files){
   writeFileSync(new URL(name,out),output)
 }
 console.log('PalmPulse Pages build',version)
+const assets=[...files.keys()].map(name=>/\.(js|css|webp|svg)$/.test(name)?name+'?v='+version:name)
+const worker=readFileSync(new URL('./worker.js',import.meta.url),'utf8')
+writeFileSync(new URL('offline-worker.js',out),
+  'const VERSION='+JSON.stringify(version)+',ASSETS='+JSON.stringify(assets)+'\n'+worker)

@@ -1,3 +1,4 @@
+import {clipWindows,clipPair,clipCSV} from '../dist/clip-review.js'
 // Two independent test signals in one image. No human data or anatomical claims.
 import {strict as assert} from 'node:assert'
 import {spawnSync} from 'node:child_process'
@@ -58,6 +59,15 @@ for(const side of [0,1]){
   const list=frames[side],expected=pulses[side]
   const r=analyze(list,15)
   assert.ok(Math.abs(r.bpm-expected)<=1,'Unexpected pulse '+r.bpm+' '+r.reason)
+  const segments=clipWindows(r)
+  assert.equal(segments.accepted,1)
+  assert.equal(segments.unused,5)
+  const synced=clipPair(segments,'time_s,bpm\n'+Array.from({length:10},(_,i)=>(i+2)+','+expected).join('\n'),2)
+  assert.equal(synced.paired,1)
+  assert.ok(synced.mae<=1)
+  assert.equal(clipCSV(synced).split('\r\n').length,2)
+  assert.equal(clipWindows({...r,bpm:null}).windows[0].bpm,null)
+  assert.equal(clipWindows({...r,offline:true}).approximate,true)
   const win=windowScore(list.slice(0,289))
   assert.ok(Math.abs(win.bpm-expected)<=1)
   const study=analyzeStudy(list)

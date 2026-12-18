@@ -1,6 +1,32 @@
 **繁體中文** · [English](README.en.md)
 
-# PalmPulse 3.1 · 單機判讀
+# PalmPulse 4.1 · 單機判讀
+
+[4.1 手掌影片分段、心電標記與 RGB 複核實測](research/RGB.md)
+
+在影片頁展開分段檢查，即可跳回任一完整的十秒區間。在工作台選擇 BUT 手指或 BIDMC 範例，可直接對照內建參考訊號。解壓後也能在目錄內執行
+
+```sh
+node offline/methods.mjs BUT-finger-0 --windows sample
+node offline/methods.mjs BIDMC01 --paired
+node offline/methods.mjs --rgb
+```
+
+## 脈波研究工作台
+
+直接開啟單檔 HTML，在「脈波研究工作台」選擇一筆訊號。可先看 BUT 手指和耳部，再進入「跨資料集」切換三個門檻。通過率與通過片段誤差需一起看，這些是既有脈波檔實驗，不代表個別手機精度。
+
+「非線性動力學」可匯入一欄 `ibi_ms`。「同步與標註」接收參考脈率、ECG、R 峰或橈動脈壓力。時間差請用同步事件決定。受試者代碼、身體側別、部位和按壓層級相同時，才能合併比較不同評閱者。按「整合報告」可另存 PDF 或 JSON。標註、長拍距和歷史另行匯出。
+
+本機版含完整研究工具、四組跨資料集統計和四段 BUT 範例。不含真人影片、外部模型權重或個人評閱資料。壓縮檔內的 `research/WORKSPACE.md` 說明指標門檻、授權與重現方法。
+
+```sh
+node offline/methods.mjs BUT-finger-0
+node offline/methods.mjs --transfer
+node offline/methods.mjs signal.csv --reference ecg.csv 0
+node offline/methods.mjs --intervals intervals.csv
+node offline/methods.mjs --ratings labels.json
+```
 
 ## 脈波方法比較
 

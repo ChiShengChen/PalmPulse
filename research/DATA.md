@@ -1,4 +1,6 @@
-# PalmPulse 3.1 · 脈波方法比較 / Pulse methods
+# PalmPulse 4.0 · 脈波方法比較 / Pulse methods
+
+[4.0 新增資料與重現說明 / Additional sources and reproduction](WORKSPACE.md) · BUT PPG, PPG-DaLiA, WESAD, BIDMC
 
 [繁體中文](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#methods) · [English](https://chishengchen.github.io/PalmPulse/?lang=en#methods)
 

@@ -2,6 +2,8 @@
 
 [開啟中文介面](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=papagei#methods) · [Open in English](https://chishengchen.github.io/PalmPulse/?lang=en&view=papagei#methods) · [Data and attribution](DATA.md) · [Code notice](NOTICE.md)
 
+[4.0 新增 30 Hz 配對實驗 / Additional matched representations](WORKSPACE.md) · A₂/A₁ + CV, HHSA, Neural HHSA, Morlet CWT
+
 ## 操作 / Using the model
 
 - 選 BIDMC01–03 可以直接查看預先計算的特徵，每十秒一列。點選時段可看原始波形、與上一時段的餘弦相似度，以及其他內建紀錄中最接近的十秒。這只是小型示範庫，無法由距離推算病名、體質或任何疾病機率。切換到比較表的心率或呼吸會顯示固定的跨受試者結果。

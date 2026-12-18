@@ -1,10 +1,12 @@
+import {phoneClips,validation} from './validation.js'
+import {rgbClips} from './reference-clips.js'
 import {clips} from './atlas-data.js'
 import {harmonics,harmonicDemoSamples} from './harmonics.js'
 import {uniform} from './rppg.js'
 import {vec,tau,avg,median,sd} from './spectral.js'
 
 export const attribution='Derived from Pimentel et al., BIDMC PPG and Respiration Dataset v1.0.0, PhysioNet https://physionet.org/content/bidmc/1.0.0/ doi:10.13026/C2208R. ODC-By 1.0 https://opendatacommons.org/licenses/by/1-0/. First 60 s of records 01–03, 12-bit rescaling, no demographics.'
-export const examples=['BIDMC01','BIDMC02','BIDMC03','double','single','wang','load','artifact']
+export const examples=['BIDMC01','BIDMC02','BIDMC03','double','single','wang','load','artifact',...Object.keys(phoneClips)]
 function unpack({min,max,data}){
   const raw=atob(data)
   return vec(7500,i=>{
@@ -14,6 +16,12 @@ function unpack({min,max,data}){
   })
 }
 export function example(id){
+  if(Object.hasOwn(phoneClips,id)){
+    const c=phoneClips[id],traces=rgbClips[id]
+    return {id,kind:'ppg',site:c.site,channel:'R',motion:c.motion,fs:30,hr:c.hr,
+      x:Float64Array.from(c.x),attribution:validation.source,
+      standardRGB:[c.x,traces.g,traces.b].map(x=>Float64Array.from(x))}
+  }
   const r=clips.find(c=>c.id===id)
   if(r)return {id,kind:'bidmc',x:unpack(r.ppg),fs:r.fs,resp:unpack(r.resp),hr:r.hr,
     rr:avg(r.breaths.map(v=>v.length)),annotations:r.breaths,attribution}
@@ -91,16 +99,16 @@ export function parseRecording(text){
   }
   const [raw,...lines]=input.split(/\r?\n/),header=raw.replace(/\s/g,'').toLowerCase()
   if(!/^time_(s|ms),(ppg(_demo)?(,resp)?|pressure_mmhg(,load_kpa)?)$/.test(header)||lines.length>60001)return {reason:'format'}
-  const bidmc=lines.at(-1)==='# '+attribution
-  if(bidmc)lines.pop()
+  const credit=[attribution,validation.source].find(s=>lines.at(-1)==='# '+s)
+  if(credit)lines.pop()
   const scale=header.startsWith('time_ms')?.001:1
   const rows=lines.map(s=>s.split(',').map((v,i)=>v.trim()?Number(v)*(i?1:scale):NaN))
-  return fromRows(rows,{id:'import',kind:header.includes('pressure')?'pressure':'ppg',attribution:bidmc?attribution:undefined,
+  return fromRows(rows,{id:'import',kind:header.includes('pressure')?'pressure':'ppg',attribution:credit,
     extra:header.endsWith(',resp')?'resp':header.endsWith('load_kpa')?'load':null})
 }
 export function signalCSV(r){
   const last=r.resp||r.load,header='time_s,'+(r.kind==='pressure'?'pressure_mmhg':'ppg')+(r.resp?',resp':r.load?',load_kpa':'')
   const lines=Array.from(r.x,(v,i)=>[(i/r.fs).toFixed(7),v.toPrecision(9),...(last?[last[i].toPrecision(9)]:[])].join(','))
-  if(r.attribution)lines.push('# '+attribution)
+  if(r.attribution)lines.push('# '+r.attribution)
   return [header,...lines].join('\n')
 }

@@ -1,6 +1,10 @@
 [繁體中文](README.md) · **English**
 
-# PalmPulse methods and validation
+# PalmPulse 4.1 methods and validation
+
+[4.1 video review, ECG reference and RGB results](RGB.md)
+
+[Workspace methods and reproduction](WORKSPACE.md) covers four waveform sources, three quality thresholds and the matched ten-method comparison at 30 Hz. Check coverage alongside error.
 
 ## Reading the evidence
 
