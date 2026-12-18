@@ -84,7 +84,9 @@ export function sampler(video,firstAtZero=false,rolling=false,target=region()){
     if(first===null)first=t
     const time=t-(firstAtZero?first:0)
     if(time-last<.025||(!rolling&&time>360.02)||!video.videoWidth||video.readyState<2)return
-    frames.push(getFrame(time).frame);last=time
+    const {frame}=getFrame(time)
+    if(!vfc)frame.approx=true
+    frames.push(frame);last=time
     if(rolling)while(frames.length&&frames[0].time<time-13)frames.shift()
   }
   function tick(now,info){

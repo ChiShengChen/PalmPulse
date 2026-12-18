@@ -1,10 +1,10 @@
 [**立即使用 PalmPulse 線上版 ↗**](https://chishengchen.github.io/PalmPulse/) · [繁體中文介面](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant) · [**Open in English ↗**](https://chishengchen.github.io/PalmPulse/?lang=en) · [English README](README.en.md)
 
-[**手機指尖量測 ↗**](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#finger) · [Fingertip pulse ↗](https://chishengchen.github.io/PalmPulse/?lang=en#finger)
+[**王唯工諧波分析 ↗**](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#harmonics) · [**手機指尖量測 ↗**](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#finger) · [Fingertip pulse ↗](https://chishengchen.github.io/PalmPulse/?lang=en#finger)
 
 手機與電腦皆可使用，免安裝。影像只在你的瀏覽器內分析。
 
-# PalmPulse 2.7 · 指尖 PPG、多部位同步脈波與相對色差
+# PalmPulse 2.8 · 指尖 PPG、多部位同步脈波與相對色差
 
 在手機或桌機的瀏覽器中，從影片中指定的皮膚區域估計脈動主頻，同步比較原始影像、相對色度疊圖與五區合成波形。開啟相機即可即時查看兩處皮膚的泛紅和暗度波形，也可匯入單張照片或影片。單檔版在瀏覽器內運算，另提供 Python + OpenCV 批次版。兩版都在本機分析，不用上傳影像。
 
@@ -28,6 +28,7 @@
 | 指尖結果 | 後鏡頭 RGB、脈率與相對脈波、8 × 8 脈動分布回放、本機判讀、脈波經驗對照與手動 S–T 標記 |
 | 紅黑色素 | 拖動時間軸檢查 64 × 64 色彩取樣圖，移動 A、B 比較同一時刻的泛紅差與暗度差 |
 | 即時色差 | 回顧同一段 EI、MI 與 A − B 波形。調整選區或半徑後，會用保留的色彩樣本重算整段 |
+| 王唯工諧波 | 由原始 RGB 逐拍分析基線、振幅比、變異與相位，支援匯入舊版指尖 JSON 和橈動脈壓力 CSV |
 | 訊號分析 | 接觸式 PPG、12 秒分窗、逐搏間距、微分、空間分布、頻譜與時頻分析。多色分離需 RGB 曝光合格 |
 | 同步比較 | 同一鏡頭左上、右上、左下、右下四區共用時間戳，可比較六組相對波形，無法測量跨部位傳導時間 |
 | 波形圖解 | B 軌自動載入指尖波形。A 軌預設為教學示意，可另選 CSV 或已載入的分區資料 |
@@ -52,9 +53,32 @@ PPG CSV 的欄位為 `time_s,ppg`，可在「波形圖解」重新匯入。色�
 
 參考 [Google Fit 指尖放置指引](https://support.google.com/fit/answer/10477667?hl=zh-Hant)、[手機 PPG 色彩通道與取樣區研究](https://pmc.ncbi.nlm.nih.gov/articles/PMC5677398/) 和 [W3C 補光燈規格](https://www.w3.org/TR/image-capture/)。
 
+## 王唯工諧波分析
+
+[開啟分析頁](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#harmonics)。完成指尖量測後選「王唯工諧波」。要重算先前的資料，選「匯入資料」並載入指尖量測頁存下的 JSON。點選任一階可以看逐拍振幅比，拖曳滑桿可對照單一諧波與合成波形。下圖是 75 BPM 的合成壓力示範。
+
+<img src="docs/PalmPulse-Harmonics.png" width="870" alt="王唯工諧波分析，左側顯示振幅比與變異，右側顯示第三階的逐拍變化與單拍重建">
+
+**這項功能能分析脈波形狀。** [Chang 與王唯工的研究（2015）](https://doi.org/10.3109/03091902.2015.1016190)使用壓力感測器。手機取樣的基線是相機亮度，受光源、曝光、按壓及影像處理影響。光學比值不能直接套用壓力波參考值，也無法重現寸、關、尺或浮、中、沉的觸診。經絡名稱僅供理解理論，不能用來判定臟腑功能、虛實或疾病。
+
+| 輸入 | 分析方式 |
+| --- | --- |
+| 指尖量測或 2.7 起的指尖 JSON | 取通過量測檢查的通道，從逐幀 RGB 均值重算。保留正值基線，只反轉亮度波動。濾波後的 PPG CSV 缺少原始基線 |
+| 多部位影片 | 從影片頁進入。至少三個固定分區在全片持續可用，綠色通道主頻需與原 rPPG 吻合。使用近似逐格定位的影片不計算 |
+| 橈動脈壓力 CSV | 欄名 `time_s,pressure_mmhg`，秒數遞增，須有未去基線的正值壓力。感測器校正由資料提供者確認 |
+
+輸入長度 8–120 秒，取樣率 12–1000 Hz，匯入上限 8 MB。使用濾波脈峰劃分完整拍，在**原始時間戳**上同時擬合直流、餘弦和正弦項。C0 欄顯示各拍基線 A0 的平均。C1 是基頻，每拍一次，C2 每拍兩次，依此類推。
+
+- Cn 的百分比為每拍 An/A0 的平均乘 100。WCV 是這些比值的樣本標準差除以平均值，再乘 100。
+- 相位以拍首為零，採 `cos(2πnt/T − Pn)`。畫面採圓形平均與圓形標準差，避免跨過 ±180° 時跳變。匯出另含算術平均。時戳近似時隱藏相位與單拍重建。
+- 每個諧波週期至少 3 個真實樣本，另檢查局部最大間隔。至少 5 拍、整段時間和候選拍數各涵蓋六成，各階也要至少 5 拍且涵蓋六成有效拍。以 30 Hz、75 BPM 的規則取樣為例，最高可顯示到 C8。高階仍可能受混疊與雜訊影響。這些門檻與 WCV 達 50% 的提醒是本工具的工程設定。
+- 預設依[綜述表一](https://pmc.ncbi.nlm.nih.gov/articles/PMC10927382/)列 C0 心包、C1 肝、C2 腎、C3 脾、C4 肺、C5 胃、C6 膽、C7 膀胱、C8 大腸、C9 三焦、C10 小腸、C11 心。[早期研究](https://www.mohw.gov.tw/dl-29472-310bb4cc-55ed-40e0-84dc-4e0dca703485.html#page=7)列 C0 心，未列 C11。切換或隱藏標籤不影響計算。另見[諧波和相位算法](https://doi.org/10.55578/joaims.230308.001)與[周邊光學脈波研究](https://pubmed.ncbi.nlm.nih.gov/34945735/)。
+
+**匯出與重現**　指尖 JSON 會保留原始通道與諧波結果。訊號分析頁的 JSON 包含所選區間的諧波。諧波頁的 CSV／JSON 僅匯出整段分析結果。可用 `node offline/harmonics.mjs --demo` 或 `node offline/harmonics.mjs fingertip.json --csv` 在離線環境重算。執行 `node tests/harmonics.mjs` 驗證已知諧波、取樣限制與舊檔重算。
+
 ## 中英文切換
 
-點右上角 **English** 或 **繁中** 即可切換六個分頁、教學圖解、使用說明、品質提示及匯出報告。切換時會保留目前的影片、選區和手動標記。網址指定的語言優先，其次是上次手動選擇的語言，再來是瀏覽器語言。瀏覽器限制本機儲存時，仍可在當次使用中切換。
+點右上角 **English** 或 **繁中** 即可切換各分頁、教學圖解、使用說明、品質提示及匯出報告。切換時會保留目前的影片、選區和手動標記。網址指定的語言優先，其次是上次手動選擇的語言，再來是瀏覽器語言。瀏覽器限制本機儲存時，仍可在當次使用中切換。
 
 [英文版手機截圖](README.en.md#english-mobile-preview) · [英文操作手冊](offline/README.en.md) · [英文研究方法與驗證](research/README.en.md) · [英文字幕教學影片](docs/PalmPulse-Guide.en.mp4?raw=true)
 

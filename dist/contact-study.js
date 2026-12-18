@@ -1,5 +1,6 @@
 // The contact camera sees one covered lens. Keep its original frame clock,
 // measured channel and polarity. There is no background or moving skin mask.
+import {fingerHarmonics} from './harmonics.js'
 import {fingerAnalysis} from './contact.js'
 import {tileCount} from './contact-color.js'
 import {syncStudy} from './sync.js'
@@ -18,6 +19,7 @@ const target={site:'finger',label:'指尖量測',roi:null}
 const gaps=frames=>frames.some((f,i)=>i&&f.time-frames[i-1].time>=.115)
 export function fingerRecord(r,lamp){
   const record={...r,source:'fingertip',target,lamp,frameGap:gaps(r.frames)}
+  record.harmonics=fingerHarmonics(record)
   record.experience=experience({...record,code:r.bpm?null:r.code},'recording')
   return record
 }
@@ -142,6 +144,7 @@ export function contactStudy(frames,approx=false,pick=-1){
     metadata:{method:'Contact PPG',windowSeconds:12,stepSeconds:2,interval:'Nominal 95% single sinusoid, uncalibrated',
       limits:'Within-recording optical measurements only. No clinical validation. No background, displacement or inter-site transit time.'}}
   if(pick<0){part=frames;r=fingerAnalysis(part);chosen=score(part,r)}
+  if(r)study.harmonics=fingerHarmonics({...r,frames:part,approx})
   if(!r?.bpm)return {...study,missing:weak,experience:experience(study)}
   const {signal:x,fs,fps,bpm,channel}=r,k='RGB'.indexOf(channel)
   const frameGap=gaps(part),timing=!approx&&!frameGap&&fps>=23.5

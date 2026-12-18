@@ -1,8 +1,8 @@
 [**Open PalmPulse in English ↗**](https://chishengchen.github.io/PalmPulse/?lang=en) · [繁體中文介面](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant) · [繁體中文 README](README.md)
 
-[**Measure a fingertip pulse ↗**](https://chishengchen.github.io/PalmPulse/?lang=en#finger) · [手機指尖量測 ↗](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#finger)
+[**Wang pulse harmonics ↗**](https://chishengchen.github.io/PalmPulse/?lang=en#harmonics) · [**Measure a fingertip pulse ↗**](https://chishengchen.github.io/PalmPulse/?lang=en#finger) · [手機指尖量測 ↗](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#finger)
 
-# PalmPulse 2.7
+# PalmPulse 2.8
 
 Explore pulse waves in video, compare signals from multiple skin regions and follow relative redness and darkness over time. Use the camera, import a video or photo, or compare a contact PPG CSV with camera rPPG. The browser processes frames on your device. The standalone HTML and Python/OpenCV versions work offline.
 
@@ -15,6 +15,7 @@ Use **English** or **繁中** in the top bar to switch languages without reloadi
 | Open a page | What you can do |
 | --- | --- |
 | [Pulse video](https://chishengchen.github.io/PalmPulse/?lang=en#pulse) | Choose a site, inspect the overlay and waveform, mark an interval and export a clip |
+| [Wang harmonics](https://chishengchen.github.io/PalmPulse/?lang=en#harmonics) | Inspect per-beat amplitude ratios, variation, phase and individual harmonic components |
 | [Multi-site](https://chishengchen.github.io/PalmPulse/?lang=en#sync) | Compare up to four synchronized regions and six pairs |
 | [Waveforms](https://chishengchen.github.io/PalmPulse/?lang=en#ppg) | Explore ECG and PPG landmarks, compare beat shapes and import CSV |
 | [Skin color](https://chishengchen.github.io/PalmPulse/?lang=en#pigment) | Compare two spots on a photo or paused video |
@@ -39,6 +40,7 @@ Open [Fingertip pulse](https://chishengchen.github.io/PalmPulse/?lang=en#finger)
 | Fingertip results | RGB, pulse rate and waveform, 8 × 8 pulsation replay, a local report, reference notes and manual S–T markers |
 | Skin color | Scrub through the 64 × 64 samples and move A and B to compare redness and darkness at a given time |
 | Live color | Review the EI and MI histories. Moving either region or changing the radius recalculates the entire recording |
+| Wang harmonics | Analyze original frame intensities, review individual beats and export coefficients |
 | Signal lab | Contact PPG, 12-second windows, beats, derivatives, spatial and time-frequency analysis. RGB separation requires adequate exposure |
 | Multi-site | Four quadrants from one lens share the same clock. Six pairs show local optical differences and cannot measure transit time between sites |
 | Waveforms | Track B loads your pulse. Compare it with the illustration on A or choose another recording or a quadrant |
@@ -62,6 +64,29 @@ The `time_s,ppg` CSV can be loaded into **Waveforms**. The colour CSV includes A
 Run `node tests/contact.mjs` for 21 synthetic rate and frame-rate combinations, saturation, interference and camera lifecycle checks. Run `node tests/contact-study.mjs` for contact colour, quadrants, signal analysis, timing and clipping checks. After building the offline HTML, run `python tests/contact_browser.py` with Playwright and Chromium for a synthetic 81 BPM camera stream and a mock torch. These tests do not measure accuracy on a person or verify physical phone hardware.
 
 See [Google Fit’s placement instructions](https://support.google.com/fit/answer/10477667?hl=en), [smartphone PPG color channels and regions](https://pmc.ncbi.nlm.nih.gov/articles/PMC5677398/) and the [W3C camera torch specification](https://www.w3.org/TR/image-capture/).
+
+## Wang pulse harmonics
+
+[Open the analysis page](https://chishengchen.github.io/PalmPulse/?lang=en#harmonics). After a fingertip capture select **Wang harmonics**. Use **Import data** for earlier fingertip JSON files. Select a row to inspect individual beats. Move the slider to compare one harmonic with the reconstructed waveform. The screenshot shows a simulated 75 BPM pressure record.
+
+<img src="docs/PalmPulse-Harmonics.en.png" width="870" alt="Amplitude and variation by order with the third harmonic selected, per-beat ratios and reconstruction">
+
+**Interpretation.** [Chang and Wei-Kung Wang (2015)](https://doi.org/10.3109/03091902.2015.1016190) used pressure transducers. The camera baseline depends on light, exposure, finger pressure and camera processing. Optical ratios cannot be compared directly with arterial pressure references or reproduce palpation at different wrist locations and depths. Meridian labels illustrate the theory. They cannot establish organ function, deficiency, excess or disease.
+
+| Input | Method |
+| --- | --- |
+| Fingertip capture or fingertip JSON from v2.7 onward | Recompute from per-frame RGB means on the accepted channel. Keep the intensity baseline and invert only the fluctuations. Filtered PPG CSV lacks the original baseline |
+| Pulse video | Open from the video view. At least three fixed regions must remain usable. The raw green-channel peak must agree with the accepted rPPG rate. Seek-based fallback sampling is excluded |
+| Radial pressure CSV | Use `time_s,pressure_mmhg` with increasing seconds and positive pressures retaining the original baseline. Verify calibration independently |
+
+The analysis accepts 8–120 s sampled at 12–1000 Hz. File uploads are limited to 8 MB and stay on device. Peaks on a filtered timing guide delimit complete beats. DC, cosine and sine terms are fitted jointly at **original timestamps**. The C0 field shows the mean of the beat baselines A0. C1 is the fundamental, C2 oscillates twice per beat, and so on.
+
+- Cn is 100 times the mean of the beat ratios An/A0. WCV is 100 times their sample standard deviation divided by their mean.
+- Phase uses `cos(2πnt/T − Pn)` referenced to the first peak of the beat. Circular mean and SD handle wrapping across ±180°. Exports include the arithmetic mean as well. Approximate timestamps suppress phase and reconstruction.
+- Each harmonic period needs at least three original samples plus a local gap check. At least five accepted beats must cover 60% of the duration and candidate beats. Each order requires five beats and 60% of the accepted beats. For a regular 75 BPM pulse sampled at 30 Hz, the upper limit is C8. Aliasing and noise can still affect results. These gates and the 50% WCV variability notice are engineering choices.
+- The default [review table](https://pmc.ncbi.nlm.nih.gov/articles/PMC10927382/) lists pericardium at C0 and heart at C11. The [early table](https://www.mohw.gov.tw/dl-29472-310bb4cc-55ed-40e0-84dc-4e0dca703485.html#page=7) lists heart at C0 and omits C11. Changing or hiding labels leaves the numbers unchanged. See also the [phase convention](https://doi.org/10.55578/joaims.230308.001) and a [study of peripheral optical pulses](https://pubmed.ncbi.nlm.nih.gov/34945735/).
+
+**Reproducibility.** Save fingertip JSON to preserve RGB samples and harmonic results. Signal lab JSON covers the selected window. The harmonics page exports full-recording results only. Run `node offline/harmonics.mjs --demo` or `node offline/harmonics.mjs fingertip.json --csv` offline. Run `node tests/harmonics.mjs` for known amplitudes, timing limits and file round trips.
 
 ## English mobile preview
 

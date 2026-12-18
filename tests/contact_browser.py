@@ -151,6 +151,29 @@ def run(page):
             assert len(report['channels']['samples'])>170 and 'pixels' not in data
         else:
             assert data.startswith('time_s,ppg') and len(data.splitlines())>=451
+    click('fingerHarmonics')
+    h=report['harmonics']
+    assert h['kind']=='optical' and h['channel']=='G' and not h['reason'],h['reason']
+    assert 78<h['bpm']<84 and len(h['beats'])>10
+    assert page.inner_text('#haSource')=='Fingertip · G'
+    assert page.locator('#haRows button:enabled').count()==sum(x['cn_pct'] is not None for x in h['orders'])
+    page.locator('#haRows button').nth(1).click()
+    assert 'Kidney' in page.inner_text('#haName')
+    page.locator('#haBeat').press('Home')
+    assert page.inner_text('#haPoint').startswith('#'+str(h['beats'][0]['index'])+' ')
+    # Simulate a 2.7 file, with only its original RGB frames and metadata.
+    del report['harmonics']
+    report['ppg']=[]
+    page.locator('#haFile').set_input_files({'name':'old.json','mimeType':'application/json',
+                                            'buffer':json.dumps(report).encode()})
+    page.wait_for_selector('#haSource:has-text("Fingertip file")')
+    with page.expect_download() as saved:
+        click('haJSON')
+    imported=json.loads(saved.value.path().read_text())
+    assert h['orders']==imported['orders'] and h['beats']==imported['beats']
+    click('fingerLoad')
+    assert page.inner_text('#haSource')=='Fingertip · G'
+    click('fingerReturn')
     click('fingerLive')
     assert page.inner_text('#liveE')=='—' and 'clipped' in page.inner_text('#liveFingerNote')
     click('goPigment')
@@ -218,7 +241,17 @@ def check_colour(page, long=False):
     with page.expect_download() as saved:
         click('fingerColorCSV')
     rows=saved.value.path().read_text().splitlines()
-    assert rows[1].startswith('fingertip,0,') and len(rows)>85
+    # The rolling frame window can begin between two ~10 Hz color samples.
+    # Require real camera timestamps shared by both exports, not a fabricated t=0.
+    with page.expect_download() as saved:
+        click('fingerJSON')
+    record=json.loads(saved.value.path().read_text())
+    times=[float(row.split(',')[1]) for row in rows[1:]]
+    assert len(rows)>(360 if long else 85) and all(row.startswith('fingertip,') for row in rows[1:])
+    assert 0<=times[0]<.32 and times[-1]>(59 if long else 14), (times[0],times[-1])
+    assert times==[round(row['t'],6) for row in record['optical']['samples']]
+    assert set(times).issubset({r[0] for r in record['channels']['samples']})
+    assert not record['harmonics']['reason']
     click('goLive')
     assert page.is_visible('#liveFinger') and page.is_hidden('#livePause')
     assert page.inner_text('#liveE')==ei and page.inner_text('#liveM')==mi
@@ -271,6 +304,17 @@ def check_colour(page, long=False):
         click('labDownload')
     report=json.loads(saved.value.path().read_text())
     assert report['source']=='fingertip' and report['selected']==0 and 'grid' not in report
+    assert report['harmonics']['duration_s']<=12.001
+    click('labHarmonics')
+    assert page.inner_text('#haSource').startswith('Fingertip')
+    assert page.locator('#haRows button:enabled').count()>0
+    assert int(page.inner_text('#haBeats').split('/')[0])>=(50 if long else 12)
+    click('language')
+    page.locator('#haRows button').nth(1).click()
+    page.wait_for_timeout(250)
+    assert page.locator('#haRows [aria-pressed=true]').count()==1
+    snap('harmonics')
+    click('language')
     click('fingerReturn')
     snap('colour-en')
     click('fingerLive')
@@ -283,6 +327,9 @@ def check_colour(page, long=False):
     click('fingerAgain')
     idle=page.is_visible('#fingerStart')
     assert idle and page.is_hidden('#fingerColors') and page.is_hidden('#fingerExperience')
+    click('fingerBack')
+    click('goHarmonics')
+    assert page.inner_text('#haSource')=='Simulated pressure' and page.is_hidden('#fingerLink')
     click('goPpg')
     assert page.locator('#pgB option[value=finger]').count()==0
     assert page.locator('#pgA option[value^=sync_]').count()==0

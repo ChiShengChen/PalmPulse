@@ -1,6 +1,6 @@
 [繁體中文](README.md) · **English**
 
-# PalmPulse 2.7 offline guide
+# PalmPulse 2.8 offline guide
 
 Open **PalmPulse-Offline.html** in a current browser with JavaScript enabled. The file contains the app, both languages, the example image and the analysis worker. It needs no web server or network connection. If a file preview shows only text, download the file and open it in a browser. Some mobile file viewers and browsers restrict camera use. Import a recording when necessary.
 
@@ -27,6 +27,20 @@ At timeout, a complete continuous interval with usable colour data remains avail
 **Ambient light for 60 s** keeps the torch off and stops the camera within 90 seconds. It provides a longer signal for PRV and breathing estimates if timing and signal checks pass. If red clips, another channel may still yield a pulse. Invalid EI and MI stay blank. These are relative optical changes within one recording and cannot measure pigment concentrations.
 
 Low-resolution colour samples stay in page memory. Export the colour CSV, PPG CSV or JSON with RGB means, colour samples and notes before resetting. The PPG CSV holds a relative waveform resampled to 30 Hz. JSON adds the actual mean sampling rate, estimated pulse rate, channel, quality and light status. Light, pressure, motion and camera processing can affect results. This feature has no clinical validation.
+
+### Wang pulse harmonics
+
+After a fingertip capture choose **Wang harmonics**, or open the page from **Pulse video**. Use **Import data** for a fingertip JSON containing frame RGB values (including v2.7) or a raw radial pressure CSV. Supply the header `time_s,pressure_mmhg`, increasing seconds and positive pressures. Limits are 8–120 s, 12–1000 Hz and 8 MB. Filtered PPG CSV lacks the baseline. Save the **fingertip page JSON** for later reanalysis. The harmonics page exports results only.
+
+Select an order to inspect individual beats. Switch between the two theory tables or hide labels. A labeled synthetic pressure example loads if no measurement is available. Camera intensity is an optical baseline. It cannot measure arterial pressure or palpation depth. Meridian labels are for studying the theory and cannot establish organ function or disease.
+
+With Node.js 20+ the same implementation runs in the extracted package. Run the first command for a synthetic example. Substitute your own input filenames in the other commands.
+
+```sh
+node offline/harmonics.mjs --demo
+node offline/harmonics.mjs fingertip.json > ratios.json
+node offline/harmonics.mjs pressure.csv --csv > beats.csv
+```
 
 ### Waveforms
 

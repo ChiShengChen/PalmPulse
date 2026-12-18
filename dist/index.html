@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="ppg.css">
   <link rel="stylesheet" href="language.css">
   <link rel="stylesheet" href="contact.css">
+  <link rel="stylesheet" href="harmonics.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -55,10 +56,16 @@
         <button class="btn primary" id="camera"><i data-icon="video"></i>開啟相機</button>
       </div>
     </div>
+    <div class="ha-links">
     <button id="goFinger" aria-controls="fingerPage">
       <span class="fg-shortcut"><i data-icon="print"></i></span><b>指尖量測</b>
       <span class="fg-entry-tip"><i data-icon="bolt"></i>後鏡頭＋閃光燈</span><i data-icon="next"></i>
     </button>
+    <button id="goHarmonics" aria-controls="harmonicsPage">
+      <span class="fg-shortcut"><i data-icon="harmonic"></i></span><b>王唯工諧波</b>
+      <span class="fg-entry-tip">C0 – C11</span><i data-icon="next"></i>
+    </button>
+    </div>
     <div id="pulseSite" class="site-bar"></div>
     <input id="file" type="file" accept="video/*,.mov,.m4v,.webm,.mp4" hidden>
     <input id="take" type="file" accept="video/*" capture="environment" hidden>
@@ -190,6 +197,7 @@
           </div>
           <div class="fg-caution" id="fingerCaution"><i data-icon="info"></i><span id="fingerCautionText">若感到發熱請立即停止。一般量測取樣 15 秒，最多開啟相機 30 秒。長時量測全程不開燈。</span></div>
           <div id="fingerTools" hidden>
+            <button class="btn" id="fingerHarmonics" data-finger="harmonics"><i data-icon="harmonic"></i>王唯工諧波 · C0 – C11</button>
             <button class="btn" id="fingerPigment" data-finger="pigment"><i data-icon="layers"></i>紅黑色素</button>
             <button class="btn" id="fingerLive" data-finger="live"><i data-icon="wave"></i>色差回顧</button>
             <button class="btn" id="fingerLab" data-finger="lab"><i data-icon="focus"></i>訊號分析</button>
@@ -261,6 +269,88 @@
       </section>
       <section id="fingerExperience" hidden></section>
       <footer><i data-icon="shield"></i><span>指尖取樣與低解析度色彩圖只暫存於此頁，重新量測即清除，不上傳。僅供研究，無法測量血氧、血壓或診斷疾病。</span></footer>
+    </section>
+    <section id="harmonicsPage" hidden aria-labelledby="haTitle">
+      <div class="heading">
+        <div class="titleline"><h1 id="haTitle">王唯工諧波分析</h1><span class="mode" id="haSource"></span></div>
+        <div class="ha-tools">
+          <button id="haDemo" class="plain"><i data-icon="reset"></i>合成示範</button>
+          <button id="haVideo" class="btn" hidden>本次影片</button>
+          <button id="haImport" class="btn"><i data-icon="upload"></i>匯入資料</button>
+          <input id="haFile" hidden type="file" accept=".csv,.json,text/csv,application/json">
+          <button id="haMeasure" class="btn primary"><i data-icon="print"></i>指尖量測</button>
+        </div>
+      </div>
+      <div id="haIntro"><i data-icon="info"></i><p id="haContext"></p></div>
+      <div id="haError" class="panel" role="alert" hidden></div>
+      <div id="haResult" hidden>
+        <dl class="panel ha-summary">
+          <div><dt>逐拍脈率</dt><dd id="haBpm"></dd></div>
+          <div><dt>實測取樣率</dt><dd id="haFs"></dd></div>
+          <div><dt>採用拍數</dt><dd id="haBeats"></dd></div>
+          <div><dt>可用階數</dt><dd id="haCount"></dd></div>
+        </dl>
+        <div class="ha-grid">
+          <section class="panel ha-spectrum" id="haSpectrum" aria-labelledby="haHeading">
+            <div class="ha-head"><h2 id="haHeading"><i data-icon="harmonic"></i>諧波分布</h2>
+              <select id="haMapping" aria-label="理論對照表">
+                <option value="review">十二項對照</option>
+                <option value="legacy">早期對照</option>
+                <option value="none">只看數值</option>
+              </select>
+            </div>
+            <p class="ha-caption" id="haLimit">經絡名稱僅供理論對照，振幅大小無法判斷臟腑虛實或疾病。</p>
+            <div class="ha-dc"><span id="haDCLabel"></span><b id="haDC"></b></div>
+            <div class="ha-row ha-columns"><span>階次</span><span>相對振幅</span><span>Cn %</span><span>WCV %</span></div>
+            <div id="haRows" role="group" aria-label="選擇諧波階次"></div>
+            <p class="ha-caption" id="haSampling"></p>
+          </section>
+          <section class="panel ha-detail" id="haDetail" aria-labelledby="haName">
+            <div class="ha-head">
+              <h2 id="haName"></h2>
+              <div class="ha-tools">
+                <button id="haPrev" class="plain" aria-label="上一階"><i data-icon="next"></i></button>
+                <button id="haNext" class="plain" aria-label="下一階"><i data-icon="next"></i></button>
+              </div>
+            </div>
+            <dl class="ha-values" aria-live="polite">
+              <div><dt>振幅比 Cn</dt><dd id="haRatio"></dd></div>
+              <div><dt>變異 WCV</dt><dd id="haCV"></dd></div>
+              <div><dt>相位 Pn</dt><dd id="haAngle"></dd></div>
+              <div><dt>相位標準差</dt><dd id="haSD"></dd></div>
+            </dl>
+            <div class="ha-head ha-sub"><h3>逐拍振幅比</h3><span id="haRange"></span></div>
+            <svg id="haTrend" viewBox="0 0 420 96" preserveAspectRatio="none" role="img" aria-label="逐拍振幅比百分比"></svg>
+            <div class="ha-axis"><span id="haFrom"></span><span id="haUntil"></span></div>
+            <div class="ha-head ha-sub"><h3>單拍分解</h3><output id="haPoint" for="haBeat"></output></div>
+            <input type="range" id="haBeat" aria-label="選擇單拍" min="0" step="1" value="0">
+            <div id="haWaveBlock">
+              <svg id="haWave" viewBox="0 0 420 125" preserveAspectRatio="none" role="img" aria-label="單拍重建與選定諧波"></svg>
+              <div class="ha-keys"><span>可用諧波合成</span><span id="haTerm"></span></div>
+            </div>
+            <p id="haDetailNote" class="ha-caption"></p>
+            <button id="haBack" class="plain"><i data-icon="back"></i>回到諧波分布</button>
+          </section>
+        </div>
+        <div class="ha-downloads"><span>匯出逐拍資料</span>
+          <button class="btn" id="haCSV"><i data-icon="download"></i>CSV</button>
+          <button class="btn" id="haJSON"><i data-icon="download"></i>JSON</button>
+        </div>
+      </div>
+      <details class="panel ha-method" id="haGuide">
+        <summary>輸入格式、算法與來源</summary>
+        <h3>帶入原始資料</h3>
+        <p>可匯入含逐幀 RGB 的指尖 JSON，或保留原始基線的橈動脈壓力 CSV。請使用兩欄標題 time_s,pressure_mmhg，時間以秒遞增，壓力須為正值。限 8–120 秒、12–1000 Hz、8 MB 以內。</p>
+        <p>已濾波的 PPG CSV 缺少原始基線與高頻成分，請改用指尖 JSON。多部位影片需先通過原本的脈率檢查，再以固定分區的綠色通道核對。</p>
+        <h3>怎麼讀這些數字</h3>
+        <p>C1 是脈波的基頻，C2 每拍振盪兩次，依序至 C11。點選階次後，藍線顯示可用成分合成的波形，綠線是選定的一階。</p>
+        <p>在濾波後的相鄰脈峰之間分拍，再用原始時間戳擬合傅立葉級數。C0 欄單列每拍基線 A0 的平均。光學資料保留亮度基線，只將波動反向。</p>
+        <p>Cn 是每拍振幅 An 除以 A0 後的平均百分比。WCV 是這些比值的樣本標準差除以平均值。Pn 以拍首為零點，採用餘弦相位的圓形平均與圓形標準差。</p>
+        <p>匯出另附以正負 180° 為界的算術平均相位，跨界時可能和圓形平均不同。逐拍變異達 50% 會提示波動大，這是顯示提醒，沒有臨床分界意義。</p>
+        <p>每個諧波週期至少需 3 個原始樣本，並檢查局部缺格。整段與各階都需至少 5 拍且涵蓋六成。這些是本工具的品質門檻。時戳近似或相位太分散時不報平均相位。</p>
+        <p>十二項對照以 C0 為心包、C11 為心。早期表以 C0 為心，未列 C11。切換只改標籤。</p>
+        <p class="ha-cites"><a href="https://doi.org/10.3109/03091902.2015.1016190" target="_blank" rel="noopener noreferrer">Chang &amp; Wang 2015</a> · <a href="https://file.aisacademy.org.cn/journal/article/21/JOAIMS-22-0006.pdf" target="_blank" rel="noopener noreferrer">Wang et al. 2023</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10927382/" target="_blank" rel="noopener noreferrer">2024 綜述表一</a> · <a href="https://www.mohw.gov.tw/dl-29472-310bb4cc-55ed-40e0-84dc-4e0dca703485.html" target="_blank" rel="noopener noreferrer">早期對照表</a></p>
+      </details>
     </section>
     <section id="syncPage" hidden aria-label="多部位同步比較">
       <div class="heading">
@@ -577,6 +667,7 @@
           <button id="labCamera" class="btn primary"><i data-icon="video"></i>開啟相機</button>
         </div>
       </div>
+      <button id="labHarmonics" class="plain"><i data-icon="harmonic"></i>王唯工諧波 · 整段分析<i data-icon="next"></i></button>
       <div id="labSite" class="site-bar"></div>
       <div id="labPending" role="status"></div>
       <div id="labView" hidden>
@@ -665,6 +756,11 @@
       <h3>拍攝與限制</h3>
       <p>使用均勻的柔光，關閉美肌、濾鏡及閃光燈。不同照片的光源、曝光與白平衡會改變讀值。陰影也會使暗度增加，兩種指數都會受到多種色素影響。只適合同張照片內的相對比較，無法確定色素成分或診斷皮膚疾病。</p>
       <p>影像只在本機處理，範例為合成手掌。分析參考 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10535813/" target="_blank" rel="noopener noreferrer">RGB 光密度法</a>，本工具未經臨床驗證。</p>
+    </div>
+    <div class="scroll" id="harmonicsHelp" hidden>
+      <h3>王唯工諧波分析</h3>
+      <p>完成指尖量測後選「王唯工諧波」。點選任一階查看逐拍振幅比，移動滑桿可比較該階與整拍形狀。</p>
+      <p>手機量的是光學變化，無法還原橈動脈壓力或中醫按壓手感。經絡標籤僅供理解理論。</p>
     </div>
     <div class="scroll" id="fingerHelp" hidden>
       <h3>找到正確的鏡頭</h3>

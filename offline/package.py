@@ -67,10 +67,10 @@ def main():
             z.write(OUT/'PalmPulse-Offline.html','PalmPulse-Offline.html')
             z.write(ROOT/'offline/README.md','README.md')
             z.write(ROOT/'offline/README.en.md','README.en.md')
-            for filename in ('palmpulse.py','language.py','colour.py','signals.py','report.py','advanced.py','research.mjs','sync.mjs','requirements.txt'):
+            for filename in ('palmpulse.py','language.py','colour.py','signals.py','report.py','advanced.py','research.mjs','sync.mjs','harmonics.mjs','requirements.txt'):
                 z.write(ROOT/'offline'/filename,'offline/'+filename)
             z.writestr('dist/package.json','{"type":"module"}')
-            for name in ('en','i18n','csv','rppg','sites','sync','research','experience','physio','sources','spatial','spectral','gains'):
+            for name in ('en','i18n','csv','rppg','sites','sync','research','experience','harmonics','physio','sources','spatial','spectral','gains'):
                 z.write(ROOT/'dist'/(name+'.js'),'dist/'+name+'.js')
             z.write(ROOT/'dist/palm.webp','dist/palm.webp')
             for file in sorted((ROOT/'research').iterdir()):

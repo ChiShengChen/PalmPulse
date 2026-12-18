@@ -1,4 +1,5 @@
 import {setupLanguage,translate} from './i18n.js'
+import {harmonicUI} from './harmonics-ui.js'
 import {fingerUI} from './contact-ui.js'
 import {ppgUI} from './ppg-ui.js'
 import {syncUI} from './sync-ui.js'
@@ -56,10 +57,11 @@ function useFinger(mode){
 const finger=fingerUI(useFinger,record=>{
   pendingFinger.clear()
   if(record){
-    for(const mode of ['live','pigment','sync','lab','ppg'])pendingFinger.add(mode)
+    for(const mode of ['live','pigment','sync','lab','ppg','harmonics'])pendingFinger.add(mode)
     setText('fingerSummary',Math.round(record.seconds)+' s · '+(record.bpm?record.bpm+' BPM · '+record.channel:'僅色彩資料'))
   }else{
     if(labFinger){labFinger=null;lab.clear()}
+    harmonic.clear('fingertip')
     colors.clearFinger();realtime.clearFinger();sync.clearFinger();ppg.clearFinger()
     setText('fingerSummary','')
   }
@@ -67,6 +69,17 @@ const finger=fingerUI(useFinger,record=>{
 const ppg=ppgUI(()=>result,()=>sync.snapshot(),()=>{askForBox=true;choose('file')},()=>changeView('sync'),finger.snapshot)
 $('tryFinger').onclick=$('goFinger').onclick=()=>{changeView('finger');window.scrollTo(0,0)}
 $('fingerBack').onclick=()=>{changeView('pulse');window.scrollTo(0,0)}
+const harmonic=harmonicUI(finger.snapshot,()=>result,()=>$('goFinger').click())
+let preferVideo=false
+function openHarmonics(record){
+  preferVideo=!!record&&!record.demo&&record.source!=='fingertip'
+  if(preferVideo)pendingFinger.delete('harmonics')
+  if(record?.source==='fingertip')pendingFinger.add('harmonics')
+  window.scrollTo(0,0)
+  changeView('harmonics')
+}
+$('goHarmonics').onclick=()=>openHarmonics(result)
+$('labHarmonics').onclick=()=>openHarmonics(labFinger||result)
 $('goPpg').onclick=()=>changeView('ppg')
 const lab=labUI(palm,()=>labFinger||result)
 $('labFile').onclick=()=>choose('file')
@@ -76,7 +89,7 @@ $('labReset').onclick=()=>{
   else $('reset').click()
 }
 $('goLab').onclick=()=>changeView('lab')
-const titles={pulse:'多部位脈波',finger:'指尖量測',sync:'同步比較',ppg:'PPG 波形比較',lab:'生醫訊號分析',live:'即時紅黑色素',pigment:'紅黑色素分析'}
+const titles={harmonics:'王唯工諧波分析',pulse:'多部位脈波',finger:'指尖量測',sync:'同步比較',ppg:'PPG 波形比較',lab:'生醫訊號分析',live:'即時紅黑色素',pigment:'紅黑色素分析'}
 const currentMode=()=>Object.hasOwn(titles,location.hash.slice(1))?location.hash.slice(1):'pulse'
 function setMode(mode){
   pause()
@@ -86,14 +99,15 @@ function setMode(mode){
   if(mode!=='sync')sync.close()
   if(mode!=='finger')finger.close()
   for(const id of Object.keys(titles)){
-    $('go'+id[0].toUpperCase()+id.slice(1)).setAttribute('aria-pressed',String(mode===id||mode==='finger'&&id==='pulse'))
+    $('go'+id[0].toUpperCase()+id.slice(1)).setAttribute('aria-pressed',String(mode===id||(mode==='finger'||mode==='harmonics')&&id==='pulse'))
     $(id+'Page').hidden=$(id+'Help').hidden=mode!==id
   }
-  setText('dropText',mode==='ppg'?'放開以匯入 PPG CSV 或影片':pigmentMode?'放開以匯入照片':'放開以匯入影片')
+  setText('dropText',mode==='harmonics'?'放開以匯入指尖 JSON 或壓力 CSV':mode==='ppg'?'放開以匯入 PPG CSV 或影片':pigmentMode?'放開以匯入照片':'放開以匯入影片')
   document.title='PalmPulse · '+titles[mode]
   const contact=pendingFinger.delete(mode)?finger.snapshot():null
   $('fingerLink').hidden=!finger.snapshot()||mode==='finger'||mode==='pulse'
   if(mode==='ppg'){ppg.open();if(contact)ppg.showFinger()}
+  else if(mode==='harmonics'){harmonic.open(contact,preferVideo);preferVideo=false}
   else if(mode==='finger')finger.draw()
   else if(mode==='sync')sync.open(contact)
   else if(mode==='lab'){if(contact)labFinger=contact;lab.open()}
@@ -176,6 +190,7 @@ async function toggle(){
 function show(r,s){
   pause()
   if(!result.demo && source!==s)release(source)
+  harmonic.clear('video')
   labFinger=null;pendingFinger.delete('lab');lab.clear();source=s;result=r;bars.show(r)
   if(r.demo)lastClip=null
   const card=experience(r,'recording')
@@ -338,6 +353,7 @@ document.addEventListener('drop',e=>{
   e.preventDefault();enter=0;$('drop').hidden=true
   if(!$('fingerPage').hidden)return
   const file=e.dataTransfer.files[0]
+  if(!dialog()&&!$('harmonicsPage').hidden)return harmonic.importFile(file)
   if(!dialog()&&!$('ppgPage').hidden&&/\.csv$/i.test(file?.name))return ppg.importCSV(file)
   if(!dialog())(!$('syncPage').hidden?sync.importVideo:!$('livePage').hidden?realtime.importVideo:pigmentMode?colors.importPhoto:importClip)(file)
 })

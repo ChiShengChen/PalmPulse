@@ -1,3 +1,4 @@
+import {videoHarmonics} from '../dist/harmonics.js'
 import {extract, analyze, skin} from '../dist/rppg.js'
 import {spawnSync} from 'node:child_process'
 import {writeFileSync,mkdirSync} from 'node:fs'
@@ -67,6 +68,12 @@ for(const [bpm,mode,encoded] of [[74,'pulse',true],[54,'pulse',true],[108,'pulse
       assert(Math.abs(r.bpm-bpm)<1.5)
       assert(r.frames[150].local.filter(v=>v!==0).length>60)
       assert.equal(r.zones,5)
+      if(mode==='pulse'&&bpm===74){
+        const h=videoHarmonics(r)
+        assert.equal(h.reason,null)
+        assert(Math.abs(h.bpm-bpm)<1.5)
+        assert(h.orders[0].cn_pct>0&&h.orders[10].cn_pct===null)
+      }
     }else assert.equal(r.bpm,null)
   }catch(e){console.error(e.message,r.stats);failures++}
 }
@@ -77,6 +84,7 @@ for(const flicker of [75,37.5,40,42]){
   const r=trial(0,'global',true,{flicker,gray:flicker!==75,random:noiseSource(flickerSeed)})
   assert.equal(r.bpm,null,'Spurious pulse under global flicker at '+flicker)
   assert.equal(r.code,'light','Expected a lighting veto at '+flicker)
+  assert.equal(videoHarmonics(r).reason,'quality')
   assert.ok(!r.frames.some(f=>f.local?.some(v=>v!==0)),'Rejected clips must not have a pulse map')
 }
 // A background that changes independently of the palm can happen to run

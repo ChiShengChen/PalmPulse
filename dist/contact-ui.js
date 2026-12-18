@@ -1,3 +1,4 @@
+import {fingerSamples} from './harmonics.js'
 import {fingerCamera} from './contact-camera.js'
 import {contactSeconds,fingerCSV} from './contact.js'
 import {download} from './media.js'
@@ -226,9 +227,9 @@ export function fingerUI(navigate,changed){
     const content=asCSV?fingerCSV(completed):JSON.stringify({
       source:'fingertip_camera_ppg',status:completed.code,estimated_bpm:bpm,quality:quality??null,channel,torch:lamp,
       camera_fps:+fps.toFixed(2),resampled_hz:fs??null,ppg:Array.from(signal,v=>+v.toFixed(7)),
-      approximate_timing:completed.approx,frame_gap:completed.frameGap,experience:completed.experience,
+      approximate_timing:completed.approx,frame_gap:completed.frameGap,harmonics:completed.harmonics,experience:completed.experience,
       optical:{indices:['EI','MI'],notice:colorLimit,samples:rows},
-      channels:{columns:['time_s','red','green','blue'],samples:completed.frames.map(f=>[f.time,...f.rgb].map(n=>+n.toFixed(6)))}
+      channels:{columns:['time_s','red','green','blue'],samples:fingerSamples(completed.frames)}
     },localize)
     download(new Blob([content],{type:asCSV?'text/csv;charset=utf-8':'application/json'}),
       'PalmPulse-Fingertip-'+Date.now()+(asCSV?'.csv':'.json'))
