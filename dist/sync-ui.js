@@ -224,6 +224,7 @@ export function syncUI(getClip){
   schematic()
   return {
     open(){if(!current)demo();else{header();redraw()}},
+    snapshot:()=>view,
     close:dispose,
     importVideo:file=>prepare(file),
     suspend(){

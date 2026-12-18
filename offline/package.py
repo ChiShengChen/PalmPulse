@@ -47,6 +47,12 @@ def main():
         pairs = json.loads((samples/'Synthetic-Sync'/'sync.json').read_text(encoding='utf8'))['pairs']
         if [p['lagSamples'] for p in pairs] != [2, 3, 1]:
             raise ValueError('Unexpected phase or time delay on synthetic synchronization example')
+        # Use the same labelled example as the browser's CSV download.
+        ppg = subprocess.check_output(
+            ['node', '--input-type=module', '-e',
+             "import {exampleCSV} from './dist/ppg.js';process.stdout.write(exampleCSV())"],
+            cwd=ROOT)
+        (samples / 'Synthetic-PPG.csv').write_bytes(ppg)
         with ZipFile(target, 'w', compression=ZIP_DEFLATED, compresslevel=9) as z:
             z.write(OUT/'PalmPulse-Offline.html','PalmPulse-Offline.html')
             z.write(ROOT/'offline/README.md','README.md')

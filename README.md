@@ -1,8 +1,44 @@
-# PalmPulse 2.3 · 多部位同步脈波、相對色差與生醫訊號分析
+# PalmPulse 2.4 · PPG 波形圖解、多部位同步脈波與相對色差
 
 在手機或桌機的瀏覽器中，從影片中指定的皮膚區域估計脈動主頻，同步比較原始影像、相對色度疊圖與五區合成波形。開啟相機即可即時查看兩處皮膚的泛紅和暗度波形，也可匯入單張照片或影片。單檔版在瀏覽器內運算，另提供 Python + OpenCV 批次版。兩版都在本機分析，不用上傳影像。
 
 **預設畫面為模擬範例。** 下方截圖來自實際執行的 App。手掌示範圖由 AI 生成，74 BPM、色彩分布和波形均為合成資料。開啟相機或匯入檔案後才會分析自己的影像。
+
+## PPG 波形比較與圖解
+
+開啟「波形圖解」或[本機圖解頁](http://127.0.0.1:8080/#ppg)。點選字母可對照兩種訊號，選擇 **PR、QRS、ST、QT、R–R、PAT** 則會標亮對應區間。所有教學標記均使用合成曲線，時間比例供示意。相機、影片和 CSV 不會產生心電圖。
+
+![上軌 PQRST 與下軌 OSND 互動標示，選取心電圖 ST 段](docs/PalmPulse-V2.4-PQRST.jpg)
+
+| 訊號 | 圖上標記 | 如何區分 |
+| --- | --- | --- |
+| ECG 心電圖 | P、Q、R、S、T | P 代表心房去極化，QRS 反映心室去極化，T 反映心室再極化。S 在 R 波後向下。ST 段由 QRS 結束的 J 點延伸到 T 波起點。 |
+| PPG 光學脈波 | O、S、N、D | O 為起點、S 為收縮峰、N 為重搏切跡、D 為舒張峰。實際波形可能缺少清楚的切跡或次峰。 |
+| 跨訊號示意 | PAT | 此處由 ECG 的 R 峰量到周邊 PPG 的 O 點，包含射血前期。實測需要時間同步的心電與光學資料。 |
+
+筆記的手動 S–T 量距仍保留在「脈波對照」。原儀器定義待確認，圖解不會替原筆記指定起訖點或風險等級。
+
+### 比較兩條波形
+
+![同樣 75 BPM 的合成脈波經過濾波後，主峰和切跡外觀改變](docs/PalmPulse-V2.4-Compare.jpg)
+
+- 選「比較波形」切到 A／B 疊圖。可比較四組教學範例、單區影片、同步比較所選區間的各部位，以及兩份接觸式 PPG CSV。下載的合成範例由 `ppg_demo` 欄位標示。自備檔案請用 `time_s,ppg` 或 `time_ms,ppg`，規格見[單機版操作說明](offline/README.md)。
+- 「單拍」將通過檢查的各拍分別縮放到 201 點，顯示振幅中位數曲線。點選 O、S、N、D 或拖曳游標比較振幅。標記只會放在教學用的「雙峰示意」。可以比較主峰位置、半高寬和皮爾森相關係數。波形相關度沒有診斷分級。
+- 「連續 4 秒」保留各自節奏，橫軸從各自紀錄起算。按「脈率變快」可看見同一種脈形在 4 秒內分別出現 5 拍與 8 拍，換成單拍後形狀重合。兩個模式都能匯出目前曲線與來源資訊。獨立錄製的資料無法推算相對延遲。
+- 「濾波前後」將 75 BPM 示意輸入實際 0.68–3.15 Hz 濾波器。從各自波谷起算，單拍主峰位置為 20% 與 30%。這是濾波與重新分拍後的形狀差異。請勿把這個差值解讀成傳遞時間。
+
+<details>
+<summary>手機畫面、分拍方法與參考資料</summary>
+
+<img src="docs/PalmPulse-V2.4-Mobile.jpg" width="350" alt="手機版選取 PPG 的 S 點，顯示收縮峰說明">
+
+影片沿用通過品質檢查的相對 POS 波形。CSV 按時間重採樣至均勻網格，以帶通訊號估主頻並尋找候選脈峰，在未帶通的輸入中取相鄰峰間最低點作為分拍邊界。只採用前後間期皆通過既有檢查、長度達 6 個取樣間隔且與預期週期偏差不超過 35% 的候選拍，另排除振幅過小的拍。各拍縮放至 0–1 後取中位數模板，以相關係數至少 0.7、留存至少 60% 且達 5 拍為顯示條件。這些是程式的經驗門檻。圖表插值不會提高時間解析度。
+
+執行 `node tests/ppg.mjs` 可複驗標記與區間端點、濾波、取樣率、輸入錯誤、同步部位、品質拒判和 CSV。合成 CSV 的 15 秒示例在瀏覽器與 Node.js 都讀出 75 BPM 並採用 17 拍。測試不代表真人量測準確度。
+
+讀圖依據包含 [MSD Manual 的 ECG 基礎](https://www.merckmanuals.com/professional/cardiovascular-disorders/cardiovascular-tests-and-procedures/electrocardiography)、[PPGFeat 的 O/S/N/D 定義](https://doi.org/10.3389/fbioe.2023.1199604)、[pyPPG 的光學特徵點](https://doi.org/10.1088/1361-6579/ad33a2)、[VascAgeNet 的 PAT 說明](https://doi.org/10.1152/ajpheart.00392.2021) 及[接觸式與相機 PPG 的差別](https://doi.org/10.3390/s21175910)。
+
+</details>
 
 ## 多部位同步比較
 
@@ -241,6 +277,8 @@ PP_SYNC_VIDEO=build/sync.mp4 PP_FIXTURES=build/fixtures PP_SITE_VIDEO=build/regi
 | --- | --- |
 | `dist/index.html`、`styles.css`、`icons.js` | 繁體中文介面、響應式排版與圖示 |
 | `dist/app.js` | 錄影、回放、對話框和匯出 |
+| `dist/ppg.js`、`tests/ppg.mjs` | 代表波形、形狀指標、CSV 與合成測試 |
+| `dist/ppg-anatomy.js`、`dist/ppg-chart.js`、`dist/ppg-ui.js`、`dist/ppg.css` | ECG 與 PPG 互動圖解、比較頁和游標 |
 | `dist/experience.js`、`dist/experience-ui.js`、`dist/experience.css` | 脈波筆記、手動 S–T 時間尺與匯出 |
 | `dist/media.js` | 影片解碼、抽格、逐格備援和 CSV |
 | `dist/sync.js`、`dist/sync-media.js` | 同步取樣、分窗、相位差、互相關、品質檢查與 CSV |

@@ -1,3 +1,4 @@
+import {ppgUI} from './ppg-ui.js'
 import {syncUI} from './sync-ui.js'
 import {region,sites,pixelBox} from './sites.js'
 import {pickSite,siteBars} from './site-ui.js'
@@ -40,25 +41,29 @@ $('jumpExperience').onclick=()=>{
 }
 const sync=syncUI(()=>lastClip)
 $('goSync').onclick=()=>changeView('sync')
+const ppg=ppgUI(()=>result,()=>sync.snapshot(),()=>{askForBox=true;choose('file')},()=>changeView('sync'))
+$('goPpg').onclick=()=>changeView('ppg')
 const lab=labUI(palm,()=>result)
 $('labFile').onclick=()=>choose('file')
 $('labCamera').onclick=()=>{openBox('capture');prepareCamera()}
 $('labReset').onclick=()=>$('reset').click()
 $('goLab').onclick=()=>changeView('lab')
-const currentMode=()=>location.hash==='#sync'?'sync':location.hash==='#lab'?'lab':location.hash==='#live'?'live':location.hash==='#pigment'?'pigment':'pulse'
+const titles={pulse:'多部位脈波',sync:'同步比較',ppg:'PPG 波形比較',lab:'生醫訊號分析',live:'即時紅黑色素',pigment:'紅黑色素分析'}
+const currentMode=()=>Object.hasOwn(titles,location.hash.slice(1))?location.hash.slice(1):'pulse'
 function setMode(mode){
   pause()
   const live=mode==='live'
   pigmentMode=mode==='pigment'
   if(!live)realtime.close()
   if(mode!=='sync')sync.close()
-  for(const [tab,id] of [['Pulse','pulse'],['Sync','sync'],['Pigment','pigment'],['Live','live'],['Lab','lab']]){
-    $('go'+tab).setAttribute('aria-pressed',String(mode===id))
+  for(const id of Object.keys(titles)){
+    $('go'+id[0].toUpperCase()+id.slice(1)).setAttribute('aria-pressed',String(mode===id))
     $(id+'Page').hidden=$(id+'Help').hidden=mode!==id
   }
-  setText('dropText',pigmentMode?'放開以匯入照片':'放開以匯入影片')
-  document.title='PalmPulse · '+(mode==='sync'?'同步比較':mode==='lab'?'生醫訊號分析':live?'即時紅黑色素':pigmentMode?'紅黑色素分析':'多部位脈波')
-  if(mode==='sync')sync.open()
+  setText('dropText',mode==='ppg'?'放開以匯入 PPG CSV 或影片':pigmentMode?'放開以匯入照片':'放開以匯入影片')
+  document.title='PalmPulse · '+titles[mode]
+  if(mode==='ppg')ppg.open()
+  else if(mode==='sync')sync.open()
   else if(mode==='lab')lab.open()
   else if(live)realtime.open()
   else if(pigmentMode)colors.open()
@@ -143,6 +148,7 @@ function show(r,s){
   pulseCard(card,r.signal)
   explainPulse({...pulseNote(r),target:r.target,experience:card})
   if(!$('labPage').hidden)lab.open()
+  if(!$('ppgPage').hidden)ppg.open()
   document.body.toggleAttribute('data-demo',!!r.demo)
   $('reset').hidden=!!r.demo
   setText('source',r.demo?'手掌示範':'本機影片 · '+r.target.label)
@@ -295,7 +301,9 @@ document.addEventListener('dragover',e=>e.preventDefault())
 document.addEventListener('dragleave',()=>{enter=Math.max(enter-1,0);if(!enter)$('drop').hidden=true})
 document.addEventListener('drop',e=>{
   e.preventDefault();enter=0;$('drop').hidden=true
-  if(!dialog())(!$('syncPage').hidden?sync.importVideo:!$('livePage').hidden?realtime.importVideo:pigmentMode?colors.importPhoto:importClip)(e.dataTransfer.files[0])
+  const file=e.dataTransfer.files[0]
+  if(!dialog()&&!$('ppgPage').hidden&&/\.csv$/i.test(file?.name))return ppg.importCSV(file)
+  if(!dialog())(!$('syncPage').hidden?sync.importVideo:!$('livePage').hidden?realtime.importVideo:pigmentMode?colors.importPhoto:importClip)(file)
 })
 
 // A camera stream only exists while the capture dialog is open.

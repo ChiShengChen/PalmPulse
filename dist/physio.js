@@ -127,8 +127,9 @@ function respir(x,fs,times,ibi,baseline){
   const group=estimates.map(a=>estimates.filter(b=>Math.abs(a.rpm-b.rpm)<=2)).sort((a,b)=>b.length-a.length)[0]||[]
   return {rpm:group.length>1?avg(group.map(a=>a.rpm)):null,estimates}
 }
-export function pulses(input,fs,bpm,baseline=null,timing=true){
-  const x=zscore(input),beats=[],d1=derivative(x,fs),d2=derivative(d1,fs)
+// x is already standardized. Reuse the same peak and interval checks for waveform comparison.
+export function peakSeries(x,fs,bpm){
+  const beats=[]
   const refractory=.54*60/bpm*fs
   for(let i=1;i<x.length-1;i++){
     if(x[i]<.28||x[i-1]>=x[i]||x[i+1]>x[i])continue
@@ -147,6 +148,11 @@ export function pulses(input,fs,bpm,baseline=null,timing=true){
     if(cur.ok){run.push(ms);valid++;if(run.length>longest.length)longest=run}
     else run=[]
   }
+  return {beats,all,valid,longest}
+}
+export function pulses(input,fs,bpm,baseline=null,timing=true){
+  const x=zscore(input),d1=derivative(x,fs),d2=derivative(d1,fs)
+  const {beats,all,valid,longest}=peakSeries(x,fs,bpm)
   const ratio=valid/Math.max(1,all.length),good=timing&&fs>=23.5&&ratio>=.9&&longest.length>=25&&x.length/fs>=30
   const reason=!timing||fs<23.5?'請提供原始時間戳、有效取樣率至少 24 Hz 且無明顯缺格的影片。':x.length/fs<30?'逐搏統計至少需 30 秒。':!good?'連續有效間期不足或異常間期過多。':''
   const prv=good?variability(longest):null

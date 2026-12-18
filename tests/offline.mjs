@@ -43,6 +43,11 @@ try{
     assert.ok(html.includes('id="'+id+'"'))
   }
   assert.ok(html.includes('PalmPulse Sync 1'))
+  for(const id of ['goPpg','ppgPage','ppgHelp','pgDiagram','pgIntervals','pgLetters','pgDefinition','pgChart','pgA','pgB','pgPoints','pgExamples','ppgImport','ppgSave']){
+    assert.equal(html.split('id="'+id+'"').length,2,'Expected one '+id)
+  }
+  assert.ok(html.includes('10.1088/1361-6579/ad33a2'))
+  assert.ok(html.includes('modules["ppg-ui.js"]')&&html.includes('.pg-layout{'))
   assert.equal(output.experience.pulseST.manual,null)
   assert.equal(output.experience.rrNote.evaluated,false)
   for(const id of ['pulseExperience','labExperience'])assert.ok(html.includes('id="'+id+'"'))

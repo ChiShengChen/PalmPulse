@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="experience.css">
   <link rel="stylesheet" href="sites.css">
   <link rel="stylesheet" href="sync.css">
+  <link rel="stylesheet" href="ppg.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -24,6 +25,7 @@
       <nav class="modes" aria-label="分析模式">
         <button id="goPulse" aria-pressed="true" aria-controls="pulsePage"><i data-icon="wave"></i>多部位脈波</button>
         <button id="goSync" aria-pressed="false" aria-controls="syncPage"><i data-icon="sync"></i>同步比較</button>
+        <button id="goPpg" aria-pressed="false" aria-controls="ppgPage"><i data-icon="book"></i>波形圖解</button>
         <button id="goPigment" aria-pressed="false" aria-controls="pigmentPage"><i data-icon="layers"></i>紅黑色素</button>
         <button id="goLive" aria-pressed="false" aria-controls="livePage"><i data-icon="video"></i>即時色差</button>
         <button id="goLab" aria-pressed="false" aria-controls="labPage"><i data-icon="focus"></i>訊號分析</button>
@@ -31,7 +33,7 @@
       <div class="header-tools">
         <span class="privacy"><i data-icon="shield"></i>本機處理</span>
         <span class="divider"></span>
-        <button id="help" class="plain"><i data-icon="help"></i><span>使用說明</span></button>
+        <button id="help" aria-label="使用說明" class="plain"><i data-icon="help"></i><span>使用說明</span></button>
       </div>
     </div>
   </header>
@@ -172,6 +174,100 @@
         </section>
         <footer><i data-icon="info"></i><span id="syncFoot"></span></footer>
       </div>
+    </section>
+    <section id="ppgPage" hidden aria-label="PPG 波形比較與介紹">
+      <div class="heading">
+        <div><div class="titleline"><h1>PPG 波形比較與圖解</h1></div>
+          <p>心電圖（ECG）記錄心臟的電活動。光體積描記法（PPG）透過光線變化觀察皮膚下的血液容積起伏。</p></div>
+        <div class="actions">
+          <button class="btn" id="pgJump"><i data-icon="down"></i>比較波形</button>
+          <button class="btn primary" id="ppgLoad"><i data-icon="upload"></i>匯入訊號</button>
+        </div>
+      </div>
+      <div class="pg-layout" id="pgAnatomy">
+        <section class="panel pg-anatomy">
+          <div class="pg-row"><h2><i data-icon="sync"></i>心電與脈波對照</h2><span class="mode"><b></b>合成示意</span></div>
+          <div class="pg-axes" id="pgAxes">
+            <canvas id="pgDiagram" role="img" aria-label="上軌為合成心電圖的 P、Q、R、S、T，下軌為光學脈波的 O、S、N、D。兩軌顯示示意時序。"></canvas>
+            <div class="pg-ecg-caption">ECG <span>心電圖</span></div>
+            <div class="pg-opt-caption">PPG <span>光學脈波</span></div>
+            <div id="pgLetters"></div>
+          </div>
+          <div class="pg-row pg-caption"><span>點選字母查看各點意義</span><span>時間方向 →</span></div>
+        </section>
+        <aside class="panel pg-key">
+          <h2><i data-icon="book"></i>標記說明</h2>
+          <div class="pg-explain" aria-live="polite" aria-atomic="true">
+            <small id="pgFamily"></small>
+            <h3 id="pgTerm"></h3>
+            <p id="pgDefinition"></p>
+          </div>
+          <h3>查看區間</h3>
+          <div id="pgIntervals" role="group" aria-label="心電與脈波區間"></div>
+          <p class="pg-limit">上軌是教學心電圖，沒有用相機推算心電訊號。兩軌的時間差僅供示意。</p>
+        </aside>
+      </div>
+      <div class="pg-row pg-divider" id="pgCompare">
+        <div class="titleline"><h2>A／B 波形比較</h2><span class="mode"><b></b><span id="ppgBadge">合成示意</span></span></div>
+        <div class="actions"><button class="plain" id="pgTop">回到圖解</button><button class="btn" id="ppgSave"><i data-icon="download"></i>匯出 CSV</button></div>
+      </div>
+      <div class="pg-layout">
+        <section class="panel pg-main">
+          <div class="pg-row"><h2><i data-icon="wave"></i>波形對照</h2>
+            <div class="times" role="group" aria-label="比較尺度">
+              <button id="pgBeat" aria-pressed="true">單拍</button><button id="pgTime" aria-pressed="false">連續 4 秒</button>
+            </div>
+          </div>
+          <div class="pg-pair">
+            <div class="pg-source pg-a"><label><b>A</b><select aria-label="波形 A" id="pgA"></select><i data-icon="down"></i></label><span id="pgInfoA"></span></div>
+            <div class="pg-source pg-b"><label><b>B</b><select aria-label="波形 B" id="pgB"></select><i data-icon="down"></i></label><span id="pgInfoB"></span></div>
+          </div>
+          <p role="status" id="pgAlert" hidden></p>
+          <div class="pg-graph">
+            <canvas id="pgChart" tabindex="0" role="slider" aria-label="相對振幅游標，左右鍵移動" aria-valuemin="0"></canvas>
+          </div>
+          <div class="pg-row pg-probe"><span id="pgRead"></span><span id="pgValues"></span></div>
+          <label class="pg-offset" hidden id="pgWindow">起點<input id="pgOffset" type="range" value="0" min="0" max="0" step=".01" aria-label="兩路各自的顯示起點"><output id="pgFrom" for="pgOffset"></output></label>
+          <dl class="pg-stats" id="pgStats"></dl>
+        </section>
+        <aside class="panel pg-guide">
+          <h2><i data-icon="book"></i>認識一拍脈波</h2>
+          <p id="pgGuideHint"></p>
+          <div id="pgPoints"></div>
+        </aside>
+      </div>
+      <section class="panel pg-lessons">
+        <div class="pg-row"><h2><i data-icon="layers"></i>波形範例</h2><span>選一組查看差異</span></div>
+        <div id="pgExamples"></div>
+        <p id="pgTip" aria-live="polite"></p>
+      </section>
+      <section class="pg-info" aria-label="波形閱讀指引">
+        <details open>
+          <summary>接觸式 PPG 與相機 rPPG 有什麼差別？</summary>
+          <p>指夾或穿戴裝置使用貼近皮膚的光源和感測器。相機式 rPPG 從影片擷取皮膚顏色的細微變化，容易受到動作、光線和影格率影響。兩者都能呈現脈動，細節可能不同。</p>
+        </details>
+        <details>
+          <summary>主峰位置、半高寬和相關係數怎麼讀？</summary>
+          <p>單拍橫軸是由波谷到下一個波谷的進度，縱軸是 0 到 1 的相對振幅。主峰位置是最高點所在的進度。半高寬是從主峰向左右找最近的 0.5 交點，計算兩者相隔多少個百分點。</p>
+          <p>形狀相關 r 是兩條單拍曲線的皮爾森相關係數，介於 −1 和 1 之間。接近 1 表示起伏相似。縮放會消去原來的振幅和時間差，無法用這些數字比較實際血流量或評估健康。</p>
+        </details>
+        <details>
+          <summary>為什麼看不清切跡？</summary>
+          <p>拍攝部位、晃動、取樣和濾波都可能改變曲線。影片分析使用 0.68–3.15 Hz 的頻帶，較細的起伏可能被平滑掉。即使脈率接近，形狀也可能不同。這裡的四個標記只解說合成圖，與手動 S–T 時間尺分開。</p>
+        </details>
+        <details>
+          <summary>資料處理與參考文獻</summary>
+          <p>匯入波形以相鄰脈峰之間的最低點分拍。每拍縮放到 201 點，取形狀一致的至少 5 拍，逐點計算中位數後再縮放。影片使用已處理的相對訊號。PPG CSV 只用濾波結果協助找拍，繪圖保留原輸入的波形方向或你指定的反向。</p>
+          <p>連續模式以各路資料開頭為零點，分別縮放視窗振幅。圖上的插值無法提高原始時間解析度。延遲和相位請在「同步比較」使用同一鏡頭的紀錄。</p>
+          <p>MSD Manual · <a href="https://www.merckmanuals.com/professional/cardiovascular-disorders/cardiovascular-tests-and-procedures/electrocardiography" target="_blank" rel="noopener noreferrer">Electrocardiography</a> · Standard ECG Components</p>
+          <p>PPGFeat，2023 · <a href="https://doi.org/10.3389/fbioe.2023.1199604" target="_blank" rel="noopener noreferrer">O、S、N、D 標記</a> · 10.3389/fbioe.2023.1199604</p>
+          <p>VascAgeNet · <a href="https://doi.org/10.1152/ajpheart.00392.2021" target="_blank" rel="noopener noreferrer">脈波到達時間</a> · 10.1152/ajpheart.00392.2021</p>
+          <p>Park 等，2022 · <a href="https://doi.org/10.3389/fphys.2021.808451" target="_blank" rel="noopener noreferrer">PPG 原理與波形特徵</a> · 10.3389/fphys.2021.808451</p>
+          <p>pyPPG，2024 · <a href="https://doi.org/10.1088/1361-6579/ad33a2" target="_blank" rel="noopener noreferrer">脈波標記的定義</a> · 10.1088/1361-6579/ad33a2</p>
+          <p>Sensors，2021 · <a href="https://doi.org/10.3390/s21175910" target="_blank" rel="noopener noreferrer">接觸式與相機波形比較</a> · 10.3390/s21175910</p>
+        </details>
+      </section>
+      <footer><i data-icon="info"></i><span>供教學與訊號研究。示意曲線沒有正常或異常分級，無法據此判斷疾病、血壓或血管年齡。</span></footer>
     </section>
     <section id="pigmentPage" hidden aria-label="紅黑色素分析">
       <div class="heading">
@@ -341,8 +437,39 @@
     </section>
   </main>
   <div class="drop" hidden id="drop"><i data-icon="upload"></i><span id="dropText">放開以匯入影片</span></div>
+  <dialog id="ppgImport" class="modal">
+    <div class="dhead"><h2><i data-icon="upload"></i>匯入訊號</h2><button class="icon" data-close aria-label="關閉"><i data-icon="x"></i></button></div>
+    <div class="scroll">
+      <h3>接觸式 PPG 檔案</h3>
+      <p>選擇 10–120 秒、25–500 Hz 的等間隔 CSV。第一列為 <code>time_s,ppg</code> 或 <code>time_ms,ppg</code>，下方每列填時間和振幅。檔案僅在本機讀取。</p>
+      <div class="pg-row">
+        <label>放入 <select id="pgSlot" aria-label="匯入到哪條波形"><option value="1">波形 B</option><option value="0">波形 A</option></select></label>
+        <label><input id="pgInvert" type="checkbox"> 振幅反向</label>
+      </div>
+      <div class="dialogActions">
+        <button class="plain" id="pgSample">下載合成範例</button>
+        <button class="btn primary" id="pgChoose">選擇 CSV</button>
+        <input type="file" accept=".csv,text/csv" id="pgFile" hidden>
+      </div>
+      <p id="pgImportError" role="alert" hidden></p>
+      <button class="plain" id="pgForget" hidden>清除已載入的 CSV</button>
+      <h3>相機 rPPG</h3>
+      <p>匯入單區影片會更新「多部位脈波」的紀錄與手動標記。也可以前往「同步比較」設定多個部位，再回到這裡從 A、B 選單選取。</p>
+      <div class="dialogActions"><button class="btn" id="pgSync">同步比較</button><button class="btn" id="pgVideo">匯入影片並框選</button></div>
+    </div>
+  </dialog>
   <dialog id="helpbox" class="modal">
     <div class="dhead"><h2><i data-icon="help"></i>使用說明</h2><button class="icon" data-close aria-label="關閉"><i data-icon="x"></i></button></div>
+    <div class="scroll" id="ppgHelp" hidden>
+      <h3>心電圖與光學脈波</h3>
+      <p>上軌顯示心電圖的 P、Q、R、S、T，下軌顯示光學脈波的 O、S、N、D。點選字母或區間即可查看說明。兩軌都使用合成資料，與匯入的影片或 CSV 無關。</p>
+      <h3>從四個位置開始</h3>
+      <p>選「波形範例」中的任一組，點選「認識一拍脈波」的項目，就會看到對應的教學位置。可在圖上拖曳或用方向鍵讀取兩條線的相對振幅。</p>
+      <h3>比較自己的資料</h3>
+      <p>可匯入接觸式 PPG CSV 或影片，也可從 A、B 選單選用「多部位脈波」或「同步比較」最近的結果。切換同步分析區間後請回來查看更新。示意波形與模擬取樣會明確標示。</p>
+      <p>單拍比較波形輪廓。連續 4 秒比較節奏，滑動起點可瀏覽不同片段。各路的零點依各自紀錄起算，合成範例保持固定。匯出 CSV 只包含目前顯示的曲線和來源資訊。</p>
+      <h3>判讀範圍</h3><p>相機波形受濾波、動作與取樣影響。只標記教學示意圖，不自動辨識實測切跡、舒張峰或 S–T 間距。形狀相似度沒有醫療分級。</p>
+    </div>
     <div class="scroll" id="syncHelp" hidden>
       <h3>同一畫面，兩到四個取樣區</h3>
       <p>匯入至少 10 秒的影片，或開啟即時相機。建議在均勻柔光下固定拍攝 20 至 30 秒，每秒至少 30 格。從「多部位脈波」匯入或錄完的影片也可沿用。示範資料由程式合成。</p>
