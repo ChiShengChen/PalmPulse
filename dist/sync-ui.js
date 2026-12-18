@@ -1,3 +1,4 @@
+import {localize,translate} from './i18n.js'
 import {$,canvas} from './visuals.js'
 import {icon} from './icons.js'
 import {loadVideo,release,download,once} from './media.js'
@@ -45,6 +46,7 @@ export function syncUI(getClip){
   slider.oninput=()=>redraw()
   plot.onpointermove=e=>redraw(e.clientX-plot.getBoundingClientRect().left)
   plot.onpointerleave=()=>redraw()
+  window.addEventListener('palmpulse-language',()=>redraw())
   new ResizeObserver(()=>redraw()).observe(plot)
   for(const name of ['syncOverlay','syncStack'])$(name).onclick=()=>{
     stack=name==='syncStack'
@@ -218,7 +220,7 @@ export function syncUI(getClip){
   $('syncSave').onclick=()=>{
     if(!view)return
     const kind=$('syncFormat').value,json=kind==='json'
-    const blob=new Blob([json?JSON.stringify(view):'\ufeff'+syncCSV(view,kind)],{type:json?'application/json':'text/csv;charset=utf-8'})
+    const blob=new Blob([json?JSON.stringify(view,localize):'\ufeff'+syncCSV(view,kind,translate)],{type:json?'application/json':'text/csv;charset=utf-8'})
     download(blob,'PalmPulse-'+view.source+'-'+kind+'-'+Date.now()+(json?'.json':'.csv'))
   }
   schematic()

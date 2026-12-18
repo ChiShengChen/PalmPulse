@@ -1,0 +1,190 @@
+[**Open PalmPulse in English ↗**](https://chishengchen.github.io/PalmPulse/?lang=en) · [繁體中文介面](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant) · [繁體中文 README](README.md)
+
+# PalmPulse 2.5
+
+Explore pulse waves in video, compare signals from multiple skin regions and follow relative redness and darkness over time. Use the camera, import a video or photo, or compare a contact PPG CSV with camera rPPG. The browser processes frames on your device. The standalone HTML and Python/OpenCV versions work offline.
+
+**The initial palm, waveform and 74 BPM value are simulated.** The palm illustration was generated with AI. Load a recording to analyze your own data. PalmPulse is a research and teaching tool without clinical validation.
+
+## Language and navigation
+
+Use **English** or **繁中** in the top bar to switch languages without reloading a recording or clearing manual markers. An explicit language link takes priority over the last selection and the browser language. Browser storage is optional. Both languages ship in the offline app. The OpenCV command line uses `--lang en` for English and defaults to Traditional Chinese.
+
+| Open a page | What you can do |
+| --- | --- |
+| [Pulse video](https://chishengchen.github.io/PalmPulse/?lang=en#pulse) | Choose a site, inspect the overlay and waveform, mark an interval and export a clip |
+| [Multi-site](https://chishengchen.github.io/PalmPulse/?lang=en#sync) | Compare up to four synchronized regions and six pairs |
+| [Waveforms](https://chishengchen.github.io/PalmPulse/?lang=en#ppg) | Explore ECG and PPG landmarks, compare beat shapes and import CSV |
+| [Skin color](https://chishengchen.github.io/PalmPulse/?lang=en#pigment) | Compare two spots on a photo or paused video |
+| [Live color](https://chishengchen.github.io/PalmPulse/?lang=en#live) | Monitor two color indices, simultaneous differences and quality flags |
+| [Signal lab](https://chishengchen.github.io/PalmPulse/?lang=en#lab) | Explore spatial maps, spectra, beat timing, source separation and validation |
+
+## Follow the walkthrough
+
+[![PalmPulse walkthrough with English captions covering import, region selection, playback, manual markers, ECG and PPG diagrams, and CSV export](docs/PalmPulse-Guide.en.webp)](docs/PalmPulse-Guide.en.mp4?raw=true)
+
+[Watch the English-captioned MP4](docs/PalmPulse-Guide.en.mp4?raw=true) · [Download the synthetic test video](docs/Synthetic-74BPM.mp4?raw=true) · [Traditional Chinese video](docs/PalmPulse-V2.4-Guide.mp4?raw=true)
+
+The 58-second recording shows the Traditional Chinese interface with English captions. Open the English app alongside it. In **Pulse video**, choose **Import and select**, load `Synthetic-74BPM.mp4`, choose **Palm**, adjust the green box and select **Analyze**. The 15-second clip returns 74 BPM in this example.
+
+| Time | Action |
+| --- | --- |
+| 00:00 | Import the clip, choose a site and drag the sampling box |
+| 00:10 | Check signal quality, play the overlay and select a peak |
+| 00:22 | Mark S and T on a single beat in Pulse notes |
+| 00:29 | Compare one beat, then four seconds of rhythm |
+| 00:39 | Locate ECG PQRST, the PPG systolic peak and the PAT illustration |
+| 00:53 | Export the displayed A/B waveforms and metadata to CSV |
+
+## ECG and PPG guide
+
+Open **Waveforms**. Select any letter or interval to highlight its location. The upper and lower traces are synthetic and independent of uploaded files. Video provides an optical pulse only. Actual timing between electrical and optical signals requires synchronized recordings.
+
+| Signal | Landmarks | How to read them |
+| --- | --- | --- |
+| ECG | P, Q, R, S, T | P reflects atrial depolarization. QRS reflects ventricular depolarization. T reflects ventricular repolarization. The S wave is a downward deflection after R. The ST segment spans the J point to T onset. |
+| Optical PPG | O, S, N, D | Onset, systolic peak, dicrotic notch and diastolic peak. A notch or secondary peak can be difficult to see in real signals. |
+| ECG to PPG | PAT | The illustration goes from ECG R to peripheral PPG onset O. This includes the pre-ejection period. |
+
+**Compare waves** accepts four pairs of synthetic examples, the current single-site result, sites from a selected synchronized interval and two contact PPG CSV files.
+
+- A contact CSV needs `time_s,ppg` or `time_ms,ppg` and one time and amplitude per row. Supply 10–120 seconds, evenly spaced at 25–500 Hz, up to 4 MiB. Time must increase. Invert polarity if necessary. The downloadable example uses `ppg_demo` to preserve its synthetic label.
+- **One beat** uses troughs between adjacent peaks as boundaries. At least five consistent beats are resampled to 201 points, combined by pointwise median and normalized to 0–1. Compare peak position, width at half height in percentage points and Pearson shape correlation. The landmarks apply only to the illustrated two-peak trace.
+- **4 seconds** compares rhythm. The 75 and 120 BPM examples complete five and eight beats, then overlap in normalized one-beat mode. Each recording starts at its own zero. Use Multi-site for lag.
+- **Before and after filtering** processes a 75 BPM signal with the actual 0.68–3.15 Hz filter. Peak position changes from 20% to 30% of a beat after filtering and segmentation. This shift cannot measure propagation time.
+- Export CSV saves the displayed curves and source information. The 15-second example yields 75 BPM and 17 retained beats. Run `node tests/ppg.mjs` to check the examples, interval endpoints, data validation and exports.
+
+References include the [MSD Manual](https://www.merckmanuals.com/professional/cardiovascular-disorders/cardiovascular-tests-and-procedures/electrocardiography), [PPGFeat](https://doi.org/10.3389/fbioe.2023.1199604), [VascAgeNet](https://doi.org/10.1152/ajpheart.00392.2021), [Park et al.](https://doi.org/10.3389/fphys.2021.808451) and [pyPPG](https://doi.org/10.1088/1361-6579/ad33a2).
+
+## Synchronized multi-site comparison
+
+Use a single clip or camera view containing two to four distinct sites. Choose the count, select A–D to label the sites, and drag or resize each box. Boxes must be separate and at least 32 pixels on each side. **Reuse video** uses the recording from Pulse video. For camera input, the most recent 12 seconds update every two seconds. Stopping retains the last analysis window.
+
+Choose a reference and an analysis interval. Overlay the curves or stack them on a shared timeline. Panning the waveform changes the display only. Positive A → B means B lags A. Coherence measures association at the shared peak and PLV describes phase consistency. Export full JSON, pair statistics or aligned waveforms.
+
+| Pair | Injected lag | OpenCV and Node | Chrome timestamps |
+| --- | ---: | ---: | ---: |
+| A → B | 2 frames | 66.7 ms | 67.3 ms |
+| A → C | 3 frames | 100.0 ms | 100.9 ms |
+| B → C | 1 frame | 33.3 ms | 33.6 ms |
+
+These results use a 75 BPM synthetic clip at 30 Hz. Estimated timestamps or sampling below 23.5 Hz limit lag to frames. Gaps, poor signals, frequency differences above 4 BPM or unstable phase may suppress metrics. Lighting, motion and rolling shutters can shift phase. These image-based delays cannot establish pulse transit time, blood pressure or vascular health.
+
+## Recording, regions and playback
+
+Use even, soft lighting and secure the camera and skin. Record 20–30 seconds at 30 fps or higher where possible. Leave plain background in frame to check flicker. The minimum duration is 10 seconds. Only the first six minutes are analyzed.
+
+Choose Auto region, Palm, Forehead, Cheek, Finger, Wrist, Forearm, Lower leg or Custom box. Presets are starting positions for manual placement. Keep eyebrows, facial hair, clothing, straps and glare outside the box. Drag inside it to move, outside it to redraw and use arrows for small adjustments. A fixed region does not follow large motion. Export before changing the region.
+
+The original and the pulse overlay share a time cursor. Orange marks a positive relative change and blue a negative change. Weak or excluded pixels remain uncolored. The opacity slider changes only the view. Click a peak or drag the timeline to seek. Space toggles playback and left/right move one second. Choose a 4-, 8- or 16-second window. Export a PNG, CSV or silent comparison video where browser support allows.
+
+### Pulse notes and manual S–T ruler
+
+Open the full-video card or use **Overview** or **Beats and breathing** in Signal lab to inspect a selected interval. Use the slider, click two points on the same beat or move with arrow keys and press Enter. **Reset** clears the markers. **Export notes** saves the sample indices, timestamps, duration and resolution. At 30 Hz, markers at 0.967 and 1.367 seconds are 12 samples or about 400 ms apart.
+
+86 BPM is a reference from a traditional Chinese medicine note. The app compares an accepted estimate against 86 and separately flags a rate strictly above 100 BPM. It cannot establish resting state. Optical peak intervals use only quality-checked beats. The original device definitions and units for S–T 300 / 400 / 500 and RR > 10 remain unconfirmed. Both rules stay unevaluated. The manual interval has no ECG meaning or clinical risk grade.
+
+## Signal lab
+
+The initial 75-second signal is synthetic. Import a recording or use the current Pulse video clip. Quality runs in 12-second windows every two seconds. Auto selects the longest continuous run of accepted windows. A rejection shows its reason. The spatial display uses a higher-quality window in the selected segment.
+
+| Tab | Contents |
+| --- | --- |
+| Overview | Waveform, median rate, SQI, trend, uncalibrated interval and accepted fraction |
+| Spatial maps | Green AC/DC, chroma amplitude, coherence, phase, PLV, lag, variability, power ratio, brightness and regional matrices |
+| Spectra | FFT, Welch, STFT, Morlet wavelets, SST, HHT, two-layer and learned HHSA, IMFs |
+| Beats and breathing | Peaks, derivatives, optical PRV, Poincaré, sample entropy, DFA, LF, HF and breathing cues |
+| Separation | POS, CHROM, PCA, FastICA, Neural ICA, NMF, NLMS and masked graph reconstruction with a neighbor baseline |
+| Validation | Per-window quality, rejection reasons, BIDMC contact PPG and 318 semi-synthetic image cases |
+
+Optical PRV needs at least 30 seconds of adequate timestamps at roughly 24 Hz or higher. Sample entropy and DFA need 100 consecutive intervals. LF/HF needs five minutes. A breathing estimate needs at least 45 seconds and two matching modulation cues. Export JSON, CSV tables or PNG charts. See [methods and validation](research/README.en.md) for formulas, thresholds and reproducible checks.
+
+**Evidence limits.** The BIDMC contact PPG benchmark accepted 391 of 424 one-minute segments for pulse with a conditional MAE of 0.676 BPM. Breathing estimates covered 209 segments. In normal-light semi-synthetic images, only 70.6% of accepted windows included the reference in the nominal 95% interval. Neither experiment establishes clinical accuracy on real camera recordings.
+
+## Offline use
+
+- Run `npm run build:offline` with Node.js 20+ to create `build/PalmPulse-Offline.html`. Copy the single file to another device. Both languages, icons, images, styles and scripts are embedded. Its content security policy blocks outgoing connections.
+- For batch processing, install `offline/requirements.txt` and run `python offline/palmpulse.py path/to/folder --lang en`. Add `--research` or repeated `--sync-roi` arguments for advanced modes with Node.js 20+. The [offline guide](offline/README.en.md) covers region selection and outputs.
+- Run `python offline/package.py` with Python, NumPy, OpenCV, Node.js and FFmpeg to build `build/PalmPulse-Standalone.zip`. It includes the HTML, scripts, both guides, four synthetic videos, a sample PPG CSV and three pairs of bilingual reports.
+- Text and JSON observations describe signal agreement, quality or color differences. They are generated by local rules. Browser and CLI exports retain the same machine-readable codes and numerical data across languages.
+
+## Live color
+
+Start the camera or import a video. No audio or live recording is needed. Put A on the test spot and B on nearby skin under similar light. Select a region and tap, drag the circles or use the arrow keys. Tracking can compensate for small shifts. If tracking fails, differences are omitted.
+
+Use A or B for individual erythema and darkness indices, or A − B for simultaneous differences. Raw, redness and darkness layers affect preview only. Each vertical scale adjusts independently. Range is the maximum minus minimum valid reading over 10, 30 or 60 seconds. The color sampling target is 12 Hz. The top pulse readout uses a separate region and a 12-second window.
+
+Live frames use a maximum long edge of 512 pixels. A difference needs 24 valid pixels per region, at least 60% valid coverage and no overlap. Missing samples and gaps longer than 0.48 s break the curve. The summary compares medians over the first and last 20% of the window. CSV includes up to 10 minutes or 7,201 rows of time, A/B indices, differences, quality, coverage, lighting, coordinates, radius, filter and resolution.
+
+Export before changing the source, regions, tracking, radius or skin filter. These changes start a new record. Pausing a camera or leaving the page stops capture and retains the last values. Restarting begins a new recording period. Reloading clears the data.
+
+## Skin color
+
+Import a photo, take a picture or use a paused video frame. Place A and B on similarly lit skin. Maps are relative to B. Deep red shows higher redness, brown higher darkness and blue-gray excluded pixels. Save the marked views and values as PNG or CSV.
+
+Following the [RGB optical density approach](https://pmc.ncbi.nlm.nih.gov/articles/PMC10535813/), the decoded RGB values are approximately linearized with the inverse sRGB transfer function. R and G range from 0 to 1.
+
+- Erythema proxy `EI = 100 × log10(R / G)`
+- Darkness proxy `MI = −100 × log10(R)`
+
+The display subtracts the median in B from the median in A. A positive ΔEI means A appears redder. Positive ΔMI means lower red intensity in A. Neither is a percentage. The skin filter can miss some skin tones. Disabling it retains exposure and transparency checks. The app warns when the absolute log₂ brightness difference exceeds 0.55.
+
+Lighting, exposure, camera processing and shadows affect these values. Compare spots in the same frame. RGB cannot separate or quantify hemoglobin and melanin. Short fluctuations in MI cannot establish a change in pigmentation. See [camera and lighting effects](https://pubmed.ncbi.nlm.nih.gov/18211599/).
+
+## Deployment and privacy
+
+GitHub Pages serves the app over HTTPS. Allow camera access when requested. If an embedded browser blocks the camera, open the link in the device browser or import a file. Frames stay on the device. Exported images and signals may identify someone. Store them securely.
+
+Use `npm start` for development. Pushing changes under `dist/` to `main` triggers the Pages workflow. A static web server can also serve `dist/` directly.
+
+## rPPG pipeline
+
+1. Decode frame timestamps, crop the selected region and resize its long edge to 180 pixels. Sample 5 × 5 pixel tiles. Sparse playback triggers a 15 Hz seek fallback. The displayed sample rate represents the analysis input.
+2. Combine RGB thresholds, connected components and centroid compensation. Split the skin area into a center and four quadrants. Rotation and large deformations remain limitations.
+3. Resample uniformly, apply POS projection in overlapping 1.6-second windows, filter in both directions, robustly normalize and combine regional signals. See [Wang et al., Algorithmic Principles of Remote-PPG](https://doi.org/10.1109/TBME.2016.2609282).
+4. Search a Hann-windowed spectrum over 45–180 BPM. Require agreement across at least three regions and both halves. Check brightness, coverage, motion and background synchrony. The quality label is a heuristic.
+5. Inspect background chroma and log brightness separately. The brightness search extends to 22.5–180 cycles/min to catch second harmonics from compression. The overlay filters local `log(2G/(R+B))` and scales it by peak power and local variation. These colors cannot measure actual flow or oxygen saturation.
+
+## Tests and reproducibility
+
+Run `npm test` with Node.js 20+ and FFmpeg. The suite checks language selection, translated strings, dynamic updates, preserved values, standalone bundling and signal processing. To compare the JavaScript and OpenCV paths on the same encoded clips, use a fresh fixture folder.
+
+~~~sh
+python -m pip install -r offline/requirements.txt
+FIXTURE_DIR=build/fixtures node tests/signals.mjs
+PP_SITE_VIDEO=build/regions.mp4 node tests/sites.mjs
+PP_SYNC_VIDEO=build/sync.mp4 node tests/sync.mjs
+PP_SYNC_VIDEO=build/sync.mp4 PP_FIXTURES=build/fixtures PP_SITE_VIDEO=build/regions.mp4 python tests/test_offline.py
+~~~
+
+| Synthetic input | Observed outcome |
+| --- | --- |
+| A-only green modulation | Redness changes while darkness difference stays zero |
+| Occlusion, overlap, invalid times | Invalid differences are blank. Duplicate and reversed times are skipped |
+| H.264 at 54, 74 and 108 BPM | Both implementations return 53.5, 74 and 108 BPM |
+| Half-strength 74 BPM | 73.5 BPM |
+| 144 BPM with one frame in five dropped | 144 BPM |
+| Static, noise, darkness, strong motion or shared color interference | Rate withheld |
+| Full-frame flicker at 37.5, 40, 42 or 75 cycles/min | Lighting interference detected and overlay suppressed |
+| Pulse at 75 BPM with steady light or independent background flicker at 110, 150 or 156 cycles/min | 75 BPM retained |
+| 15-second 74 BPM import | 74 BPM, 1.23 Hz |
+
+These checks establish behavior on controlled inputs. Decoders and devices vary. Independent testing on camera hardware, mobile browsers and consented human recordings remains necessary.
+
+## Source map
+
+| Location | Purpose |
+| --- | --- |
+| `dist/index.html`, `app.js`, `styles.css`, `icons.js` | Navigation, recording, playback, dialogs and export |
+| `dist/i18n.js`, `en.js`, `language.css`, `csv.js` | Reversible locale selection, English strings, layout and CSV quoting |
+| `dist/ppg*.js`, `ppg.css` | ECG and PPG diagrams, representative beats, chart and CSV |
+| `dist/experience*.js` | Pulse notes, manual markers and exports |
+| `dist/media.js`, `sites.js`, `site-ui.js`, `rppg.js`, `visuals.js` | Decoding, site selection, masking, POS, quality and overlay |
+| `dist/sync*.js` | Synchronized sampling, regions, phase, lag and pair reports |
+| `dist/pigment*.js`, `live*.js` | Color analysis, tracking, trends and CSV |
+| `dist/lab-ui.js`, `charts.js`, `analysis-worker.js`, `research.js` | Signal lab, plots and cross-platform analysis |
+| `dist/physio.js`, `spatial.js`, `spectral.js`, `sources.js` | Beat analysis, maps, spectra and separation |
+| `dist/interpret.js`, `readout.js` | Local observations and translated text and JSON |
+| `offline/` | HTML bundler, Python CLI, language support and packaging |
+| `research/` | Benchmarks, paired analysis and HHSA training |
+| `tests/` | JavaScript and Python regression suites |

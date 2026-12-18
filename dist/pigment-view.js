@@ -1,3 +1,5 @@
+import {csvField} from './csv.js'
+import {translate} from './i18n.js'
 import {photoNote} from './interpret.js'
 import {presenter} from './readout.js'
 import {clamp} from './rppg.js'
@@ -161,14 +163,14 @@ export function pigmentUI({notify,palm,getFrame}){
     const {a,b,ei,mi,notice}=summary
     const headers='source,source_label,width_px,height_px,mask_on,radius_fraction,ax_fraction,ay_fraction,bx_fraction,by_fraction,valid_a,valid_b,a_valid_ratio,b_valid_ratio,delta_ei,delta_mi,log2_luma_ratio,warning'
     const row=[kind,label,f.w,f.h,Number($('skinOnly').checked),radius,...points.flat().map(v=>v.toFixed(6)),a.count,b.count,a.fraction.toFixed(5),b.fraction.toFixed(5),ei.toFixed(5),mi.toFixed(5),summary.light.toFixed(5),notice]
-    download(new Blob(['\ufeff'+headers+'\r\n'+row.join(',')+'\r\n'],{type:'text/csv;charset=utf-8'}),filename('csv'))
+    download(new Blob(['\ufeff'+headers+'\r\n'+row.map(v=>csvField(translate(v))).join(',')+'\r\n'],{type:'text/csv;charset=utf-8'}),filename('csv'))
   }
   function exportPNG(){
     update(true)
     if(!summary?.ok||summary.overlap)return
     const out=canvas(1600,996),g=out.getContext('2d')
     const say=(str,x,y,size,col='#f3f7fc',bold=false)=>{
-      g.fillStyle=col;g.font=(bold?'bold ':'')+size+'px sans-serif';g.fillText(str,x,y)
+      g.fillStyle=col;g.font=(bold?'bold ':'')+size+'px sans-serif';g.fillText(translate(str),x,y,y>=690&&y<820?482:out.width-44-x)
     }
     g.fillStyle='#0c141f';g.fillRect(0,0,out.width,out.height)
     say('PalmPulse',42,67,36,'#5beed5',true)

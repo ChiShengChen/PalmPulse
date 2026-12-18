@@ -16,6 +16,7 @@ import numpy as np
 import colour
 import signals
 import advanced
+from language import english, display_result
 from report import make_report
 
 IMAGES = {'.png','.jpg','.jpeg','.webp','.bmp','.tiff','.tif'}
@@ -205,9 +206,11 @@ def analyze_file(path, manual=None, radius=None, mask=True, research=False, trac
     return result, samples, wave, images
 
 
-def write_outputs(folder, result, samples, wave, images):
+def write_outputs(folder, result, samples, wave, images, lang='zh-Hant'):
     if '_features' in result:
-        result['research'] = advanced.write_study(result.pop('_features'), folder, result['timestamp_fallback'])
+        result['research'] = advanced.write_study(result.pop('_features'), folder, result['timestamp_fallback'], lang)
+    if lang == 'en':
+        result = display_result(result)
     track = result.get('tracking', False)
     target = result.get('target')
     keys = ['pulse_site','roi_x','roi_y','roi_width','roi_height'] if target else []
@@ -233,38 +236,44 @@ def write_outputs(folder, result, samples, wave, images):
             raise ValueError('無法編碼影像。')
         png.append(buf.tobytes())
         (folder/(name+'.png')).write_bytes(png[-1])
-    html = make_report(result,samples,wave,png)
+    html = make_report(result,samples,wave,png,en=lang=='en')
     (folder/'report.html').write_text(html,encoding='utf-8')
 
 
 def main():
-    parser = argparse.ArgumentParser(description='PalmPulse · 離線照片與影片分析')
-    parser.add_argument('inputs', type=Path, nargs='+',help='照片、影片或資料夾（不含子目錄）')
+    # Read the requested language before argparse formats help or errors.
+    language = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+    language.add_argument('--lang', choices=('zh-Hant', 'en'), default='zh-Hant',
+                          help='繁體中文 / English')
+    lang = language.parse_known_args()[0].lang
+    tr = english if lang == 'en' else str
+    parser = argparse.ArgumentParser(parents=[language], allow_abbrev=False, description=tr('PalmPulse · 離線照片與影片分析'))
+    parser.add_argument('inputs', type=Path, nargs='+',help=tr('照片、影片或資料夾（不含子目錄）'))
     parser.add_argument('-o','--output',type=Path,default=Path('PalmPulse-results'))
     for key in ('a','b'):
-        parser.add_argument('--'+key,nargs=2,metavar=('X','Y'),type=float,help='選區中心，座標範圍 0 到 1')
-    parser.add_argument('--radius',type=float,help='半徑相對短邊的比例，0.01 到 0.1')
-    parser.add_argument('--all-pixels',action='store_true',help='關閉近似膚色篩選，保留曝光檢查')
-    parser.add_argument('--site', choices=list(signals.SITES), default='auto', help='影片脈波取樣部位，預設自動選區')
+        parser.add_argument('--'+key,nargs=2,metavar=('X','Y'),type=float,help=tr('選區中心，座標範圍 0 到 1'))
+    parser.add_argument('--radius',type=float,help=tr('半徑相對短邊的比例，0.01 到 0.1'))
+    parser.add_argument('--all-pixels',action='store_true',help=tr('關閉近似膚色篩選，保留曝光檢查'))
+    parser.add_argument('--site', choices=list(signals.SITES), default='auto', help=tr('影片脈波取樣部位，預設自動選區'))
     parser.add_argument('--pulse-roi', nargs=4, metavar=('X','Y','W','H'), type=float,
-                        help='影片脈波方框，左上角與寬高皆為 0 到 1 的比例，獨立於色差 A、B')
+                        help=tr('影片脈波方框，左上角與寬高皆為 0 到 1 的比例，獨立於色差 A、B'))
     parser.add_argument('--sync-roi', action='append', nargs=5, metavar=('SITE','X','Y','W','H'),
-                        help='重複 2 至 4 次，從同一影格比較多個部位。需 Node.js 20+')
-    parser.add_argument('--research',action='store_true',help='進階影片分析與資料匯出，另需 Node.js 20+')
-    parser.add_argument('--track',action='store_true',help='影片 A、B 區小幅平移追蹤')
+                        help=tr('重複 2 至 4 次，從同一影格比較多個部位。需 Node.js 20+'))
+    parser.add_argument('--research',action='store_true',help=tr('進階影片分析與資料匯出，另需 Node.js 20+'))
+    parser.add_argument('--track',action='store_true',help=tr('影片 A、B 區小幅平移追蹤'))
     args = parser.parse_args()
     try:
         target = signals.region(args.site, args.pulse_roi)
         sync = advanced.sync_targets(args.sync_roi) if args.sync_roi else None
         if sync and (args.site != 'auto' or args.pulse_roi or args.a or args.b or args.track
                      or args.radius is not None or args.all_pixels):
-            parser.error('--sync-roi 為獨立分析模式，請勿混用單區脈波或色差參數。')
+            parser.error(tr('--sync-roi 為獨立分析模式，請勿混用單區脈波或色差參數。'))
     except ValueError as e:
-        parser.error(str(e))
+        parser.error(tr(str(e)))
     if bool(args.a) != bool(args.b) or any(not 0 <= v <= 1 for v in (args.a or [])+(args.b or [])):
-        parser.error('請同時指定 --a x y 和 --b x y，座標從 0 到 1。')
+        parser.error(tr('請同時指定 --a x y 和 --b x y，座標從 0 到 1。'))
     if args.radius is not None and not .01 <= args.radius <= .1:
-        parser.error('半徑比例須在 0.01 到 0.1。')
+        parser.error(tr('半徑比例須在 0.01 到 0.1。'))
     paths = []
     for p in args.inputs:
         if p.is_dir():
@@ -272,7 +281,7 @@ def main():
         else:
             paths.append(p)
     if not paths:
-        parser.error('沒有支援的照片或影片。')
+        parser.error(tr('沒有支援的照片或影片。'))
     args.output.mkdir(exist_ok=True,parents=True)
     failed = 0
     for p in paths:
@@ -288,21 +297,22 @@ def main():
                 if p.suffix.lower() not in VIDEOS:
                     raise ValueError('同步比較只支援影片。')
                 meta = {}
-                summary = advanced.write_sync(video_frames(p,meta),meta,sync,dest)
-                print(f"{p.name}  {summary['sites']} 區同步比較　{summary['n']} 格\n  {dest/'report.html'}",flush=True)
+                summary = advanced.write_sync(video_frames(p,meta),meta,sync,dest,lang)
+                units = ('sites compared', 'frames') if lang == 'en' else ('區同步比較', '格')
+                print(f"{p.name}  {summary['sites']} {units[0]}  {summary['n']} {units[1]}\n  {dest/'report.html'}",flush=True)
                 continue
             result = analyze_file(p,[args.a,args.b] if args.a else None,args.radius,not args.all_pixels,args.research,args.track,target)
             dest.mkdir()
-            write_outputs(dest,*result)
+            write_outputs(dest,*result,lang=lang)
             info = result[0]
-            note = info['colour_note']
+            note = tr(info['colour_note'])
             if info['pulse']:
                 bpm = info['pulse']['bpm']
-                note = (f'{bpm:g} BPM' if bpm else info['pulse']['note'])+'　'+note
+                note = (f'{bpm:g} BPM' if bpm else tr(info['pulse']['note']))+'　'+note
             print(f"{p.name}  {note}\n  {dest/'report.html'}",flush=True)
         except (OSError,ValueError,cv.error) as exc:
             failed += 1
-            print(f'{p}  {exc}',file=sys.stderr)
+            print(f'{p}  {tr(str(exc))}',file=sys.stderr)
     return int(failed > 0)
 
 

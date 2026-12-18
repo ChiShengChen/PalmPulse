@@ -1,3 +1,4 @@
+import {setupLanguage,translate} from './i18n.js'
 import {ppgUI} from './ppg-ui.js'
 import {syncUI} from './sync-ui.js'
 import {region,sites,pixelBox} from './sites.js'
@@ -15,6 +16,7 @@ import {$,clock,demoData,renderPair,renderWave,renderMini,report,limits} from '.
 import {clamp, analyze} from './rppg.js'
 import {download,csvString,loadVideo,scan,sampler,release,mimeType} from './media.js'
 
+setupLanguage()
 const pulseCard=experienceUI($('pulseExperience'))
 const explainPulse=presenter('pulseNote','pulse')
 const palm=new Image(),demo=demoData()
@@ -442,7 +444,7 @@ $('export').onclick=()=>{
   openBox('exportbox')
 }
 $('csv').onclick=()=>{
-  download(new Blob([csvString(result)],{type:'text/csv;charset=utf-8'}),filename('csv'))
+  download(new Blob([csvString({...result,quality:translate(result.quality)})],{type:'text/csv;charset=utf-8'}),filename('csv'))
   closeBox($('exportbox'))
 }
 $('png').onclick=()=>{

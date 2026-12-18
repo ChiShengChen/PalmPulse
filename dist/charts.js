@@ -1,3 +1,4 @@
+import {translate} from './i18n.js'
 // Canvas plots use physical units for axes; colour is scaled within each panel.
 import {clamp} from './rppg.js'
 const mint='#56e6cd'
@@ -95,7 +96,7 @@ export function spatial(c,grid,key,unit){
   const {g,w,h}=fit(c),{width:W,height:H,points}=grid
   const values=points.map(p=>p[key]).filter(Number.isFinite).sort((a,b)=>a-b)
   const low=values[Math.floor(.03*values.length)],high=values[Math.floor(.97*values.length)]
-  if(!values.length){g.fillStyle='#abbdd0';g.textAlign='center';g.fillText('無有效區塊',w/2,h/2);return}
+  if(!values.length){g.fillStyle='#abbdd0';g.textAlign='center';g.fillText(translate('無有效區塊'),w/2,h/2);return}
   let [a,b]=['plv','coherence','coverage'].includes(key)?[0,1]:high>low?[low,high]:extent(values)
   if(key==='phase'||key==='lag'){b=Math.max(Math.abs(a),Math.abs(b),.01);a=-b}
   const size=Math.min((w-24)/W,(h-58)/H),left=(w-size*W)/2,top=(h-size*H-37)/2
@@ -107,7 +108,7 @@ export function spatial(c,grid,key,unit){
   }
   for(let i=0;i<w-48;i++){g.fillStyle=color(i/(w-48));g.fillRect(i+24,h-32,1,5)}
   g.fillStyle='#acbed0';g.fillText(fmt(a),24,h-13);g.textAlign='right';g.fillText(fmt(b),w-24,h-13)
-  g.textAlign='center';g.fillText(unit,w/2,h-13)
+  g.textAlign='center';g.fillText(translate(unit),w/2,h-13)
   c.onpointermove=c.onpointerdown=e=>{
     const x=Math.floor((e.offsetX-left)/size),y=Math.floor((e.offsetY-top)/size)
     c.nextElementSibling.textContent=x<0||x>=W||!store.has(y*W+x)?'無有效訊號':'('+x+', '+y+')　'+fmt(store.get(y*W+x))+' '+unit

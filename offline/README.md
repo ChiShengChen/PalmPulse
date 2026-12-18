@@ -1,4 +1,10 @@
-# PalmPulse 2.4 · 單機判讀
+**繁體中文** · [English](README.en.md)
+
+# PalmPulse 2.5 · 單機判讀
+
+## 切換語言
+
+點網頁右上角的 **English** 可切換英文，按 **繁中** 即可切回。切換語言會保留目前選區、播放時間與手動標記。離線版已內建兩種語言。批次版預設繁中，使用 `python palmpulse.py --lang en --help` 檢視英文說明，分析指令加上 `--lang en` 即可產生英文報告。完整套件的 `samples/en/` 另附三份英文報告。
 
 ## 直接開啟
 
@@ -139,7 +145,7 @@ python -m pip install --no-index --find-links wheels -r requirements.txt
 
 | 每個檔案的輸出 | 用途 |
 | --- | --- |
-| `report.html` | 含圖的獨立中文報告，直接開啟或列印，可另存 PDF |
+| `report.html` | 含圖的繁中或英文獨立報告，直接開啟或列印，可另存 PDF |
 | `result.json` | 判讀、品質、兩區座標、比較值與時間摘要 |
 | `series.csv` | 每筆時間、相對 POS 波形、A/B 指標、差值、有效率、亮度與品質旗標。無法估計的欄位留空 |
 | `source.png`、`erythema.png`、`darkness.png` | 標記 A/B 的取樣影格、相對泛紅與暗度分布圖 |

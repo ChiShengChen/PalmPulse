@@ -1,13 +1,13 @@
 {
   "name": "palmpulse-rppg",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "private": true,
   "type": "module",
   "description": "Offline multi-site rPPG and relative skin colour analysis for browsers and Python / OpenCV",
   "scripts": {
     "build:offline": "node offline/build.mjs",
     "train:hhsa": "node research/train-hhsa.mjs",
-    "test": "node tests/offline.mjs && node tests/ppg.mjs && node tests/research.mjs && node tests/experience.mjs && node tests/experience-ui.mjs && node tests/sites.mjs && node tests/sync.mjs && node tests/live.mjs && node tests/pigment.mjs && node tests/signals.mjs",
+    "test": "node tests/i18n.mjs && node tests/offline.mjs && node tests/ppg.mjs && node tests/research.mjs && node tests/experience.mjs && node tests/experience-ui.mjs && node tests/sites.mjs && node tests/sync.mjs && node tests/live.mjs && node tests/pigment.mjs && node tests/signals.mjs",
     "start": "python3 -m http.server 8080 --bind 127.0.0.1 --directory dist"
   },
   "engines": { "node": ">=20" }

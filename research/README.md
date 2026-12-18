@@ -1,3 +1,5 @@
+**繁體中文** · [English](README.en.md)
+
 # PalmPulse 2.3 研究方法與驗證
 
 ## 證據怎麼讀

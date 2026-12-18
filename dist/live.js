@@ -1,3 +1,4 @@
+import {translate} from './i18n.js'
 import {region,pixelBox} from './sites.js'
 import {pickSite} from './site-ui.js'
 import {tracker} from './spatial.js'
@@ -13,7 +14,7 @@ import {download,release,once} from './media.js'
 import {History,TARGET_HZ,demoSource,demoFrame,sampleFrame,warnings} from './live-analysis.js'
 import {trend,showReading} from './live-chart.js'
 
-const put=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value}
+const put=(id,value)=>{if($(id).textContent!==String(translate(value)))$(id).textContent=value}
 const pressed=(el,on)=>el.setAttribute('aria-pressed',String(on))
 const two=n=>String(n).padStart(2,'0')
 const elapsed=t=>two(Math.floor(t/60))+':'+two(Math.floor(t)%60)
@@ -418,6 +419,7 @@ export function createLive({palm,requestCamera=startCapture}){
     e.preventDefault()
     move(points[active][0]+delta[0],points[active][1]+delta[1])
   }
+  window.addEventListener('palmpulse-language',graphs)
   const resize=new ResizeObserver(()=>{if(opened){paint();graphs()}})
   resize.observe(screen);resize.observe($('eTrend'))
   function suspend(){

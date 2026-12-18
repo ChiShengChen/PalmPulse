@@ -26,9 +26,12 @@ def main():
         samples.mkdir()
         for stem,name in SAMPLES.items():
             (generated/(stem+'.mp4')).rename(samples/(name+'.mp4'))
-        subprocess.run([sys.executable,'offline/palmpulse.py',str(samples),
-                        '--research','--a','.655','.18','--b','.50','.55','--radius','.035','-o',str(samples)],
-                       cwd=ROOT,check=True)
+        def examples(source, *args):
+            for lang, dest in [('zh-Hant', samples), ('en', samples/'en')]:
+                subprocess.run([sys.executable, 'offline/palmpulse.py', str(source),
+                                '--lang', lang, '-o', str(dest), *args], cwd=ROOT, check=True)
+
+        examples(samples, '--research', '--a', '.655', '.18', '--b', '.50', '.55', '--radius', '.035')
         for stem,name in SAMPLES.items():
             ref = json.loads((generated/(stem+'.json')).read_text(encoding='utf8'))
             native = json.loads((samples/name/'result.json').read_text(encoding='utf8'))['pulse']
@@ -40,13 +43,20 @@ def main():
         subprocess.run(['node','tests/sites.mjs'], cwd=ROOT, env=dict(env, PP_SITE_VIDEO=str(check)), check=True)
         sync = samples/'Synthetic-Sync.mp4'
         subprocess.run(['node','tests/sync.mjs'], cwd=ROOT, env=dict(env, PP_SYNC_VIDEO=str(sync)), check=True)
-        subprocess.run([sys.executable,'offline/palmpulse.py',str(sync),'-o',str(samples),
+        examples(sync,
                         '--sync-roi','forehead','0','0','.333333','1',
                         '--sync-roi','wrist','.333333','0','.333333','1',
-                        '--sync-roi','finger','.666666','0','.333333','1'],cwd=ROOT,check=True)
+                        '--sync-roi','finger','.666666','0','.333333','1')
         pairs = json.loads((samples/'Synthetic-Sync'/'sync.json').read_text(encoding='utf8'))['pairs']
         if [p['lagSamples'] for p in pairs] != [2, 3, 1]:
             raise ValueError('Unexpected phase or time delay on synthetic synchronization example')
+        for name in [*SAMPLES.values(), 'Synthetic-Sync']:
+            root = samples/'en'/name
+            if '<html lang="en">' not in (root/'report.html').read_text(encoding='utf8'):
+                raise ValueError('Missing English report for '+name)
+            series = 'waves.csv' if name == 'Synthetic-Sync' else 'series.csv'
+            if (root/series).read_bytes() != (samples/name/series).read_bytes():
+                raise ValueError('Locale changed waveform data for '+name)
         # Use the same labelled example as the browser's CSV download.
         ppg = subprocess.check_output(
             ['node', '--input-type=module', '-e',
@@ -56,10 +66,11 @@ def main():
         with ZipFile(target, 'w', compression=ZIP_DEFLATED, compresslevel=9) as z:
             z.write(OUT/'PalmPulse-Offline.html','PalmPulse-Offline.html')
             z.write(ROOT/'offline/README.md','README.md')
-            for filename in ('palmpulse.py','colour.py','signals.py','report.py','advanced.py','research.mjs','sync.mjs','requirements.txt'):
+            z.write(ROOT/'offline/README.en.md','README.en.md')
+            for filename in ('palmpulse.py','language.py','colour.py','signals.py','report.py','advanced.py','research.mjs','sync.mjs','requirements.txt'):
                 z.write(ROOT/'offline'/filename,'offline/'+filename)
             z.writestr('dist/package.json','{"type":"module"}')
-            for name in ('rppg','sites','sync','research','experience','physio','sources','spatial','spectral','gains'):
+            for name in ('en','i18n','csv','rppg','sites','sync','research','experience','physio','sources','spatial','spectral','gains'):
                 z.write(ROOT/'dist'/(name+'.js'),'dist/'+name+'.js')
             z.write(ROOT/'dist/palm.webp','dist/palm.webp')
             for file in sorted((ROOT/'research').iterdir()):

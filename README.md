@@ -1,10 +1,20 @@
-[**立即使用 PalmPulse 線上版 ↗**](https://chishengchen.github.io/PalmPulse/)　手機與電腦皆可使用，免安裝。影像只在你的瀏覽器內分析。
+[**立即使用 PalmPulse 線上版 ↗**](https://chishengchen.github.io/PalmPulse/) · [繁體中文介面](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant) · [**Open in English ↗**](https://chishengchen.github.io/PalmPulse/?lang=en) · [English README](README.en.md)
 
-# PalmPulse 2.4 · PPG 波形圖解、多部位同步脈波與相對色差
+手機與電腦皆可使用，免安裝。影像只在你的瀏覽器內分析。
+
+# PalmPulse 2.5 · PPG 波形圖解、多部位同步脈波與相對色差
 
 在手機或桌機的瀏覽器中，從影片中指定的皮膚區域估計脈動主頻，同步比較原始影像、相對色度疊圖與五區合成波形。開啟相機即可即時查看兩處皮膚的泛紅和暗度波形，也可匯入單張照片或影片。單檔版在瀏覽器內運算，另提供 Python + OpenCV 批次版。兩版都在本機分析，不用上傳影像。
 
 **預設畫面為模擬範例。** 下方截圖來自實際執行的 App。手掌示範圖由 AI 生成，74 BPM、色彩分布和波形均為合成資料。開啟相機或匯入檔案後才會分析自己的影像。
+
+## 中英文切換
+
+點右上角 **English** 或 **繁中** 即可切換六個分頁、教學圖解、使用說明、品質提示及匯出報告。切換時會保留目前的影片、選區和手動標記。網址指定的語言優先，其次是上次手動選擇的語言，再來是瀏覽器語言。瀏覽器限制本機儲存時，仍可在當次使用中切換。
+
+[英文操作手冊](offline/README.en.md) · [英文研究方法與驗證](research/README.en.md) · [英文字幕教學影片](docs/PalmPulse-Guide.en.mp4?raw=true)
+
+OpenCV 批次版預設為繁體中文，加上 `--lang en` 即可產生英文說明與報告。數值、狀態代碼與 CSV 欄位名稱在兩種語言中保持一致。
 
 ## 操作示範
 
@@ -12,7 +22,7 @@
 
 [下載完整 MP4](docs/PalmPulse-V2.4-Guide.mp4?raw=true)（58 秒，繁中字幕，含章節） · [下載示範用的合成手掌影片](docs/Synthetic-74BPM.mp4?raw=true)（15 秒）
 
-要跟著操作，請開啟[多部位脈波](https://chishengchen.github.io/PalmPulse/#pulse)，按「匯入並框選」載入 `Synthetic-74BPM.mp4`，選「手掌」後調整綠框，再按「開始分析」。本次示範估得 **74 BPM**，只用來驗證合成訊號的分析流程。
+要跟著操作，請開啟[多部位脈波](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#pulse)，按「匯入並框選」載入 `Synthetic-74BPM.mp4`，選「手掌」後調整綠框，再按「開始分析」。本次示範估得 **74 BPM**，只用來驗證合成訊號的分析流程。
 
 | 影片時間 | 操作 |
 | --- | --- |
@@ -25,7 +35,7 @@
 
 ## PPG 波形比較與圖解
 
-開啟[波形圖解](https://chishengchen.github.io/PalmPulse/#ppg)。點選字母可對照兩種訊號，選擇 **PR、QRS、ST、QT、R–R、PAT** 則會標亮對應區間。所有教學標記均使用合成曲線，時間比例供示意。相機、影片和 CSV 不會產生心電圖。
+開啟[波形圖解](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#ppg)。點選字母可對照兩種訊號，選擇 **PR、QRS、ST、QT、R–R、PAT** 則會標亮對應區間。所有教學標記均使用合成曲線，時間比例供示意。相機、影片和 CSV 不會產生心電圖。
 
 ![上軌 PQRST 與下軌 OSND 互動標示，選取心電圖 ST 段](docs/PalmPulse-V2.4-PQRST.jpg)
 
@@ -63,7 +73,7 @@
 
 ![同步比較畫面，三路合成波形與配對表](docs/PalmPulse-V2.3-Sync.jpg)
 
-開啟[同步比較](https://chishengchen.github.io/PalmPulse/#sync)，從同一支影片或同一個鏡頭擷取 **2 到 4 個不重疊的部位**。每個位置分別估計脈率與品質，最多同時比較六組配對。
+開啟[同步比較](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#sync)，從同一支影片或同一個鏡頭擷取 **2 到 4 個不重疊的部位**。每個位置分別估計脈率與品質，最多同時比較六組配對。
 
 1. 匯入影片、沿用單區頁的原片或開啟即時相機。拍攝時把要比較的部位放在同一畫面，固定姿勢，保留穩定背景。建議 30 fps 以上、20 至 30 秒。
 2. 選擇區數，拖曳 A 至 D 到不同部位，手動指定名稱。標籤僅供記錄。從空白處拖曳可重畫，框太小或重疊時會提示調整。
@@ -129,7 +139,7 @@ OpenCV 和 Node 使用 450 格，這次 Chrome 取得 444 個不同影格，平�
 
 ![訊號總覽與合成脈動](docs/PalmPulse-V2-Overview.jpg)
 
-開啟[訊號分析](https://chishengchen.github.io/PalmPulse/#lab)。先用 75 秒示範查看各圖，再從同一頁錄影或匯入影片。相機與即時色差頁都能每 2 秒更新最近 12 秒的脈率及品質。完整圖表在影片分析後產生。
+開啟[訊號分析](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#lab)。先用 75 秒示範查看各圖，再從同一頁錄影或匯入影片。相機與即時色差頁都能每 2 秒更新最近 12 秒的脈率及品質。完整圖表在影片分析後產生。
 
 | 分頁 | 可查看的結果 |
 | --- | --- |
@@ -160,8 +170,8 @@ OpenCV 和 Node 使用 450 格，這次 Chrome 取得 444 個不同影格，平�
 ![實測單檔版讀取合成影片，五區支持 74 BPM，含本機判讀和匯出](docs/PalmPulse-Offline-Desktop.jpg)
 
 - **單檔網頁**　於本專案根目錄執行 `npm run build:offline`，複製 `build/PalmPulse-Offline.html` 到任一電腦即可開啟。只在建置時需要 Node.js 20 以上。程式、樣式、圖示與示範手掌都在檔內，網路連線由內容安全政策禁止。
-- **OpenCV 批次分析**　安裝 `offline/requirements.txt` 後執行 `python offline/palmpulse.py path/to/folder`，即可為每個檔案建立中文報告、圖、CSV 和 JSON。加上 `--research` 可在裝有 Node.js 20 以上版本的工作站重用網頁分析核心，`--track` 可啟動 A、B 色差圈平移追蹤。詳見 [使用方法與判讀原理](offline/README.md)。
-- **完整套件**　於根目錄執行 `python offline/package.py`，以 Node.js、FFmpeg、NumPy 和 OpenCV 產生 `build/PalmPulse-Standalone.zip`。包含單檔網頁、Python 程式、四段合成影片和三份對照報告。
+- **OpenCV 批次分析**　安裝 `offline/requirements.txt` 後執行 `python offline/palmpulse.py path/to/folder`，即可為每個檔案建立繁中或英文報告、圖、CSV 和 JSON。加上 `--research` 可在裝有 Node.js 20 以上版本的工作站重用網頁分析核心，`--track` 可啟動 A、B 色差圈平移追蹤。詳見 [使用方法與判讀原理](offline/README.md)。
+- **完整套件**　於根目錄執行 `python offline/package.py`，以 Node.js、FFmpeg、NumPy 和 OpenCV 產生 `build/PalmPulse-Standalone.zip`。包含單檔網頁、Python 程式、四段合成影片和三組雙語對照報告。
 - **判讀文字**　顯示五區中支持主頻的區數、前後段頻率或拒絕原因。照片顯示兩區相對色差。即時色差的摘要比較時間窗最前與最後各 20% 樣本的中位數，遇到資料不足、明顯中斷或受光差距過大會提示檢查。判讀由固定演算法與中文規則產生，可匯出文字和 JSON。
 
 ![單檔版匯入合成測試片，顯示 A 區泛紅和暗度隨時間的讀值](docs/PalmPulse-Offline-Trend.jpg)
@@ -170,7 +180,7 @@ OpenCV 和 Node 使用 450 格，這次 Chrome 取得 444 個不同影格，平�
 
 ![相機模式示範，兩個取樣區、即時泛紅與暗度波形。畫面為模擬訊號](docs/PalmPulse-Live-Desktop.jpg)
 
-在[即時色差](https://chishengchen.github.io/PalmPulse/#live)選「啟動相機」。初始畫面會用合成手掌示範兩條波形。啟動鏡頭或匯入影片後，程式會清空示範資料，直接使用傳入的影格。即時模式不需先錄滿 10 秒，也不會錄影或要求麥克風權限。
+在[即時色差](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#live)選「啟動相機」。初始畫面會用合成手掌示範兩條波形。啟動鏡頭或匯入影片後，程式會清空示範資料，直接使用傳入的影格。即時模式不需先錄滿 10 秒，也不會錄影或要求麥克風權限。
 
 1. 固定鏡頭和取樣部位，選擇柔和、穩定的光線。拖曳 A 圈到待測部位，B 圈到受光相似的參考皮膚。也可選 A 或 B 後點畫面，用方向鍵微調。兩區預設固定。勾選「追蹤選區」後可跟隨小幅平移，失去追蹤時色差留空。
 2. 選「A 區」或「B 區」查看該區的泛紅指數 EI 和暗度指數 MI。選「A − B」查看同一影格兩區中位數之差 ΔEI、ΔMI。切換原圖、紅斑圖或暗度圖只影響預覽。計算公式與下方照片模式相同。
@@ -189,7 +199,7 @@ CSV 保留最近 10 分鐘，最多 7,201 筆。每列含來源、相對秒數�
 
 ![PalmPulse 照片比較模式，從左到右為原始影像、相對紅斑和相對暗度](docs/PalmPulse-Pigment.jpg)
 
-開啟[紅黑色素](https://chishengchen.github.io/PalmPulse/#pigment)。可以拍照、匯入皮膚近照，或從已暫停的影片取用目前影格。照片分析只使用這一張圖，與 rPPG 的時間序列估計獨立。上圖示範結果由 AI 生成手掌圖的像素實際計算。
+開啟[紅黑色素](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#pigment)。可以拍照、匯入皮膚近照，或從已暫停的影片取用目前影格。照片分析只使用這一張圖，與 rPPG 的時間序列估計獨立。上圖示範結果由 AI 生成手掌圖的像素實際計算。
 
 1. 將 A 放在待測位置，B 放在附近受光相似的參考皮膚。可拖曳圓圈或選 A、B 再點圖，鍵盤方向鍵可微調位置。半徑以影像短邊的百分比定義。
 2. 同步檢查紅色及褐色分布。B 區中位數定義為零點，深紅代表較高的 ΔEI，深褐代表較高的 ΔMI。藍灰區域未納入。色階在 ±25、±35 截斷，數值和 CSV 保留未截斷的差值。
@@ -290,7 +300,8 @@ PP_SYNC_VIDEO=build/sync.mp4 PP_FIXTURES=build/fixtures PP_SITE_VIDEO=build/regi
 
 | 路徑 | 功能 |
 | --- | --- |
-| `dist/index.html`、`styles.css`、`icons.js` | 繁體中文介面、響應式排版與圖示 |
+| `dist/index.html`、`styles.css`、`icons.js` | 繁中與英文介面、響應式排版與圖示 |
+| `dist/i18n.js`、`dist/en.js`、`dist/language.css`、`tests/i18n.mjs` | 雙語介面、英文詞庫與切換測試 |
 | `dist/app.js` | 錄影、回放、對話框和匯出 |
 | `dist/ppg.js`、`tests/ppg.mjs` | 代表波形、形狀指標、CSV 與合成測試 |
 | `dist/ppg-anatomy.js`、`dist/ppg-chart.js`、`dist/ppg-ui.js`、`dist/ppg.css` | ECG 與 PPG 互動圖解、比較頁和游標 |
@@ -313,7 +324,7 @@ PP_SYNC_VIDEO=build/sync.mp4 PP_FIXTURES=build/fixtures PP_SITE_VIDEO=build/regi
 | `dist/live.js`、`dist/live.css` | 即時相機、影片播放、選區與介面 |
 | `dist/live-analysis.js`、`dist/live-chart.js` | 影格取樣、品質檢查、歷史紀錄、CSV、時間軸與波形 |
 | `tests/live.mjs` | 分區、無效影格、時間窗與匯出測試 |
-| `dist/interpret.js`、`dist/readout.js`、`dist/readout.css` | 本機中文判讀、品質旗標及文字與 JSON 匯出 |
+| `dist/interpret.js`、`dist/readout.js`、`dist/readout.css` | 本機雙語判讀、品質旗標及文字與 JSON 匯出 |
 | `offline/build.mjs`、`offline/package.py` | 建置自含式 HTML 及含合成樣本的套件 |
 | `offline/palmpulse.py`、`signals.py`、`colour.py`、`report.py` | OpenCV 解碼、脈動、色差及本機報告 |
 | `tests/offline.mjs`、`tests/test_offline.py` | 打包檢查、判讀規則與跨版本結果比對 |

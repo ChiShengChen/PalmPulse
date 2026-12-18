@@ -1,3 +1,4 @@
+import {csvField} from './csv.js'
 // One frame clock, one POS trace per site. Never align separately acquired videos.
 import {region,pixelBox} from './sites.js'
 import {analyze} from './rppg.js'
@@ -103,8 +104,8 @@ export function syncRanges(groups){
   return out
 }
 
-const cell=x=>x==null?'':typeof x==='number'?+x.toFixed(7):x
-export function syncCSV(s,mode='pairs'){
+export function syncCSV(s,mode='pairs',display=v=>v){
+  const cell=v=>typeof v==='number'?+v.toFixed(7):csvField(display(v))
   const rows=[]
   if(mode==='waves'){
     rows.push(['time_s',...s.tracks.map(t=>t.id+'_'+t.target.site+'_relative_pos')])

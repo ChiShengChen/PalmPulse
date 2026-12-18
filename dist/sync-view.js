@@ -1,3 +1,4 @@
+import {translate} from './i18n.js'
 import {$} from './visuals.js'
 import {ids} from './sync.js'
 import {clamp} from './rppg.js'
@@ -95,7 +96,7 @@ export function drawPlot(r,stack,offset,span,cursor){
   }
   g.restore()
   if(!r.tracks.some(t=>t.signal)){
-    g.textAlign='center';g.fillStyle='#c3d2e1';g.fillText('無通過品質檢查的波形',w/2,h/2)
+    g.textAlign='center';g.fillStyle='#c3d2e1';g.fillText(translate('無通過品質檢查的波形'),w/2,h/2)
   }else if(cursor!=null){
     const k=clamp(Math.round((offset+duration*clamp((cursor-left)/(right-left),0,1))*r.fs),0,r.n-1)
     const x=X(k/r.fs)

@@ -1,3 +1,4 @@
+import {localize} from './i18n.js'
 import {icon} from './icons.js'
 import {download} from './media.js'
 import {manualPair} from './experience.js'
@@ -174,7 +175,7 @@ export function experienceUI(el){
   clear.onclick=()=>{s=cursor=null;card.pulseST.manual=null;refresh()}
   get('.ex-save').onclick=()=>{
     if(!card)return
-    const data=JSON.stringify({application:'PalmPulse',version:'2.2.0',experience:card},null,2)
+    const data=JSON.stringify({application:'PalmPulse',version:'2.2.0',experience:card},localize,2)
     download(new Blob([data],{type:'application/json'}),'PalmPulse-'+card.source+'-'+card.scope+'-notes.json')
   }
   new ResizeObserver(paint).observe(canvas)

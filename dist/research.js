@@ -1,3 +1,4 @@
+import {csvField} from './csv.js'
 import {region,siteFields} from './sites.js'
 import {experience,experienceRow,rateComparison} from './experience.js'
 import {band,analyze,uniform,pos,robust,clamp} from './rppg.js'
@@ -86,7 +87,7 @@ function studyCore(frames,source,approx,pick){
     wavelets:wavelets(x,fs),hilbert:hilbertMaps(x,fs),trained:hilbertMaps(x,fs,model.gains)}
 }
 function avgSignal(rows,n){return vec(n,i=>avg(rows.map(x=>x[i])))}
-export function csvRows(study,which){
+export function csvRows(study,which,display=v=>v){
   let data
   if(which==='experience')data=[experienceRow(study.experience)]
   else if(which==='windows')data=study.series.map(({interval,...r})=>{
@@ -106,6 +107,6 @@ export function csvRows(study,which){
     data=data.map(row=>({...fields,...row}))
   }
   const keys=Array.from(new Set(data.flatMap(Object.keys)))
-  const fmt=v=>v==null?'':typeof v==='number'?(Number.isFinite(v)?Number(v.toFixed(7)):''):String(v).replaceAll(',','，')
+  const fmt=v=>v==null?'':typeof v==='number'?(Number.isFinite(v)?Number(v.toFixed(7)):''):csvField(display(v))
   return [keys.join(','),...data.map(r=>keys.map(k=>fmt(r[k])).join(','))].join('\r\n')
 }

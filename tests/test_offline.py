@@ -59,6 +59,11 @@ class LocalTests(unittest.TestCase):
                 with (folder/(filename+'.csv')).open(encoding='utf-8-sig') as out:
                     self.assertEqual(len(list(csv.DictReader(out))),count)
             self.assertIn('相對延遲',(folder/'report.html').read_text())
+            subprocess.run(cmd + ['--lang', 'en'], check=True, capture_output=True)
+            en = Path(path)/(src.stem+'-2')
+            self.assertIn('Relative lag', (en/'report.html').read_text())
+            self.assertNotRegex((en/'sync.json').read_text(), '[一-鿿]')
+            self.assertEqual((en/'waves.csv').read_bytes(), (folder/'waves.csv').read_bytes())
 
     def test_sites(self):
         for key in signals.SITES:
@@ -233,6 +238,14 @@ class LocalTests(unittest.TestCase):
             html = (folder/'report.html').read_text(encoding='utf8')
             self.assertNotIn('<script',html)
             self.assertIn('手掌&amp;測試',html)
+            subprocess.run(cmd + ['--lang', 'en'], cwd=tmp, check=True, capture_output=True)
+            en = dest/'手掌&測試-3'
+            report = (en/'report.html').read_text(encoding='utf8')
+            self.assertIn('手掌&amp;測試', report)
+            self.assertIn('lang="en"', report)
+            self.assertNotRegex(report.replace('手掌&amp;測試', ''), '[一-鿿]')
+            self.assertEqual((en/'series.csv').read_bytes(), (folder/'series.csv').read_bytes())
+            self.assertEqual(json.loads((en/'result.json').read_text())['colour'], data['colour'])
             self.assertEqual(html.count('src="data:image/png;base64,'),3)
             with (dest/'遮擋'/'series.csv').open(encoding='utf-8-sig') as fp:
                 row = next(csv.DictReader(fp))

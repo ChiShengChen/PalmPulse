@@ -9,7 +9,7 @@ import cv2 as cv
 import numpy as np
 
 
-def write_study(frames, dest, approximate):
+def write_study(frames, dest, approximate, lang='zh-Hant'):
     node = shutil.which('node')
     if not node:
         raise ValueError('進階訊號分析需要 Node.js 20 以上版本。')
@@ -27,7 +27,7 @@ def write_study(frames, dest, approximate):
                     f[key] = base64.b64encode(f[key].tobytes()).decode('ascii')
                 print(json.dumps(f, allow_nan=False, separators=(',', ':')), file=out)
         p = subprocess.run([node, str(Path(__file__).with_name('research.mjs')), str(path),
-                            str(dest), 'estimated' if approximate else 'measured'],
+                            str(dest), 'estimated' if approximate else 'measured', lang],
                            encoding='utf8', capture_output=True)
         if p.returncode:
             raise ValueError('進階訊號分析失敗。'+p.stderr[-600:])
@@ -92,7 +92,7 @@ def sync_targets(rows):
     return targets
 
 
-def write_sync(stream, info, targets, dest):
+def write_sync(stream, info, targets, dest, lang='zh-Hant'):
     """One decode, one reference and one timestamp per row. No images leave Python."""
     import signals
     node = shutil.which('node')
@@ -130,7 +130,7 @@ def write_sync(stream, info, targets, dest):
         if previous is None:
             raise ValueError('找不到影格。')
         proc = subprocess.run([node, str(Path(__file__).with_name('sync.mjs')), str(path),
-                               str(dest), json.dumps(info, allow_nan=False)],
+                               str(dest), json.dumps(info, allow_nan=False), lang],
                               encoding='utf8', capture_output=True)
         if proc.returncode:
             raise ValueError('同步比較失敗。'+proc.stderr[-500:])

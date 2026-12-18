@@ -1,3 +1,4 @@
+import {localize,translate} from './i18n.js'
 import {experienceUI} from './experience-ui.js'
 import {$} from './visuals.js'
 import {download} from './media.js'
@@ -167,6 +168,7 @@ export function labUI(palm,getResult){
     redraw()
   }
   function redraw(){if(!view.hidden&&!$('labPage').hidden)paint.forEach(draw=>draw())}
+  window.addEventListener('palmpulse-language',redraw)
   window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(redraw,120)})
   function saveCharts(){
     const charts=[...panels.querySelectorAll('canvas')]
@@ -176,9 +178,9 @@ export function labUI(palm,getResult){
     const g=c.getContext('2d')
     g.fillStyle='#09101b';g.fillRect(0,0,c.width,c.height)
     g.font='bold 34px sans-serif';g.fillStyle=aqua
-    g.fillText('PalmPulse   /   '+names[tab]+'   ·   '+$('labSource').textContent,32,50)
+    g.fillText('PalmPulse   /   '+translate(names[tab])+'   ·   '+$('labSource').textContent,32,50)
     g.font='23px sans-serif';g.fillStyle='#b6cae1'
-    g.fillText(interval(report.range)+'   ·   '+fmt(report.bpm)+' BPM    研究用相對訊號，未經臨床驗證',32,94)
+    g.fillText(interval(report.range)+'   ·   '+fmt(report.bpm)+' '+translate('BPM    研究用相對訊號，未經臨床驗證'),32,94,c.width-64)
     charts.forEach((a,i)=>{
       const x=30+(i%2)*780,y=155+Math.floor(i/2)*480
       g.fillStyle='#ecf7ff';g.fillText(a.getAttribute('aria-label'),x,y,735)
@@ -190,7 +192,7 @@ export function labUI(palm,getResult){
   $('labDownload').onclick=()=>{
     const type=$('labExport').value
     if(type==='png')return saveCharts()
-    const json=type==='json',content=json?JSON.stringify(report):'\ufeff'+csvRows(report,type)
+    const json=type==='json',content=json?JSON.stringify(report,localize):'\ufeff'+csvRows(report,type,translate)
     download(new Blob([content],{type:json?'application/json':'text/csv;charset=utf-8'}),'PalmPulse-'+report.source+'-'+type+(json?'.json':'.csv'))
   }
   selection.onchange=()=>run(Number(selection.value))

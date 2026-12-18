@@ -1,3 +1,4 @@
+import {translate} from './i18n.js'
 import {stats,MAX_GAP} from './live-analysis.js'
 
 const fmt=x=>(Math.abs(x)<.005?0:x).toFixed(2)
@@ -32,10 +33,10 @@ export function trend(canvas,rows,view,channel,period,color,active){
     g.beginPath();g.setLineDash([3,4]);g.moveTo(xx,top);g.lineTo(xx,bottom);g.stroke()
     g.setLineDash([]);g.textAlign=!i?'left':i===steps?'right':'center'
     if(w<355&&i%2&&i!==steps)continue
-    g.fillText(i===steps?(active?'現在':'末端'):'−'+Math.round(period*(1-i/steps))+'s',xx,h-1)
+    g.fillText(i===steps?(translate(active?'現在':'末端')):'−'+Math.round(period*(1-i/steps))+'s',xx,h-1)
   }
   if(!s.count){
-    g.textAlign='center';g.textBaseline='middle';g.fillText('等待有效樣本',x0+width/2,top+height/2)
+    g.textAlign='center';g.textBaseline='middle';g.fillText(translate('等待有效樣本'),x0+width/2,top+height/2)
     return s
   }
   const grad=g.createLinearGradient(0,top,0,bottom)

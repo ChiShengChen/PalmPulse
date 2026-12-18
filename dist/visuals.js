@@ -1,3 +1,4 @@
+import {translate} from './i18n.js'
 import {pixelBox} from './sites.js'
 import {clamp, sample, skin} from './rppg.js'
 export const $=id=>document.getElementById(id)
@@ -204,7 +205,7 @@ export function renderMini(result,t){
 export function report(result,t,span,opacity){
   const paper=$('sheet'),g=paper.getContext('2d',{alpha:false})
   const text=(s,x,y,size,style='#f4f8ff',bold=false,align='left')=>{
-    g.font=(bold?'bold ':'')+size+'px sans-serif';g.fillStyle=style;g.textAlign=align;g.fillText(s,x,y)
+    g.font=(bold?'bold ':'')+size+'px sans-serif';g.fillStyle=style;g.textAlign=align;g.fillText(translate(s),x,y,align==='right'?500:x===687?185:1038-x)
   }
   g.fillStyle='#0e1823';g.fillRect(0,0,1080,1350)
   text('PalmPulse',45,70,34,mint,true);text('多部位脈波',45,146,53,'#f4f8ff',true)
