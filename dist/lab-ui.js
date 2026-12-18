@@ -1,3 +1,4 @@
+import {experienceUI} from './experience-ui.js'
 import {$} from './visuals.js'
 import {download} from './media.js'
 import {extract} from './rppg.js'
@@ -19,6 +20,7 @@ function make(parent,type,cl='',txt=''){
 }
 function launch(){return new Worker('./analysis-worker.js',{type:'module'})}
 export function labUI(palm,getResult){
+  const card=experienceUI($('labExperience'))
   const panels=$('labPanels'),pending=$('labPending'),view=$('labView'),selection=$('labWindow')
   let current=null,report=null,tab=0,worker=null,seq=0,paint=[],timer=null
   const tabs=names.map((name,i)=>{
@@ -67,6 +69,7 @@ export function labUI(palm,getResult){
   function render(){
     if(!report||$('labPage').hidden)return
     const s=report,w=s.series,p=s.pulse,best=s.chosen
+    $('labExperience').hidden=!!p&&tab!==0&&tab!==3
     paint=[];panels.replaceChildren();$('labStats').replaceChildren()
     tabs.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===tab));b.disabled=!p&&i!==5})
     tile('脈率中位數',fmt(s.bpm,1),'BPM',p?'選取時段 '+interval(s.range):'未通過判讀',aqua)
@@ -157,7 +160,7 @@ export function labUI(palm,getResult){
       note('模型區間尚未校準。一般亮度的半合成影像只有 '+pct(transfer.conditions.normal.fraction_monitor_in_model_interval)+' 的有效窗涵蓋監視器參考值。上述測試未使用真人手掌錄影。',true)
       note('自動 ECG 峰值對照的逐搏 F1 為 '+fmt(results.auto_ecg_check.beat_f1,3)+'。粗略逐搏 RMSSD 差異達 '+fmt(results.auto_ecg_check.raw_interval_rmssd_mae_ms)+' ms。參考峰未經人工校正，不可據此判定個人心律。',true)
     }
-    $('labExport').querySelectorAll('option').forEach(o=>o.disabled=!p&&!['windows','json'].includes(o.value))
+    $('labExport').querySelectorAll('option').forEach(o=>o.disabled=!p&&!['windows','json','experience'].includes(o.value))
     if($('labExport').selectedOptions[0]?.disabled)$('labExport').value='json'
     $('labExport').querySelector('[value=png]').disabled=!panels.querySelector('canvas')
     if($('labExport').selectedOptions[0]?.disabled)$('labExport').value='json'
@@ -195,7 +198,7 @@ export function labUI(palm,getResult){
     const token=++seq
     worker?.terminate();worker=null
     const r=getResult()
-    current=r;report=null;paint=[]
+    current=r;report=null;paint=[];card(null)
     $('labReset').hidden=!!r.demo
     $('labSource').textContent=r.demo?'合成示範 · 75 秒':r.offline?'影片 · 15 Hz 重取樣':'本機影片'
     view.hidden=true;pending.hidden=false;pending.textContent='正在本機計算時間窗、空間分布與時頻圖…'
@@ -203,6 +206,7 @@ export function labUI(palm,getResult){
       if(token!==seq)return
       worker?.terminate();worker=null
       report=data;view.hidden=false;pending.hidden=true
+      card(report.experience,report.signal)
       if(!report.pulse)tab=5
       selection.replaceChildren(new Option('自動 · 最長連續有效片段','-1'))
       data.series.forEach((w,i)=>{
@@ -239,5 +243,5 @@ export function labUI(palm,getResult){
     if(getResult()===current&&report){render();return}
     if(getResult()===current&&worker)return
     tab=0;run()
-  },clear(){++seq;worker?.terminate();worker=null;report=current=null;paint=[];panels.replaceChildren()}}
+  },clear(){++seq;card(null);worker?.terminate();worker=null;report=current=null;paint=[];panels.replaceChildren()}}
 }

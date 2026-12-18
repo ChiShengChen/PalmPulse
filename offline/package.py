@@ -40,7 +40,7 @@ def main():
             for filename in ('palmpulse.py','colour.py','signals.py','report.py','advanced.py','research.mjs','requirements.txt'):
                 z.write(ROOT/'offline'/filename,'offline/'+filename)
             z.writestr('dist/package.json','{"type":"module"}')
-            for name in ('rppg','research','physio','sources','spatial','spectral','gains'):
+            for name in ('rppg','research','experience','physio','sources','spatial','spectral','gains'):
                 z.write(ROOT/'dist'/(name+'.js'),'dist/'+name+'.js')
             z.write(ROOT/'dist/palm.webp','dist/palm.webp')
             for file in sorted((ROOT/'research').iterdir()):

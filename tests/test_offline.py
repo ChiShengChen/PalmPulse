@@ -31,6 +31,15 @@ def photo():
 
 
 class LocalTests(unittest.TestCase):
+    def test_experience(self):
+        for bpm,over in [(86,False),(100,False),(100.5,True),(None,None)]:
+            note=palmpulse.experience(dict(bpm=bpm,status='ok'))
+            self.assertIs(note['rate']['over100'],over)
+            self.assertFalse(note['pulseST']['evaluated'])
+            self.assertFalse(note['rrNote']['evaluated'])
+        note=palmpulse.experience(dict(bpm=105,status='light'))
+        self.assertIsNone(note['rate']['bpm'])
+
     def test_paired(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
@@ -71,6 +80,10 @@ class LocalTests(unittest.TestCase):
                 palmpulse.write_outputs(folder,*res)
                 data=json.loads((folder/'analysis.json').read_text())
                 self.assertEqual(data.get('bpm'),rate)
+                self.assertEqual(data['experience']['rate']['bpm'],rate)
+                self.assertIs(data['experience']['rate']['over100'],False if rate else None)
+                self.assertTrue((folder/'experience.csv').is_file())
+                self.assertIn('脈波經驗對照',(folder/'report.html').read_text())
                 self.assertEqual(data['accepted'],3 if rate else 0)
                 self.assertEqual((folder/'spatial.csv').is_file(),bool(rate))
                 if rate:

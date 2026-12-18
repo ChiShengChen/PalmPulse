@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="live.css">
   <link rel="stylesheet" href="readout.css">
   <link rel="stylesheet" href="lab.css">
+  <link rel="stylesheet" href="experience.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -79,7 +80,7 @@
     <section class="panel local-note" id="pulseNote" aria-label="本機判讀">
       <span class="note-icon"><i data-icon="shield"></i></span>
       <div><div class="note-head"><span class="note-label">本機判讀</span><h3></h3></div><p></p></div>
-      <div class="note-actions"><button class="btn saveText" disabled>判讀文字</button><button class="btn saveJSON" disabled>JSON</button></div>
+      <div class="note-actions"><button class="btn" id="jumpExperience" aria-controls="pulseExperience">脈波對照</button><button class="btn saveText" disabled>判讀文字</button><button class="btn saveJSON" disabled>JSON</button></div>
     </section>
     <section class="panel waveform" aria-label="脈動波形與播放控制">
       <div class="wavehead">
@@ -103,6 +104,7 @@
         <button id="export" class="plain"><i data-icon="download"></i>匯出</button>
       </div>
     </section>
+    <section id="pulseExperience" hidden></section>
     <footer><i data-icon="info"></i><span>顏色表示脈動訊號的相對變化，無法量測實際血流量或血氧。僅供研究參考。</span></footer>
     </div>
     <section id="pigmentPage" hidden aria-label="紅黑色素分析">
@@ -261,9 +263,10 @@
         <div id="labTabs" class="lab-tabs"></div>
         <div id="labStats" class="lab-stats"></div>
         <div class="lab-tools"><label>分析區間<select id="labWindow" aria-label="分析區間"></select></label>
-          <div><select id="labExport" aria-label="報告格式"><option value="json">完整 JSON</option><option value="windows">各窗 CSV</option><option value="beats">逐搏 CSV</option><option value="spatial">空間 CSV</option><option value="sources">分量 CSV</option><option value="png">圖表 PNG</option></select>
+          <div><select id="labExport" aria-label="報告格式"><option value="json">完整 JSON</option><option value="windows">各窗 CSV</option><option value="experience">經驗對照 CSV</option><option value="beats">逐搏 CSV</option><option value="spatial">空間 CSV</option><option value="sources">分量 CSV</option><option value="png">圖表 PNG</option></select>
           <button class="btn" id="labDownload"><i data-icon="download"></i>匯出</button></div>
         </div>
+        <section id="labExperience" hidden></section>
         <div id="labPanels"></div>
         <footer>僅供訊號研究。色彩、相位與延遲會受動作、光線與相機處理影響，無法推估實際血流、血壓或色素濃度。</footer>
       </div>
@@ -274,6 +277,7 @@
     <div class="dhead"><h2><i data-icon="help"></i>使用說明</h2><button class="icon" data-close aria-label="關閉"><i data-icon="x"></i></button></div>
     <div class="scroll" id="labHelp" hidden>
       <h3>影片與訊號</h3><p>共用手掌脈動頁面的本機影片。預設為獨立的 75 秒合成示範。全片最長 6 分鐘。在同一段內至少 3 區支持主頻時才顯示脈率。</p>
+      <h3>脈波經驗對照</h3><p>在「訊號總覽」或「逐搏與呼吸」看選取區間的對照卡。拖曳時間尺下方的滑桿可移至其他片段。依序點 S、T 量取時間差，也能用左右鍵移動並按 Enter 標記。「重設」會清除標記。匯出卡片可保存兩點的時間與取樣格距。</p>
       <h3>選擇片段</h3><p>12 秒視窗，每 2 秒更新。自動模式使用連續通過時間最長的片段，空間圖採品質較佳的一窗。可改選單一時間窗，拒判的窗會保留原因。</p>
       <h3>讀圖</h3><p>點擊或移動游標查看圖上數值。相位和延遲均相對於其他區塊，受同步與動作影響。高 SQI 不保證正確，頻率區間未做臨床校準。</p>
       <h3>逐搏與呼吸</h3><p>光學 PRV 需要至少 30 秒、約 24 Hz 以上的可靠時間戳。LF 與 HF 需要 5 分鐘有效間期。呼吸估計需要至少 45 秒且兩項調變線索接近。請勿用於診斷。</p>
@@ -307,6 +311,7 @@
       <p>可直接錄影或匯入本機影片。請至少錄 10 秒，建議每秒 30 格。較長的檔案只分析前 6 分鐘。分析時請保持頁面開啟。</p>
       <h3>如何看圖</h3>
       <p>左側是原始影像，右側疊加局部訊號。橙色為正偏移，藍色為負偏移。無色區域表示變化接近零、訊號不足或未納入計算。強度滑桿只改變疊圖的透明度。</p>
+      <p>波形下方有中醫脈波經驗對照卡。滑動卡片時間尺，依序點 S、T 量取時間差。標記由你指定，與心電圖 ST 段分開。選「匯出卡片」可保存標記。</p>
       <p>點擊波形或拖曳時間軸可查看不同時刻。可用空白鍵播放、左右鍵快轉或倒轉一秒。範例使用合成的手掌圖與模擬脈動，74 BPM 是設定值。</p>
       <details><summary>分析方法與限制</summary>
         <p>匯入影片後，以顏色及連通區域推估手掌範圍，依中心位置補償小幅平移。將五個區域的 RGB 時序等距重取樣，用 POS 色度投影與帶通濾波合成波形，在 45–180 BPM 內尋找全片主頻。取樣率指分析使用的平均幀率。若播放時掉格，會改為逐格定位，每秒取樣 15 次。</p>

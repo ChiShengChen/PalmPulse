@@ -51,6 +51,25 @@ footer{margin-top:18px;padding:0 3px 15px}em{font-style:normal;color:#56e7ce}.li
 """
 
 
+def experience_card(card):
+    if not card:
+        return ''
+    rate = card['rate']
+    scope = '全片脈率' if card['scope']=='recording' else '分析區間脈率中位數'
+    if rate['bpm'] is None:
+        line = '訊號不足，未比較脈率。'
+    else:
+        state = '超過' if rate['over100'] else '未超過'
+        line = (f"{scope} {rate['bpm']:g} BPM，與筆記參考值 86 相差 {rate['deltaBpm']:+g} BPM，"
+                f"{state} 100 BPM。")
+    pp = card['opticalPpi']['medianMs']
+    spacing = f'光學脈峰間距中位數 {pp:.0f} ms。' if pp is not None else ''
+    return (f'<section class="box"><h2>脈波經驗對照</h2><p>{line}</p><p>{spacing}'
+            '筆記 RR &gt; 10 的單位與算法待確認，未套用於光學間距。</p>'
+            '<p>脈波 S–T　300 ／ 400 ／ 500。標點及單位待確認，未自動分級。</p>'
+            '<small>中醫經驗筆記，僅供觀察。可用單檔版手動標記兩點。此卡無法判定疾病風險。</small></section>')
+
+
 def make_report(result, samples, wave, png):
     def metric(label, value, subtitle, tint):
         return f'<div class="stat"><small>{label}</small><strong style="color:{tint}">{value}</strong><small>{subtitle}</small></div>'
@@ -102,6 +121,7 @@ def make_report(result, samples, wave, png):
         elif research['reason']:
             detail += '<p>'+escape(research['reason'])+'</p>'
         detail += '<p>同資料夾匯出檔　'+'　'.join(f'<a style="color:#58e8cf" href="{name}">{name}</a>' for name in links)+'</p>'
+    card = experience_card((research or {}).get('experience') or result.get('experience'))
     w,h = result['preview_size']
     return f'''<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'">
@@ -111,6 +131,6 @@ def make_report(result, samples, wave, png):
 <h1>{escape(result['source'])}</h1><div class="sub">{headline}</div>
 <div class="grid">{stats}</div><section class="box"><h2><em>本機判讀</em></h2>{detail}
 <p>{scope}　{result['colour_note']}</p></section>
-<div class="line"><b>取樣位置</b><small>{region}　{w} × {h} px</small></div>
+{card}<div class="line"><b>取樣位置</b><small>{region}　{w} × {h} px</small></div>
 <div class="grid">{pics}</div><p class="sub">以 B 區為基準。紅色越深，泛紅差越高。褐色越深，暗度差越高。藍灰色位置未取得有效對照。</p>
 {curves}<footer>{result['notice']}<br>報告包含本機影像。自動規則未經臨床驗證，請妥善保存。</footer></main></body></html>'''

@@ -1,3 +1,4 @@
+import {experience,experienceRow,rateComparison} from './experience.js'
 import {band,analyze,uniform,pos,robust,clamp} from './rppg.js'
 import {tau,vec,avg,sd,median,psd,stft,wavelets,hilbertMaps} from './spectral.js'
 import {windows,pulses} from './physio.js'
@@ -39,9 +40,14 @@ function longest(w){
   return best
 }
 export function analyzeStudy(frames,source='video',approx=false,pick=-1){
+  const result=studyCore(frames,source,approx,pick)
+  result.experience=experience(result)
+  return result
+}
+function studyCore(frames,source,approx,pick){
   const series=windows(frames),valid=series.filter(r=>r.bpm),range=longest(series)
   const study={format:'PalmPulse 2',source,approx,series,accepted:valid.length,frames:frames.length,model,selected:pick,
-    metadata:{version:'2.0.0',windowSeconds:12,stepSeconds:2,interval:'Nominal 95% single sinusoid, uncalibrated',
+    metadata:{version:'2.1.0',windowSeconds:12,stepSeconds:2,interval:'Nominal 95% single sinusoid, uncalibrated',
       units:{bpm:'beats/min',rpm:'breaths/min',ibi:'ms',lag:'ms',phase:'degrees',acdc:'percent',power:'ms^2 for PRV'},
       limits:'Research only. Optical indices are relative. No clinical validation or measured palm-video benchmark.'},
     duration:frames.length?frames.at(-1).time-frames[0].time:0}
@@ -67,11 +73,12 @@ export function analyzeStudy(frames,source='video',approx=false,pick=-1){
   const light=part.filter(f=>Number.isFinite(f.bgLight)).length>=n*.9?uniform(part,n,f=>f.bgLight):new Float64Array(n).fill(NaN)
   const motion=uniform(part,n,f=>Math.hypot(f.cx-part[0].cx,f.cy-part[0].cy))
   const x=avgSignal(rows,n)
-  const timing=!approx&&part.every((v,i)=>!i||v.time-part[i-1].time<.115)
+  const frameGap=part.some((v,i)=>i&&v.time-part[i-1].time>=.115)
+  const timing=!approx&&!frameGap
   const pulse=pulses(x,fs,bpm,rgb[1],timing)
   const pair=channels.map(a=>channels.map(b=>a&&b?coupling(a,b,fs,bpm/60):null))
   const view=slice(chosen),fps=(view.length-1)/(chosen.end-chosen.start)
-  return {...study,range,fs,bpm,pulse,chosen,pair,waves:channels.map(row=>row?Array.from(row):null),
+  return {...study,range,fs,frameGap,bpm,pulse,chosen,pair,waves:channels.map(row=>row?Array.from(row):null),
     signal:Array.from(x),graph:maskedGraph(channels,fs),sources:separate(rgb,fs,x,light,motion),
     spatial:maps(view,fps,chosen.bpm),fft:psd(x,fs),welch:psd(x,fs,10),stft:stft(x,fs),
     wavelets:wavelets(x,fs),hilbert:hilbertMaps(x,fs),trained:hilbertMaps(x,fs,model.gains)}
@@ -79,7 +86,11 @@ export function analyzeStudy(frames,source='video',approx=false,pick=-1){
 function avgSignal(rows,n){return vec(n,i=>avg(rows.map(x=>x[i])))}
 export function csvRows(study,which){
   let data
-  if(which==='windows')data=study.series.map(({interval,...r})=>({...r,low:interval?.[0],high:interval?.[1]}))
+  if(which==='experience')data=[experienceRow(study.experience)]
+  else if(which==='windows')data=study.series.map(({interval,...r})=>{
+    const rate=rateComparison(r.bpm)
+    return {...r,low:interval?.[0],high:interval?.[1],difference_vs_86_bpm:rate.deltaBpm,over_100_bpm:rate.over100}
+  })
   else if(which==='beats')data=study.pulse.beats.map(b=>({t_s:study.range.start+b.t,relative:b.amp,ibi_ms:b.ms,valid:+b.ok}))
   else if(which==='spatial')data=study.spatial.points
   else if(which==='sources'){

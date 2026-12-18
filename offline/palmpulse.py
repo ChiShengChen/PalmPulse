@@ -110,6 +110,22 @@ def trend(samples):
     return desc
 
 
+def experience(pulse):
+    """Whole-record note for the basic, Python-only report. No diagnostic mapping."""
+    bpm = pulse.get('bpm') if pulse.get('status')=='ok' else None
+    if bpm is None or not math.isfinite(bpm) or bpm<=0:
+        bpm = None
+    return dict(source='OpenCV', scope='recording', available=bpm is not None,
+                rate=dict(bpm=bpm, referenceBpm=86, thresholdBpm=100,
+                          deltaBpm=None if bpm is None else bpm-86,
+                          over100=None if bpm is None else bpm>100),
+                opticalPpi=dict(medianMs=None, count=0),
+                pulseST=dict(references=[300,400,500], unit=None, landmarks=None,
+                             status='pending', evaluated=False, manual=None),
+                rrNote=dict(comparison='> 10', unit=None, definition=None, status='pending', evaluated=False),
+                notice='中醫經驗筆記，僅供數值對照。無法由此推斷疾病風險。')
+
+
 def analyze_file(path, manual=None, radius=None, mask=True, research=False, track=False):
     movie = path.suffix.lower() in VIDEOS
     if radius is None:
@@ -164,6 +180,7 @@ def analyze_file(path, manual=None, radius=None, mask=True, research=False, trac
         raise ValueError('影片沒有可讀影格。')
     if movie:
         result['pulse'], wave = signals.analyze(frames)
+        result['experience'] = experience(result['pulse'])
         result['trend'] = trend(samples)
         result['tracking'] = track
         if research:

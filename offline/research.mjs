@@ -18,7 +18,8 @@ for await(const line of createInterface({input:createReadStream(file)})){
 const study=analyzeStudy(frames,'OpenCV',timing==='estimated')
 writeFileSync(join(out,'analysis.json'),JSON.stringify(study))
 const tables=study.pulse?['windows','beats','spatial','sources']:['windows']
+tables.push('experience')
 for(const name of tables)writeFileSync(join(out,name+'.csv'),'\ufeff'+csvRows(study,name))
 const {accepted,series,pulse,bpm,range}=study
-console.log(JSON.stringify({accepted,total:series.length,bpm:bpm??null,range,prv:pulse?.prv??null,
+console.log(JSON.stringify({experience:study.experience,accepted,total:series.length,bpm:bpm??null,range,prv:pulse?.prv??null,
   rpm:pulse?.resp.rpm??null,reason:pulse?pulse.reason:study.missing||series.find(s=>s.reason)?.reason||'',tables}))

@@ -1,3 +1,5 @@
+import {experience} from './experience.js'
+import {experienceUI} from './experience-ui.js'
 import {labUI} from './lab-ui.js'
 import {windowScore} from './physio.js'
 import {pulseNote} from './interpret.js'
@@ -9,6 +11,7 @@ import {$,clock,demoData,renderPair,renderWave,renderMini,report,limits} from '.
 import {clamp, analyze} from './rppg.js'
 import {download,csvString,loadVideo,scan,sampler,release,mimeType} from './media.js'
 
+const pulseCard=experienceUI($('pulseExperience'))
 const explainPulse=presenter('pulseNote','pulse')
 const palm=new Image(),demo=demoData()
 let result=demo,source=palm,pos=12,span=8,playing=false,frame=0,last=0,zoomId='raw'
@@ -21,6 +24,12 @@ const colors=pigmentUI({notify:tell,palm,getFrame:()=>{
   pair()
   return {el:$('raw'),time:clock(pos)}
 }})
+$('jumpExperience').onclick=()=>{
+  pause()
+  const target=$('pulseExperience')
+  target.scrollIntoView({block:'center'})
+  target.querySelector('.ex-save').focus({preventScroll:true})
+}
 const lab=labUI(palm,()=>result)
 $('labFile').onclick=()=>choose('file')
 $('labCamera').onclick=()=>{openBox('capture');prepareCamera()}
@@ -117,7 +126,9 @@ function show(r,s){
   pause()
   if(!result.demo && source!==s)release(source)
   lab.clear();source=s;result=r
-  explainPulse(pulseNote(r))
+  const card=experience(r,'recording')
+  pulseCard(card,r.signal)
+  explainPulse({...pulseNote(r),experience:card})
   if(!$('labPage').hidden)lab.open()
   document.body.toggleAttribute('data-demo',!!r.demo)
   $('reset').hidden=!!r.demo
@@ -191,7 +202,8 @@ $('plot').onpointerdown=e=>{
 $('plot').onpointermove=movePlot
 $('plot').onlostpointercapture=()=>plotDrag=null
 document.addEventListener('keydown',e=>{
-  if(!$('livePage').hidden||pigmentMode||e.ctrlKey||e.metaKey||e.altKey||dialog()&&dialog()!==$('zoom')||['INPUT','SELECT'].includes(e.target.tagName))return
+  if(!$('pulsePage').hidden&&e.target.closest?.('.experience'))return
+  if(!$('labPage').hidden||!$('livePage').hidden||pigmentMode||e.ctrlKey||e.metaKey||e.altKey||dialog()&&dialog()!==$('zoom')||['INPUT','SELECT'].includes(e.target.tagName))return
   if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(pos+(e.key==='ArrowRight'?1:-1))}
 })
