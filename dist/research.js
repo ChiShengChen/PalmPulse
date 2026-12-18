@@ -1,3 +1,4 @@
+import {region,siteFields} from './sites.js'
 import {experience,experienceRow,rateComparison} from './experience.js'
 import {band,analyze,uniform,pos,robust,clamp} from './rppg.js'
 import {tau,vec,avg,sd,median,psd,stft,wavelets,hilbertMaps} from './spectral.js'
@@ -41,15 +42,16 @@ function longest(w){
 }
 export function analyzeStudy(frames,source='video',approx=false,pick=-1){
   const result=studyCore(frames,source,approx,pick)
+  result.target=source==='demo'?{site:'palm',label:'手掌',roi:null}:frames[0]?.target||region()
   result.experience=experience(result)
   return result
 }
 function studyCore(frames,source,approx,pick){
   const series=windows(frames),valid=series.filter(r=>r.bpm),range=longest(series)
   const study={format:'PalmPulse 2',source,approx,series,accepted:valid.length,frames:frames.length,model,selected:pick,
-    metadata:{version:'2.1.0',windowSeconds:12,stepSeconds:2,interval:'Nominal 95% single sinusoid, uncalibrated',
+    metadata:{version:'2.2.0',windowSeconds:12,stepSeconds:2,interval:'Nominal 95% single sinusoid, uncalibrated',
       units:{bpm:'beats/min',rpm:'breaths/min',ibi:'ms',lag:'ms',phase:'degrees',acdc:'percent',power:'ms^2 for PRV'},
-      limits:'Research only. Optical indices are relative. No clinical validation or measured palm-video benchmark.'},
+      limits:'Research only. Optical indices are relative. No clinical validation or site-specific video benchmark.'},
     duration:frames.length?frames.at(-1).time-frames[0].time:0}
   if(!range)return study
   let chosen=pick>=0?series[pick]:valid.filter(a=>a.start>=range.start&&a.end<=range.end).reduce((a,b)=>a.sqi>b.sqi?a:b)
@@ -99,6 +101,10 @@ export function csvRows(study,which){
     data=study.signal.map((v,i)=>Object.fromEntries([['time_s',study.range.start+i/study.fs],['pulse',v],['d1',study.pulse.d1[i]],['d2',study.pulse.d2[i]],...[...Object.entries(c),...pairs].map(([k,y])=>[k,y[i]])]))
   }
   if(!data?.length)return ''
+  if(which!=='experience'&&study.target){
+    const fields=siteFields(study.target)
+    data=data.map(row=>({...fields,...row}))
+  }
   const keys=Array.from(new Set(data.flatMap(Object.keys)))
   const fmt=v=>v==null?'':typeof v==='number'?(Number.isFinite(v)?Number(v.toFixed(7)):''):String(v).replaceAll(',','，')
   return [keys.join(','),...data.map(r=>keys.map(k=>fmt(r[k])).join(','))].join('\r\n')

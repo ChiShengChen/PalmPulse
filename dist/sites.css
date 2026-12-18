@@ -1,0 +1,55 @@
+.site-bar,.site-bar label,.site-choice,.site-action,.site-caption,#siteSizes label{display:flex;align-items:center;gap:9px}
+.site-bar{margin:0 0 16px;gap:15px;background:#101b26;border:1px solid #273846;border-radius:13px;padding:10px 15px;flex-wrap:wrap}
+.site-bar label,.site-choice label{font-size:.91rem;color:#d8e7ef;font-weight:550;white-space:nowrap}
+.site-bar label svg,#pickTitle svg{color:var(--aqua)}
+.site-bar select,.site-choice select,#labPage .site-bar select{border-radius:8px;border:1px solid #335064;background:#162736;min-height:36px;padding:0 27px 0 10px;color:#e1f2f4;font-size:.92rem}
+.site-bar p{font-size:.88rem;color:#a4bbce;flex:1;min-width:220px;line-height:1.6}
+.site-action{margin-left:auto;padding:6px 12px;border:1px solid #305653;border-radius:9px;font-size:.89rem;min-height:36px;color:#83efda;background:#102a2b}
+.site-action:hover:enabled{background:#1b3c3d}
+.site-action svg,.site-bar label svg{width:17px;height:17px}
+#labSite{margin-top:0}
+#liveSite,#cameraSite{margin:0;font-size:.84rem;padding:5px 9px}
+#liveSite span{color:inherit}
+#capture{width:min(94%,570px)}
+#capture .cameraView{flex-shrink:0}
+#captureOptions{margin:10px 0 0;padding:9px}
+#framing{display:block;pointer-events:none;border:2px dashed #70f1d9;border-radius:6px;box-shadow:0 0 0 1500px #020b1038}
+#pickSite{width:min(95%,560px);padding:19px 20px 17px}
+#pickSite .dhead{margin-bottom:12px}
+#pickSite .dialogActions{margin-top:13px;padding-top:13px;border-top:1px solid var(--line2)}
+.site-scroll{overflow:auto;min-height:0;padding:2px 4px}
+.site-choice{gap:13px}.site-choice button{margin-left:auto}
+#siteGuide,#siteWarn{font-size:.875rem;line-height:1.55;margin:9px 0 12px}
+#siteWarn{color:#ffc184;margin:6px 0 0}
+#siteWarn:empty{display:none}
+.site-preview{background:#080e15;border-radius:12px;overflow:hidden;display:flex;justify-content:center}
+#pickCanvas{width:auto;max-width:100%;height:auto;max-height:38dvh;touch-action:none;cursor:crosshair;object-fit:contain}
+#pickCanvas:focus-visible{outline:2px solid var(--aqua);outline-offset:-2px}
+.site-caption{justify-content:space-between;flex-wrap:wrap;margin-block:8px;color:#abc2d6;font-size:.82rem;gap:3px}
+.site-caption output,#siteSizes output{font-variant-numeric:tabular-nums;color:#83efda;white-space:nowrap}
+#siteSizes{display:grid;grid-template-columns:1fr 1fr;gap:5px 20px}
+#siteSizes label{font-size:.87rem;white-space:nowrap;min-width:0}
+#siteSizes input{flex:1;height:31px}
+#siteSizes output{width:39px;text-align:right}
+@media(max-width:840px){
+  .site-bar{gap:7px 12px;padding:10px 13px;margin-bottom:12px}
+  .site-bar p{order:2;flex-basis:100%}
+  .site-bar select,#labPage .site-bar select{padding-right:7px}
+}
+@media(max-width:570px){
+  .site-bar{padding:9px 11px;gap:7px}
+  .site-bar label,.site-bar select,#labPage .site-bar select,.site-action{font-size:.86rem;gap:6px}
+  .site-bar label svg{display:none}
+  .site-bar p{font-size:.83rem}
+  .site-action{padding:5px 9px}
+  #pickSite{padding:15px 12px 13px;max-height:95dvh}
+  #siteSizes{grid-template-columns:1fr;gap:1px}
+  #pickSite .dialogActions button{flex:1}
+  #siteGuide{font-size:.85rem}
+  #goPulse{min-width:max-content}
+}
+@media(max-width:390px){
+  .site-action svg,.modes #goPulse svg{display:none}
+  .site-bar label select{padding-left:6px}
+  #liveSite{font-size:.79rem}
+}

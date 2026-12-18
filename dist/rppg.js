@@ -1,3 +1,4 @@
+import {region} from './sites.js'
 // Pure signal-processing code. No DOM, network or persistent storage.
 export const clamp=(x,a,b)=>Math.min(b,Math.max(a,x))
 const TAU=Math.PI*2, abs=Math.abs, sq=x=>x*x
@@ -148,22 +149,26 @@ export function spectrum(x,fs,low=MIN_BPM){
 const reasons={
   short:'有效片段太短。請錄製至少 10 秒，建議 20–30 秒。',
   sparse:'有效取樣率太低或有影格缺漏。請保持頁面開啟並改用較低解析度的影片。',
-  dark:'畫面太暗，請讓柔和的光線均勻照亮手掌。',
-  region:'找不到足夠的手掌區域。請以深色為背景，將手掌置中、靠近鏡頭並避免過曝。',
-  motion:'手掌或鏡頭移動過大。請固定手腕與相機後重拍。',
+  dark:'畫面太暗，請讓柔和的光線均勻照亮取樣部位。',
+  region:'找不到足夠的皮膚。請調整選區或靠近鏡頭，保留一部分純色背景。',
+  reference:'選區幾乎全是膚色，缺少背景可檢查閃爍。請讓畫面保留一部分受光均勻的純色背景。',
+  motion:'取樣部位或鏡頭移動過大，請固定位置後重拍。',
   flat:'未偵測到足夠的色度變化。請確認使用連續拍攝的原始影片。',
-  unstable:'各區或不同時段的脈動不一致。請保持手掌穩定，避免忽明忽暗的光線。',
+  unstable:'各區或不同時段的脈動不一致。請保持取樣部位穩定，避免忽明忽暗的光線。',
   light:'偵測到與背景同步的光線變化。請換用穩定、無閃爍的光源。'
 }
 export function analyze(frames,duration,withMap=true){
   const n=frames.length,start=frames[0]?.time||0,span=(frames.at(-1)?.time||0)-start
   const fs=span>0?(n-1)/span:0
-  const result={duration,fs,start,span,bpm:null,quality:'不足',signal:new Float32Array(Math.max(n,2)),frames,reason:'',zones:0}
+  const target=frames[0]?.target||region()
+  const result={duration,fs,start,span,target,bpm:null,quality:'不足',signal:new Float32Array(Math.max(n,2)),frames,reason:'',zones:0}
   function fail(code){result.code=code;result.reason=reasons[code];return result}
   if(span<9.55)return fail('short')
   if(fs<9||frames.some((f,i)=>i&&f.time-frames[i-1].time>.6))return fail('sparse')
   if(mean(frames.map(f=>f.light))<15)return fail('dark')
-  const {W,H}=frames[0],good=frames.filter(f=>f.cover>=.059&&f.cover<.97)
+  const {W,H}=frames[0],boxed=!!target.roi
+  if(boxed&&frames.filter(f=>f.cover>=.97&&!Number.isFinite(f.bgLight)).length>n*.12)return fail('reference')
+  const good=frames.filter(f=>f.cover>=(boxed ? .15:.059)&&(f.cover<.97||boxed&&Number.isFinite(f.bgLight)))
   if(good.length<n*.88)return fail('region')
   const jitter=frames.slice(1).map((f,i)=>Math.hypot((f.cx-frames[i].cx)/W,(f.cy-frames[i].cy)/H))
   const shift=good.map(f=>Math.hypot((f.cx-good[0].cx)/W,(f.cy-good[0].cy)/H))

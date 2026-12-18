@@ -1,4 +1,5 @@
 import {extract,dimensions,analyze} from './rppg.js'
+import {region,pixelBox,sceneReference,siteFields} from './sites.js'
 import {canvas} from './visuals.js'
 
 export function mimeType(){
@@ -48,23 +49,42 @@ export async function loadVideo(file,signal,recordedDuration=0){
       }
     }
     const duration=Number.isFinite(video.duration)?video.duration:recordedDuration
-    if(!duration||duration<9.95)throw Error('影片不足 10 秒。請使用 20–30 秒的手掌影片。')
+    if(!duration||duration<9.95)throw Error('影片不足 10 秒。請使用 20–30 秒的皮膚清楚入鏡的影片。')
     return {video,duration:Math.min(duration,360),trimmed:duration>360.05}
   }catch(err){release(video);throw err}
 }
 // Asynchronous frame sampling. Use actual video timestamps even if the browser
 // skips frames. The signal processor resamples RGB and local values afterwards.
-export function sampler(video,firstAtZero=false,rolling=false){
-  const [w,h]=dimensions(video.videoWidth,video.videoHeight)
-  const g=canvas(w,h).getContext('2d',{willReadFrequently:true,alpha:false})
+// Crop the original pixels first. A small site must not be mixed with another
+// visible patch or with the surrounding scene during grid downsampling.
+function frameReader(video,target){
+  const W=video.videoWidth,H=video.videoHeight,box=pixelBox(target,W,H)
+  if(target.roi&&Math.min(box[2],box[3])<32)throw Error('選區太小。請放大到寬、高均至少 32 像素。')
+  function reader(rect){
+    const [w,h]=dimensions(rect[2],rect[3])
+    const g=canvas(w,h).getContext('2d',{willReadFrequently:true,alpha:false})
+    return t=>{
+      g.drawImage(video,...rect,0,0,w,h)
+      const px=g.getImageData(0,0,w,h).data
+      return {px,frame:extract(px,w,h,t)}
+    }
+  }
+  const local=reader(box),scene=target.roi?reader([0,0,W,H]):null
+  return t=>{
+    const data=local(t)
+    if(scene)sceneReference(data.frame,scene(t).frame,target)
+    return data
+  }
+}
+export function sampler(video,firstAtZero=false,rolling=false,target=region()){
+  const getFrame=frameReader(video,target)
   let request=0,stopped=false,first=null,last=-1
   const frames=[],vfc=typeof video.requestVideoFrameCallback==='function'
   function read(t){
     if(first===null)first=t
     const time=t-(firstAtZero?first:0)
     if(time-last<.025||(!rolling&&time>360.02)||!video.videoWidth||video.readyState<2)return
-    g.drawImage(video,0,0,w,h)
-    frames.push(extract(g.getImageData(0,0,w,h).data,w,h,time));last=time
+    frames.push(getFrame(time).frame);last=time
     if(rolling)while(frames.length&&frames[0].time<time-13)frames.shift()
   }
   function tick(now,info){
@@ -78,8 +98,8 @@ export function sampler(video,firstAtZero=false,rolling=false){
     if(vfc)video.cancelVideoFrameCallback(request);else cancelAnimationFrame(request)
   }}
 }
-export async function scan(video,duration,signal,progress){
-  const capture=sampler(video)
+export async function scan(video,duration,signal,progress,target=region()){
+  const capture=sampler(video,false,false,target)
   let timer,prev=0,lastAdvance=performance.now(),offline=false
   try{
     video.playbackRate=1
@@ -103,13 +123,12 @@ export async function scan(video,duration,signal,progress){
   if(signal.aborted)throw new Error('已取消')
   const result=offline?null:analyze(capture.frames,duration)
   if(result && !['sparse','short'].includes(result.code))return result
-  return seekScan(video,duration,signal,progress)
+  return seekScan(video,duration,signal,progress,target)
 }
 // Fallback for slow rendering. Seek to a fixed 15 Hz schedule and wait for
 // decoded pixels before reading. This is an analysis grid, not source fps.
-async function seekScan(video,duration,signal,progress){
-  const [w,h]=dimensions(video.videoWidth,video.videoHeight)
-  const g=canvas(w,h).getContext('2d',{willReadFrequently:true,alpha:false})
+async function seekScan(video,duration,signal,progress,target){
+  const getFrame=frameReader(video,target)
   const frames=[]
   let repeat=0,prior=null
   const count=Math.floor(duration*15)
@@ -121,8 +140,7 @@ async function seekScan(video,duration,signal,progress){
       video.currentTime=t
       await settled
     }
-    g.drawImage(video,0,0,w,h)
-    const px=g.getImageData(0,0,w,h).data
+    const {frame,px}=getFrame(t)
     let same=false
     if(prior){
       same=true
@@ -130,7 +148,7 @@ async function seekScan(video,duration,signal,progress){
       if(same)repeat++
     }
     prior=px
-    frames.push({...extract(px,w,h,t),repeated:same})
+    frames.push({...frame,repeated:same})
     if(i%3===0)progress(t,duration,true)
   }
   const result=analyze(frames,duration)
@@ -142,8 +160,9 @@ async function seekScan(video,duration,signal,progress){
   return result
 }
 export function csvString(r){
-  const rows=['time_s,relative_pos,estimated_bpm,peak_hz,analysis_fps,source,quality,status']
-  const suffix=[r.bpm??'',r.bpm?(r.bpm/60).toFixed(5):'',r.fs.toFixed(3),r.demo?'simulation':'local_video',r.quality,r.code||'ok'].join(',')
+  const fields=siteFields(r.target)
+  const rows=['time_s,relative_pos,estimated_bpm,peak_hz,analysis_fps,source,quality,status,'+Object.keys(fields).join(',')]
+  const suffix=[r.bpm??'',r.bpm?(r.bpm/60).toFixed(5):'',r.fs.toFixed(3),r.demo?'simulation':'local_video',r.quality,r.code||'ok',...Object.values(fields)].join(',')
   for(let i=0;i<r.signal.length;i++){
     const time=r.start+(r.fs?i/r.fs:0)
     rows.push(time.toFixed(5)+','+(r.zones?r.signal[i].toFixed(7):'')+','+suffix)

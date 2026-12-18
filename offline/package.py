@@ -34,13 +34,17 @@ def main():
             native = json.loads((samples/name/'result.json').read_text(encoding='utf8'))['pulse']
             if native['status'] != ref['status'] or native['bpm'] != ref['bpm']:
                 raise ValueError('Check decoder agreement on '+name)
+        # Two distinct rates in one clip make it possible to check which site
+        # was measured. This is a spatial isolation test, not a human example.
+        check = samples/'Synthetic-Regions.mp4'
+        subprocess.run(['node','tests/sites.mjs'], cwd=ROOT, env=dict(env, PP_SITE_VIDEO=str(check)), check=True)
         with ZipFile(target, 'w', compression=ZIP_DEFLATED, compresslevel=9) as z:
             z.write(OUT/'PalmPulse-Offline.html','PalmPulse-Offline.html')
             z.write(ROOT/'offline/README.md','README.md')
             for filename in ('palmpulse.py','colour.py','signals.py','report.py','advanced.py','research.mjs','requirements.txt'):
                 z.write(ROOT/'offline'/filename,'offline/'+filename)
             z.writestr('dist/package.json','{"type":"module"}')
-            for name in ('rppg','research','experience','physio','sources','spatial','spectral','gains'):
+            for name in ('rppg','sites','research','experience','physio','sources','spatial','spectral','gains'):
                 z.write(ROOT/'dist'/(name+'.js'),'dist/'+name+'.js')
             z.write(ROOT/'dist/palm.webp','dist/palm.webp')
             for file in sorted((ROOT/'research').iterdir()):

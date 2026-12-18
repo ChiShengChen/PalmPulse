@@ -7,14 +7,15 @@ function note(source,title,detail,metrics,flag='ok'){
   return {source,title,detail,flag,metrics,caution}
 }
 export function pulseNote(r){
-  if(r.demo)return note('合成示範','這是示範波形','匯入 10 秒以上的手掌影片，會自動檢查五區訊號、前後段頻率與背景閃爍。',{},'demo')
+  if(r.demo)return note('合成示範','這是示範波形','可拍攝額頭、臉頰、手掌等部位。匯入至少 10 秒的影片，檢查五區訊號與背景閃爍。',{},'demo')
+  const origin=r.target?.label?'本機影片 · '+r.target.label:'本機影片'
   const m={seconds:num(r.span),fps:num(r.fs),zones:r.zones,quality:r.quality,status:r.code||'ok',bpm:null}
-  if(!r.bpm||r.code)return note('本機影片','訊號不足，未提供脈率',r.reason||'請固定相機和手部，並在穩定的光線下重拍。',m,'warn')
+  if(!r.bpm||r.code)return note(origin,'訊號不足，未提供脈率',r.reason||'請固定相機和取樣部位，並在穩定的光線下重拍。',m,'warn')
   const {agree,early,late}=r.stats
   Object.assign(m,{bpm:r.bpm,agree,early_bpm:early,late_bpm:late,hz:num(r.bpm/60,4)})
   const detail='前段 '+early+'、後段 '+late+' BPM。'+agree+' / '+r.zones+' 個有效區域支持主頻。'+
     (r.quality==='良好'?'各區與兩段的頻率一致性通過檢查。':'訊號較弱或一致性有限，建議在均勻光線下重拍比對。')
-  return note('本機影片','估計脈率 '+r.bpm+' BPM',detail,m,r.quality==='良好'?'ok':'attention')
+  return note(origin,'估計脈率 '+r.bpm+' BPM',detail,m,r.quality==='良好'?'ok':'attention')
 }
 function contrast(v,up,down,name){
   return Math.abs(v)<.05?name+'差低於 0.05':(v>0?up:down)+' '+Math.abs(v).toFixed(2)
@@ -43,7 +44,7 @@ export function seriesNote(rows,view,source,period,stale=false){
   const scope={a:'A 區',b:'B 區',diff:'A − B'}[view]
   const m={view,window_s:period,span_s:num(span),samples:rows.length,valid:valid.length,
     start_s:num(first?.t),end_s:num(last?.t),ei_change:null,mi_change:null}
-  if(!last||stale||span<3)return note(source,'等待連續影格','保持鏡頭和手部固定，累積至少 3 秒後比較時間窗開頭和尾端的中位數。',m,'wait')
+  if(!last||stale||span<3)return note(source,'等待連續影格','保持鏡頭和取樣部位固定，累積至少 3 秒後比較時間窗開頭和尾端的中位數。',m,'wait')
   if(!last[view].every(Number.isFinite)||fraction<.8||valid.some((r,i)=>i&&r.t-valid[i-1].t>.75))
     return note(source,'暫不判讀波動','有效樣本 '+pct(fraction)+'。請確認選區、亮度與取樣是否連續。',m,'warn')
   if(view==='diff'&&valid.some(r=>r.state==='lighting'))

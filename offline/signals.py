@@ -1,4 +1,4 @@
-"""Offline palm rPPG. RGB masks, connected components, multi-region POS and quality checks.
+"""Offline multi-site rPPG. RGB masks, connected components, multi-region POS and quality checks.
 
 The thresholds mirror dist/rppg.js. No learned parameters, web calls or reference
 ranges for a medical population. Times are seconds, frequencies in cycles/min.
@@ -11,9 +11,10 @@ import numpy as np
 REASONS = {
     'short': '影片不足 10 秒。請固定相機，拍攝 20 至 30 秒。',
     'sparse': '有效取樣率過低或影格缺失。請使用原始影片。',
-    'dark': '畫面過暗。請用柔和、穩定的光源照亮手掌。',
-    'region': '未找到穩定的皮膚區域。請將手掌置中，保留部分背景。',
-    'motion': '手部或相機移動過多。請固定位置再拍攝。',
+    'dark': '畫面過暗。請用柔和、穩定的光源照亮取樣部位。',
+    'region': '未找到穩定的皮膚區域。請調整取樣範圍，保留部分背景。',
+    'reference': '選區幾乎全是膚色，缺少背景可檢查閃爍。請保留一部分受光均勻的純色背景。',
+    'motion': '取樣部位或相機移動過多。請固定位置再拍攝。',
     'flat': '連續影格中的色度變化不足，無法估算脈率。',
     'unstable': '各區訊號或前後段的頻率不一致，請檢查移動或照明。',
     'light': '候選頻率與背景光變化重合。請換用不閃爍的光源再拍攝。',
@@ -27,7 +28,54 @@ def skin(rgb):
             & (b > .29*r) & (b < 1.16*g) & (g > .38*r))
 
 
-def sample(rgb, t, features=False):
+# These are initial framing templates, not detections. Keep in sync with dist/sites.js.
+SITES = {
+    'auto': ('自動選區', None),
+    'palm': ('手掌', [.16, .12, .68, .8]),
+    'forehead': ('額頭', [.32, .17, .36, .16]),
+    'cheek': ('臉頰', [.27, .46, .17, .2]),
+    'finger': ('手指', [.37, .18, .26, .64]),
+    'wrist': ('手腕', [.29, .32, .42, .36]),
+    'forearm': ('前臂', [.19, .30, .62, .40]),
+    'leg': ('小腿', [.30, .16, .40, .68]),
+    'custom': ('自由框選', [.25, .25, .5, .5]),
+}
+
+
+def region(site='auto', roi=None):
+    if roi is not None and site == 'auto':
+        site = 'custom'
+    label, preset = SITES[site]
+    if roi is None:
+        roi = preset
+    if roi is not None:
+        if len(roi) != 4 or not all(math.isfinite(v) for v in roi):
+            raise ValueError('脈波選區需四個有限數值。')
+        x, y, w, h = roi
+        if x < 0 or y < 0 or w <= 0 or h <= 0 or x+w > 1+1e-9 or y+h > 1+1e-9:
+            raise ValueError('請使用 0 到 1 的左上角與寬高，選區須位於畫面內。')
+    return dict(site=site, label=label, roi=list(roi) if roi is not None else None)
+
+
+def pixel_box(target, width, height):
+    if not target or not target['roi']:
+        return 0, 0, width, height
+    x, y, w, h = target['roi']
+    l, t = math.floor(width*x+.5), math.floor(height*y+.5)
+    return l, t, math.floor(width*(x+w)+.5)-l, math.floor(height*(y+h)+.5)-t
+
+
+def sample(rgb, t, features=False, target=None):
+    if target and target['roi']:
+        x, y, w, h = pixel_box(target, rgb.shape[1], rgb.shape[0])
+        if min(w, h) < 32:
+            raise ValueError('脈波選區寬、高都需至少 32 像素。')
+        # Keep non-skin light references from the original scene. Every other
+        # feature, including the spatial grid, is computed inside the crop.
+        local = sample(rgb[y:y+h, x:x+w], t, features)
+        scene = sample(rgb, t)
+        local.update(bg=scene['bg'], bgLight=scene['bgLight'], target=target)
+        return local
     h, w = rgb.shape[:2]
     def dimension(v):
         return max(10, math.floor(36*v/max(w, h)+.5))
@@ -161,7 +209,13 @@ def analyze(frames):
     if series('light').mean() < 15:
         return fail('dark')
     cover = series('cover')
-    good = (cover >= .059) & (cover < .97)
+    if frames[0].get('target', {}).get('roi'):
+        missing = (cover >= .97) & ~np.isfinite(series('bgLight'))
+        if missing.mean() > .12:
+            return fail('reference')
+        good = (cover >= .15) & ~missing
+    else:
+        good = (cover >= .059) & (cover < .97)
     if good.mean() < .88:
         return fail('region')
     x, y = series('cx')/frames[0]['W'], series('cy')/frames[0]['H']

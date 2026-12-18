@@ -1,3 +1,5 @@
+import {region,sites,pixelBox} from './sites.js'
+import {pickSite,siteBars} from './site-ui.js'
 import {experience} from './experience.js'
 import {experienceUI} from './experience-ui.js'
 import {labUI} from './lab-ui.js'
@@ -16,6 +18,11 @@ const explainPulse=presenter('pulseNote','pulse')
 const palm=new Image(),demo=demoData()
 let result=demo,source=palm,pos=12,span=8,playing=false,frame=0,last=0,zoomId='raw'
 let action=null,recording=null,stream=null,camId=0,facing='environment',exporting=null,toastTimer
+let lastClip=null,askForBox=false,cameraTarget
+const bars=siteBars(target=>{
+  if(lastClip)importClip(lastClip.file,null,target)
+  else{askForBox=true;choose('file')}
+})
 const mime=mimeType()
 const realtime=createLive({palm})
 let pigmentMode=false
@@ -46,7 +53,7 @@ function setMode(mode){
     $(id+'Page').hidden=$(id+'Help').hidden=mode!==id
   }
   setText('dropText',pigmentMode?'放開以匯入照片':'放開以匯入影片')
-  document.title='PalmPulse · '+(mode==='lab'?'生醫訊號分析':live?'即時紅黑色素':pigmentMode?'紅黑色素分析':'手掌脈動影像')
+  document.title='PalmPulse · '+(mode==='lab'?'生醫訊號分析':live?'即時紅黑色素':pigmentMode?'紅黑色素分析':'多部位脈波')
   if(mode==='lab')lab.open()
   else if(live)realtime.open()
   else if(pigmentMode)colors.open()
@@ -125,14 +132,15 @@ async function toggle(){
 function show(r,s){
   pause()
   if(!result.demo && source!==s)release(source)
-  lab.clear();source=s;result=r
+  lab.clear();source=s;result=r;bars.show(r)
+  if(r.demo)lastClip=null
   const card=experience(r,'recording')
   pulseCard(card,r.signal)
-  explainPulse({...pulseNote(r),experience:card})
+  explainPulse({...pulseNote(r),target:r.target,experience:card})
   if(!$('labPage').hidden)lab.open()
   document.body.toggleAttribute('data-demo',!!r.demo)
   $('reset').hidden=!!r.demo
-  setText('source',r.demo?'模擬範例':'本機影片')
+  setText('source',r.demo?'手掌示範':'本機影片 · '+r.target.label)
   setText('rate',r.bpm?Math.round(r.bpm):'—')
   setText('frequency',r.bpm?(r.bpm/60).toFixed(2):'—')
   setText('fps',Number(r.fs.toFixed(1)))
@@ -220,18 +228,26 @@ function errorBox(message){
   setText('busyTitle','這次無法分析');setText('status',message)
   $('meter').hidden=true;$('preview').replaceChildren();$('retry').hidden=false;setText('dismiss','關閉')
 }
-async function importClip(file,recorded=null){
+async function importClip(file,recorded=null,requested=null){
   if(!file)return
   action?.abort();action=new AbortController()
   const {signal}=action
   busy('正在讀取影片','影片只在瀏覽器內處理。')
   let v
   try{
-    const {video,duration,trimmed}=await loadVideo(file,signal,recorded?.duration)
+    const previous=lastClip?.file===file?lastClip.duration:0
+    const {video,duration,trimmed}=await loadVideo(file,signal,recorded?.duration||previous)
     v=video
     if(signal.aborted){release(v);return}
+    let target=recorded?.target||requested||bars.get()
+    if(!recorded&&(requested||target.roi)){
+      setText('busyTitle','確認脈波取樣位置')
+      target=await pickSite(video,target)
+      if(signal.aborted){release(v);return}
+      if(!target){release(v);closeBox($('busy'));return}
+    }
     $('preview').append(video)
-    setText('busyTitle','正在分析影片')
+    setText('busyTitle','正在分析影片 · '+target.label)
     let r
     if(recorded&&recorded.frames.length>=duration*9&&Math.abs((recorded.frames.at(-1)?.time||0)-duration)<.55){
       setText('status','正在比對五區訊號…')
@@ -243,9 +259,10 @@ async function importClip(file,recorded=null){
       r=await scan(video,duration,signal,(t,d,offline)=>{
         $('progress').style.width=clamp(100*t/d,0,100)+'%'
         setText('status',(offline?'逐格取樣中，':trimmed?'僅分析前 6 分鐘。':'')+'已處理 '+Math.floor(t)+' / '+Math.ceil(d)+' 秒，請保持頁面開啟。')
-      })
+      },target)
     }
     if(signal.aborted){release(v);return}
+    lastClip={file,duration}
     video.remove();$('busy').close();action=null
     show(r,video)
     if(trimmed)tell('已分析影片前 6 分鐘。')
@@ -255,11 +272,18 @@ async function importClip(file,recorded=null){
   }
 }
 function choose(id){
+  if(id!=='file')askForBox=false
   pause();$(id).value='';$(id).click()
 }
 $('upload').onclick=()=>choose('file')
 $('retry').onclick=()=>{closeBox($('busy'));choose('file')}
-$('file').onchange=$('take').onchange=e=>importClip(e.target.files[0])
+$('file').oncancel=()=>{askForBox=false}
+$('file').onchange=$('take').onchange=e=>{
+  const selected=bars.get()
+  const target=askForBox?(selected.roi?selected:region('custom')):null
+  askForBox=false
+  importClip(e.target.files[0],null,target)
+}
 let enter=0
 document.addEventListener('dragenter',e=>{if(dialog()||!e.dataTransfer.types.includes('Files'))return;e.preventDefault();enter++;$('drop').hidden=false})
 document.addEventListener('dragover',e=>e.preventDefault())
@@ -289,14 +313,36 @@ function cameraFailure(message){
   for(const id of ['flip','record','framing','recordTime','feed'])$(id).hidden=true
   $('camUpload').hidden=false;$('native').hidden=false
 }
+function guideCamera(){
+  const v=$('feed'),guide=$('framing')
+  if(!cameraTarget||pigmentMode||!v.videoWidth||v.hidden){guide.hidden=true;return}
+  const [x,y,width,height]=cameraTarget.roi||[.16,.12,.68,.76]
+  const s=Math.min(v.clientWidth/v.videoWidth,v.clientHeight/v.videoHeight)
+  const w=v.videoWidth*s,h=v.videoHeight*s
+  guide.hidden=false
+  Object.assign(guide.style,{left:v.offsetLeft+(v.clientWidth-w)/2+x*w+'px',top:v.offsetTop+(v.clientHeight-h)/2+y*h+'px',
+    width:width*w+'px',height:height*h+'px',borderRadius:cameraTarget.roi?'5px':'40%'})
+  setText('cameraSiteText',cameraTarget.label+' · 調整')
+  if(!recording)setText('camText',sites[cameraTarget.site][2]+' 固定相機和取樣部位。')
+}
+new ResizeObserver(guideCamera).observe($('feed'))
+$('cameraSite').onclick=async()=>{
+  const id=camId
+  if(recording||!stream)return
+  const target=await pickSite($('feed'),cameraTarget,'套用選區')
+  if(target&&camId===id){cameraTarget=target;guideCamera()}
+}
 async function prepareCamera(){
   endCamera()
+  cameraTarget=bars.get()
+  $('cameraSite').disabled=true
+  setText('cameraSiteText',cameraTarget.label)
   $('captureOptions').hidden=pigmentMode
   $('captureLimit').disabled=false;setText('capturePulse','等待脈動')
   const id=camId
   for(const k of ['flip','record','framing','recordTime','camUpload','native','feed'])$(k).hidden=true
   $('record').classList.remove('recording');$('record').disabled=false
-  setText('captureTitle',pigmentMode?'拍攝照片':'拍攝手掌')
+  setText('captureTitle',pigmentMode?'拍攝照片':'拍攝脈波影片')
   setText('camUpload',pigmentMode?'匯入照片':'匯入影片')
   setText('recText',pigmentMode?'拍照並分析':'開始錄影');setText('camText','正在開啟相機…')
   if(!navigator.mediaDevices?.getUserMedia||(!pigmentMode&&!mime)){cameraFailure('此瀏覽器不支援直接拍攝。');return}
@@ -308,7 +354,8 @@ async function prepareCamera(){
     await $('feed').play()
     if(id!==camId)return
     $('framing').hidden=pigmentMode;$('record').hidden=false
-    setText('camText',pigmentMode?'兩處皮膚一起入鏡。使用均勻的柔光，避開反光與陰影。':'手掌朝向鏡頭，掌心對準中央。保持光線和手腕穩定，錄滿 10 秒可停止，到達上限自動完成。')
+    if(pigmentMode)setText('camText','兩處皮膚一起入鏡。使用均勻的柔光，避開反光與陰影。')
+    else{$('cameraSite').disabled=false;guideCamera()}
     const devices=await navigator.mediaDevices.enumerateDevices().catch(()=>[])
     if(camId===id&&!recording)$('flip').hidden=devices.filter(d=>d.kind==='videoinput').length<2
   }catch(err){
@@ -319,10 +366,12 @@ function record(){
   if(recording){stopRecording();return}
   if(!stream||!$('feed').videoWidth)return
   try{
+    const [,,w,h]=pixelBox(cameraTarget,$('feed').videoWidth,$('feed').videoHeight)
+    if(cameraTarget.roi&&Math.min(w,h)<32){setText('camText','選區太小，請點「調整」放大取樣範圍。');return}
     const writer=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000})
-    const rec={writer,sample:sampler($('feed'),true),chunks:[],start:performance.now()}
+    const rec={writer,target:cameraTarget,sample:sampler($('feed'),true,false,cameraTarget),chunks:[],start:performance.now()}
     rec.limit=Number($('captureLimit').value);rec.next=12
-    $('captureLimit').disabled=true
+    $('captureLimit').disabled=$('cameraSite').disabled=true
     recording=rec
     writer.ondataavailable=e=>{if(e.data.size)rec.chunks.push(e.data)}
     writer.onerror=()=>{if(recording===rec)cameraFailure('錄影中斷。')}
@@ -330,16 +379,16 @@ function record(){
       if(rec!==recording)return
       recording=null;clearInterval(rec.timer);rec.sample.stop();stopStream()
       $('capture').close()
-      importClip(new Blob(rec.chunks,{type:writer.mimeType||mime}),{duration:rec.duration,frames:rec.sample.frames})
+      importClip(new Blob(rec.chunks,{type:writer.mimeType||mime}),{duration:rec.duration,frames:rec.sample.frames,target:rec.target})
     }
     writer.start(1000)
     $('record').classList.add('recording');$('flip').hidden=true;$('recordTime').hidden=false
     $('record').disabled=true;setText('recordTime','00:00');setText('recText','錄影中')
-    setText('camText','請固定手掌，錄滿 10 秒即可停止。')
+    setText('camText','請固定取樣部位，錄滿 10 秒即可停止。')
     rec.timer=setInterval(()=>{
       const t=(performance.now()-rec.start)/1000
       setText('recordTime',clock(t).slice(0,5)+' / '+clock(rec.limit).slice(0,5))
-      if(t>=10.2){$('record').disabled=false;setText('recText','停止並分析');setText('camText','建議錄製 20–30 秒，維持手掌和光線穩定。')}
+      if(t>=10.2){$('record').disabled=false;setText('recText','停止並分析');setText('camText','建議錄製 20–30 秒，維持取樣部位和光線穩定。')}
       if(t>=rec.next){
         const list=rec.sample.frames
         const r=windowScore(list.filter(f=>f.time>=(list.at(-1)?.time||0)-12))
@@ -376,7 +425,7 @@ $('export').onclick=()=>{
   $('movie').hidden=!mime||!$('sheet').captureStream
   $('csv').disabled=!result.zones
   setText('format',mime.startsWith('video/mp4')?'MP4':'WebM')
-  setText('exportNote',result.demo?'目前為模擬範例，匯出檔也會標示為模擬資料。':result.reason||'匯出檔案包含手掌影像或脈動資料，請妥善保管。')
+  setText('exportNote',result.demo?'目前為模擬範例，匯出檔也會標示為模擬資料。':result.reason||'匯出檔案可能包含可辨識的影像或脈波資料，請妥善保管。')
   openBox('exportbox')
 }
 $('csv').onclick=()=>{
@@ -465,6 +514,7 @@ window.addEventListener('pagehide',()=>{
 })
 document.addEventListener('visibilitychange',()=>{
   if(!document.hidden)return
+  if($('pickSite').open)$('pickSite').close()
   if($('capture').open)cameraFailure('畫面切換，已關閉相機。')
   if(exporting){finishExport(false);setText('exportNote','畫面切換，已取消影片匯出。')}
   if(action&&!action.signal.aborted){

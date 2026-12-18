@@ -1,3 +1,4 @@
+import {pixelBox} from './sites.js'
 import {clamp, sample, skin} from './rppg.js'
 export const $=id=>document.getElementById(id)
 const TAU=2*Math.PI
@@ -26,7 +27,7 @@ export function demoData(){
     const wave=2.5*p(v,.24,.097)+1.23*p(v,.53,.126)+.29*p(v,.76,.089)-.95
     signal[i]=amp*wave+.162*Math.sin(t*3)+.052*Math.cos(t*10)+.03*Math.sin(39*t)
   }
-  return {demo:true,bpm:74,quality:'良好',signal,duration:30,start:0,span:30,fs,zones:5}
+  return {demo:true,target:{site:'palm',label:'手掌',roi:null},bpm:74,quality:'良好',signal,duration:30,start:0,span:30,fs,zones:5}
 }
 // Deterministic procedural signal used exclusively for the labelled demo.
 function noise(x,y,k){
@@ -92,7 +93,7 @@ function realMap(source,result,t){
   const f=frames[lo],h=frames[hi],a=clamp((t-f.time)/(h.time-f.time||1),0,1)
   const {W,H}=f,w=W*5,height=H*5
   if(tmp.width!==w||tmp.height!==height){tmp.width=w;tmp.height=height}
-  context.drawImage(source,0,0,w,height)
+  context.drawImage(source,...pixelBox(result.target,source.width,source.height),0,0,w,height)
   const image=context.getImageData(0,0,w,height),data=image.data
   const values=f.local.map((v,i)=>v*(1-a)+h.local[i]*a)
   for(let y=0,k=0;y<height;y++)for(let x=0;x<w;x++,k+=4){
@@ -118,8 +119,12 @@ export function renderPair(source,result,t,opacity){
   if(result.bpm&&opacity){
     const map=result.demo?demoMap(source,t):realMap(original,result,t)
     o.globalAlpha=opacity
-    o.drawImage(map,0,0,w,h)
+    o.drawImage(map,...pixelBox(result.target,w,h))
     o.globalAlpha=1
+  }
+  if(result.target?.roi){
+    o.save();o.strokeStyle="#66efd6";o.lineWidth=Math.max(1.5,Math.max(w,h)/385)
+    o.setLineDash([o.lineWidth*4,o.lineWidth*2]);o.strokeRect(...pixelBox(result.target,w,h));o.restore()
   }
 }
 export function limits(result,t,span){
@@ -202,8 +207,8 @@ export function report(result,t,span,opacity){
     g.font=(bold?'bold ':'')+size+'px sans-serif';g.fillStyle=style;g.textAlign=align;g.fillText(s,x,y)
   }
   g.fillStyle='#0e1823';g.fillRect(0,0,1080,1350)
-  text('PalmPulse',45,70,34,mint,true);text('手掌脈動影像',45,146,53,'#f4f8ff',true)
-  text(result.demo?'模擬範例':'影片分析',260,70,26,'#adbed1')
+  text('PalmPulse',45,70,34,mint,true);text('多部位脈波',45,146,53,'#f4f8ff',true)
+  text((result.demo?'模擬範例':'影片分析')+'  ·  '+result.target.label,260,70,26,'#adbed1')
   text(result.bpm?Math.round(result.bpm)+' BPM':'訊號不足',1034,122,65,mint,true,'right')
   text('原始影像',45,222,28);text('脈動放大  ·  '+(result.bpm?opacity+'%':'無疊圖'),553,222,28)
   for(const [id,x]of [['raw',45],['overlay',553]]){

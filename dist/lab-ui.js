@@ -152,7 +152,7 @@ export function labUI(palm,getResult){
     }
     if(tab===5){
       timeline()
-      note('以下是獨立的 BIDMC 接觸式 PPG 基準，與本次影片無關。53 段紀錄，46 個識別碼，424 個互不重疊的一分鐘片段。未用真人手掌影片驗證。')
+      note('以下是獨立的 BIDMC 接觸式 PPG 基準，與本次影片無關。53 段紀錄，46 個識別碼，424 個互不重疊的一分鐘片段。未用真人皮膚影片驗證。')
       table('BIDMC 基準','僅驗證訊號處理',['目標','有效片段','覆蓋率','MAE','RMSE','受試者平均 MAE'],[['脈率 BPM',results.bpm],['呼吸 次 / 分',results.respiration]].map(([label,r])=>[label,r.n,pct(r.coverage),fmt(r.mae,2),fmt(r.rmse,2),fmt(r.subject_mae,2)]))
       table('覆蓋率與誤差','頻譜集中度門檻',['門檻','有效片段','覆蓋率','MAE · BPM'],results.accuracy_coverage.map(r=>[fmt(r.threshold,2),r.n,pct(r.coverage),fmt(r.mae,3)]))
       const cases={normal:'一般亮度',dim:'60% 亮度',low:'30% 亮度',dark:'9% 亮度',motion:'大幅位移',flicker:'全畫面閃光'}
@@ -200,7 +200,7 @@ export function labUI(palm,getResult){
     const r=getResult()
     current=r;report=null;paint=[];card(null)
     $('labReset').hidden=!!r.demo
-    $('labSource').textContent=r.demo?'合成示範 · 75 秒':r.offline?'影片 · 15 Hz 重取樣':'本機影片'
+    $('labSource').textContent=r.demo?'手掌示範 · 75 秒':r.target.label+(r.offline?' · 15 Hz 重取樣':' · 本機影片')
     view.hidden=true;pending.hidden=false;pending.textContent='正在本機計算時間窗、空間分布與時頻圖…'
     const finish=data=>{
       if(token!==seq)return

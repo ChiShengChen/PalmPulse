@@ -1,5 +1,6 @@
 // The note supplies one numeric comparison, not a disease classifier.
 // A manual S–T pair is a ruler on the filtered pulse waveform, not an ECG event.
+import {siteFields,region} from './sites.js'
 import {pulses} from './physio.js'
 import {median} from './spectral.js'
 
@@ -21,7 +22,7 @@ export function experience(r,scope='segment'){
   const pulse=ok&&(r.pulse||(timing&&signal.length/fs>=30?pulses(signal,fs,r.bpm,null,true):null))
   const pp=timing&&pulse?.prv?pulse.beats.filter(b=>b.ok&&Number.isFinite(b.ms)&&b.ms>0).map(b=>b.ms):[]
   return {
-    source,scope,available:!!ok,
+    source,scope,target:r.target||region(),available:!!ok,
     startS:ok?start:null,endS:ok?start+(signal.length-1)/fs:null,
     sampleCount:ok?signal.length:0,fs:ok?fs:null,stepMs:ok?1000/fs:null,
     timing:!ok?'unavailable':estimated?'estimated':gap?'gaps':fs<23.5?'low_rate':'sample_grid',
@@ -43,7 +44,7 @@ export function manualPair(card,s,t){
 
 export function experienceRow(card){
   const {source,scope,rate,opticalPpi,pulseST,timing}=card,pair=pulseST.manual
-  return {source,scope,start_s:card.startS,end_s:card.endS,bpm:rate.bpm,reference_bpm:rate.referenceBpm,
+  return {source,scope,...siteFields(card.target),start_s:card.startS,end_s:card.endS,bpm:rate.bpm,reference_bpm:rate.referenceBpm,
     difference_bpm:rate.deltaBpm,over_100_bpm:rate.over100,ppi_median_ms:opticalPpi.medianMs,
     ppi_count:opticalPpi.count,rr_rule:'pending',st_rule:'pending',timing,sample_step_ms:card.stepMs,
     manual_s_s:pair?.sTimeS,manual_t_s:pair?.tTimeS,manual_st_ms:pair?.durationMs}

@@ -31,6 +31,52 @@ def photo():
 
 
 class LocalTests(unittest.TestCase):
+    def test_sites(self):
+        for key in signals.SITES:
+            target = signals.region(key)
+            x, y, w, h = signals.pixel_box(target, 1280, 720)
+            self.assertTrue(x>=0 and y>=0 and w>=32 and h>=32 and x+w<=1280 and y+h<=720)
+        with self.assertRaises(ValueError):
+            signals.region('forehead', [.9, .3, .5, .25])
+        with self.assertRaises(ValueError):
+            signals.region('custom', [.1, .2, np.nan, 0])
+        with self.assertRaises(ValueError):
+            signals.sample(photo(), 0, target=signals.region('wrist', [0, 0, .01, .01]))
+        box = signals.region('cheek', [.11, .12, .3, .51])
+        self.assertEqual(signals.pixel_box(box, 181, 371), (20, 45, 54, 189))
+        self.assertEqual(signals.region(roi=[0, 0, .4, .8])['site'], 'custom')
+        img = np.full((100, 200, 3), [65, 70, 88], dtype=np.uint8)
+        img[:, :100] = [190, 130, 108]
+        target = signals.region('forearm', [0, 0, .5, 1])
+        f = signals.sample(img, 0, features=True, target=target)
+        self.assertEqual(f['cover'], 1)
+        self.assertTrue(np.isfinite(f['bgLight']))
+        frames = [dict(f, t=i/25) for i in range(300)]
+        self.assertEqual(signals.analyze(frames)[0]['status'], 'flat')
+        self.assertEqual(signals.analyze([dict(q,bgLight=np.nan) for q in frames])[0]['status'], 'reference')
+
+    @unittest.skipUnless(os.environ.get('PP_SITE_VIDEO'), 'set PP_SITE_VIDEO to the two-patch test MP4')
+    def test_site_movie(self):
+        for side, bpm in [(0, 72), (1, 108)]:
+            target = signals.region('custom', [.5*side, 0, .5, 1])
+            args = palmpulse.analyze_file(Path(os.environ['PP_SITE_VIDEO']), research=True, target=target)
+            self.assertAlmostEqual(args[0]['pulse']['bpm'], bpm, delta=1)
+            with tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                palmpulse.write_outputs(root, *args)
+                result = json.loads((root/'result.json').read_text())
+                report = json.loads((root/'analysis.json').read_text())
+                self.assertEqual(result['experience']['target'], target)
+                self.assertEqual(result['research']['experience']['target'], target)
+                self.assertEqual(report['target'], target)
+                self.assertAlmostEqual(report['bpm'], bpm, delta=1)
+                self.assertIn('自由框選', (root/'report.html').read_text())
+                for name in ['series','windows','experience','spatial','sources','beats']:
+                    with (root/(name+'.csv')).open(encoding='utf-8-sig') as stream:
+                        row = next(csv.DictReader(stream))
+                        self.assertEqual(row['pulse_site'], 'custom')
+                        self.assertAlmostEqual(float(row['roi_x']), .5*side)
+
     def test_experience(self):
         for bpm,over in [(86,False),(100,False),(100.5,True),(None,None)]:
             note=palmpulse.experience(dict(bpm=bpm,status='ok'))

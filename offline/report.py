@@ -85,7 +85,12 @@ def make_report(result, samples, wave, png):
             headline += '　部分時間由標稱幀率推算'
         first = metric('脈率估計',f"{p['bpm']:g} BPM" if p['bpm'] else '—','訊號品質　'+p['quality'],'#58e8cf')
         scope = f"影格 {result['preview_seconds']:.2f} 秒"
-        detail = '<p>'+p['note']+'</p>'
+        target = result['target']
+        limits = ''
+        if target['roi']:
+            coords = '、'.join(f'{v:.1%}' for v in target['roi'])
+            limits = f'。原圖金框的左、上、寬、高為 {coords}。色差使用獨立的 A、B 圓圈'
+        detail = f"<p>脈波取樣部位　{escape(target['label'])}{limits}。</p><p>"+p['note']+'</p>'
     else:
         mode = '照片'
         headline = '同一張影像內的兩區對照'
@@ -100,7 +105,7 @@ def make_report(result, samples, wave, png):
     curves = ''
     if video:
         tr = result['trend']
-        roi = '兩區同步平移，追蹤失敗的樣本留空。' if result.get('tracking') else '兩區固定於影像座標，手部位移會改變取樣內容。'
+        roi = '兩區同步平移，追蹤失敗的樣本留空。' if result.get('tracking') else '兩區固定於影像座標，部位移動會改變取樣內容。'
         times = [t for t,_ in samples]
         if wave is not None:
             curves += chart(times,wave,'合成脈動波形 · 相對值','#58e8cf')

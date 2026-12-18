@@ -174,7 +174,7 @@ export function experienceUI(el){
   clear.onclick=()=>{s=cursor=null;card.pulseST.manual=null;refresh()}
   get('.ex-save').onclick=()=>{
     if(!card)return
-    const data=JSON.stringify({application:'PalmPulse',version:'2.1.0',experience:card},null,2)
+    const data=JSON.stringify({application:'PalmPulse',version:'2.2.0',experience:card},null,2)
     download(new Blob([data],{type:'application/json'}),'PalmPulse-'+card.source+'-'+card.scope+'-notes.json')
   }
   new ResizeObserver(paint).observe(canvas)
@@ -184,7 +184,7 @@ export function experienceUI(el){
     el.hidden=false
     const full=card.scope==='recording',rate=card.rate,a=rate.deltaBpm
     get('.ex-refs').textContent=card.pulseST.references.join(' ／ ')
-    get('.ex-source').textContent=(card.source==='demo'?'合成示範':'本機影片')+' · '+(full?'全片':'分析區間')
+    get('.ex-source').textContent=(card.source==='demo'?'合成示範':'本機影片')+' · '+(full?'全片':'分析區間')+' · '+card.target.label
     get('.ex-label').textContent=full?'全片脈率':'區間脈率中位數'
     get('.ex-reading strong').textContent=fmt(rate.bpm,2)
     get('.ex-diff').textContent=a===null?'筆記參考 86 BPM':a===0?'與筆記參考值 86 相同':'較參考值 86 '+(a>0?'高 ':'低 ')+fmt(Math.abs(a),2)+' BPM'

@@ -36,6 +36,9 @@ try{
   assert.equal(output.accepted,33)
   assert.equal(output.bpm,74)
   assert.equal(output.experience.rate.deltaBpm,-12)
+  assert.equal(output.target.site,'palm')
+  assert.ok(html.includes('id="pulseSite"')&&html.includes('id="labSite"')&&html.includes('id="pickSite"'))
+  assert.ok(html.includes('.site-preview{'))
   assert.equal(output.experience.pulseST.manual,null)
   assert.equal(output.experience.rrNote.evaluated,false)
   for(const id of ['pulseExperience','labExperience'])assert.ok(html.includes('id="'+id+'"'))
@@ -53,6 +56,7 @@ try{
   for(const id of ['pulseNote','photoNote','liveNote'])assert.ok(html.includes('id="'+id+'"'))
 }finally{rmSync(root,{recursive:true,force:true})}
 assert.equal(pulseNote({demo:true}).flag,'demo')
+assert.equal(pulseNote({code:'light',target:{label:'額頭'}}).source,'本機影片 · 額頭')
 assert.equal(pulseNote({code:'light',reason:'背景閃爍',bpm:null}).metrics.bpm,null)
 const p=pulseNote({bpm:74,quality:'良好',zones:5,stats:{early:73,late:74,agree:4}})
 assert.equal(p.metrics.agree,4)

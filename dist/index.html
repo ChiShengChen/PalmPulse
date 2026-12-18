@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#090e14">
-  <meta name="description" content="在本機觀察手掌 rPPG 訊號，以相機、影片或照片比較兩處皮膚的相對泛紅與暗度。">
-  <title>PalmPulse · 手掌脈動影像</title>
+  <meta name="description" content="在本機觀察不同部位的 rPPG 訊號，以相機、影片或照片比較兩處皮膚的相對泛紅與暗度。">
+  <title>PalmPulse · 多部位脈波</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="pigment.css">
@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="readout.css">
   <link rel="stylesheet" href="lab.css">
   <link rel="stylesheet" href="experience.css">
+  <link rel="stylesheet" href="sites.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -20,7 +21,7 @@
     <div class="wrap topline">
       <div class="logo"><img src="mark.svg" alt="" width="37" height="37">PalmPulse</div>
       <nav class="modes" aria-label="分析模式">
-        <button id="goPulse" aria-pressed="true" aria-controls="pulsePage"><i data-icon="wave"></i>手掌脈動</button>
+        <button id="goPulse" aria-pressed="true" aria-controls="pulsePage"><i data-icon="wave"></i>多部位脈波</button>
         <button id="goPigment" aria-pressed="false" aria-controls="pigmentPage"><i data-icon="layers"></i>紅黑色素</button>
         <button id="goLive" aria-pressed="false" aria-controls="livePage"><i data-icon="video"></i>即時色差</button>
         <button id="goLab" aria-pressed="false" aria-controls="labPage"><i data-icon="focus"></i>訊號分析</button>
@@ -35,25 +36,26 @@
   <main class="wrap">
     <div id="pulsePage">
     <div class="heading">
-      <div class="titleline"><h1>手掌脈動影像</h1><span id="mode" class="mode"><b></b><span id="source">模擬範例</span></span></div>
+      <div class="titleline"><h1>多部位脈波</h1><span id="mode" class="mode"><b></b><span id="source">模擬範例</span></span></div>
       <div class="actions">
         <button id="reset" class="btn square" aria-label="回到模擬範例" title="回到模擬範例" hidden><i data-icon="reset"></i></button>
         <button class="btn secondary" id="upload"><i data-icon="upload"></i>匯入影片</button>
         <button class="btn primary" id="camera"><i data-icon="video"></i>開啟相機</button>
       </div>
     </div>
+    <div id="pulseSite" class="site-bar"></div>
     <input id="file" type="file" accept="video/*,.mov,.m4v,.webm,.mp4" hidden>
     <input id="take" type="file" accept="video/*" capture="environment" hidden>
     <section class="views" aria-label="影片對照與分析">
       <figure id="original" class="viewer panel">
-        <canvas id="raw" width="900" height="900" role="img" aria-label="原始手掌影像"></canvas>
+        <canvas id="raw" width="900" height="900" role="img" aria-label="原始影片影像"></canvas>
         <div class="vhead">
           <figcaption><i data-icon="focus"></i>原始影像</figcaption>
           <button data-zoom="original" aria-label="放大原始影像" title="放大原始影像"><i data-icon="expand"></i></button>
         </div>
       </figure>
       <figure id="processed" class="viewer panel">
-        <canvas id="overlay" width="900" height="900" role="img" aria-label="手掌相對脈動的藍橙疊圖"></canvas>
+        <canvas id="overlay" width="900" height="900" role="img" aria-label="選取部位相對脈動的藍橙疊圖"></canvas>
         <div class="vhead">
           <figcaption><i data-icon="layers"></i>脈動放大</figcaption>
           <button data-zoom="processed" aria-label="放大脈動影像" title="放大脈動影像"><i data-icon="expand"></i></button>
@@ -174,6 +176,7 @@
       <input type="file" id="liveFile" accept="video/*,.mov,.m4v,.webm,.mp4" hidden>
       <div class="stream-strip">
         <span><i data-icon="wave"></i><strong id="streamPulse">—</strong> BPM</span><span id="streamInfo">等待 12 秒</span>
+        <button id="liveSite" class="site-action" hidden><i data-icon="focus"></i><span id="liveSiteText">脈波選區</span></button>
         <label><input type="checkbox" id="followROI">追蹤選區</label><span id="trackStatus">固定座標</span>
       </div>
       <div class="notice" id="liveError" hidden><i data-icon="info"></i><span id="liveErrMsg"></span></div>
@@ -247,7 +250,7 @@
         <div><div class="note-head"><span class="note-label">本機判讀</span><h3></h3></div><p></p></div>
         <div class="note-actions"><button class="btn saveText" disabled>判讀文字</button><button class="btn saveJSON" disabled>JSON</button></div>
       </section>
-      <footer><i data-icon="info"></i><span>固定相機和手部。曲線顯示 RGB 色差，晃動、陰影與曝光也會造成波動，無法由此推算色素濃度。</span></footer>
+      <footer><i data-icon="info"></i><span>固定相機和取樣部位。曲線顯示 RGB 色差，晃動、陰影與曝光也會造成波動，無法由此推算色素濃度。</span></footer>
     </section>
     <section id="labPage" aria-label="訊號分析" hidden>
       <div class="heading">
@@ -258,6 +261,7 @@
           <button id="labCamera" class="btn primary"><i data-icon="video"></i>開啟相機</button>
         </div>
       </div>
+      <div id="labSite" class="site-bar"></div>
       <div id="labPending" role="status"></div>
       <div id="labView" hidden>
         <div id="labTabs" class="lab-tabs"></div>
@@ -276,7 +280,7 @@
   <dialog id="helpbox" class="modal">
     <div class="dhead"><h2><i data-icon="help"></i>使用說明</h2><button class="icon" data-close aria-label="關閉"><i data-icon="x"></i></button></div>
     <div class="scroll" id="labHelp" hidden>
-      <h3>影片與訊號</h3><p>共用手掌脈動頁面的本機影片。預設為獨立的 75 秒合成示範。全片最長 6 分鐘。在同一段內至少 3 區支持主頻時才顯示脈率。</p>
+      <h3>影片與訊號</h3><p>共用多部位脈波頁面的本機影片。預設為獨立的 75 秒合成示範。全片最長 6 分鐘。在同一段內至少 3 區支持主頻時才顯示脈率。</p>
       <h3>脈波經驗對照</h3><p>在「訊號總覽」或「逐搏與呼吸」看選取區間的對照卡。拖曳時間尺下方的滑桿可移至其他片段。依序點 S、T 量取時間差，也能用左右鍵移動並按 Enter 標記。「重設」會清除標記。匯出卡片可保存兩點的時間與取樣格距。</p>
       <h3>選擇片段</h3><p>12 秒視窗，每 2 秒更新。自動模式使用連續通過時間最長的片段，空間圖採品質較佳的一窗。可改選單一時間窗，拒判的窗會保留原因。</p>
       <h3>讀圖</h3><p>點擊或移動游標查看圖上數值。相位和延遲均相對於其他區塊，受同步與動作影響。高 SQI 不保證正確，頻率區間未做臨床校準。</p>
@@ -284,6 +288,7 @@
     </div>
     <div class="scroll" id="liveHelp" hidden>
       <h3>立即觀察</h3>
+      <p>啟動相機或匯入影片後，按「脈波」選擇部位。金色虛線框只用於脈率，色差仍由 A、B 圓圈決定。改框後重新累積 12 秒脈波，移動或追蹤圓圈不會移動脈波方框。</p>
       <p>按「啟動相機」後即可看見兩條曲線，也可以匯入影片，依原速觀察波動。初始的模擬訊號來自合成手掌的顏色變化，僅供熟悉操作。切換來源會清除原本的曲線。</p>
       <h3>選擇比較方式</h3>
       <p>用圓圈標記 A 待測區和 B 參考區，盡量選相近的受光面。點上方的 A 區或 B 區可單獨查看該區的紅斑指數 EI 和暗度指數 MI。選 A − B 可顯示同一時刻的兩區差值。峰谷差是目前視窗內有效樣本的最大值減最小值。</p>
@@ -296,7 +301,7 @@
     </div>
     <div class="scroll" id="pigmentHelp" hidden>
       <h3>選擇兩個區域</h3>
-      <p>對準皮膚拍照或匯入一張照片。也可先在手掌脈動模式匯入影片，停在想分析的時間點，再按「使用目前影格」。切換分析模式會保留兩邊的內容。</p>
+      <p>對準皮膚拍照或匯入一張照片。也可先在多部位脈波模式匯入影片，停在想分析的時間點，再按「使用目前影格」。切換分析模式會保留兩邊的內容。</p>
       <p>把 A 放在想觀察的位置，將 B 放在鄰近、受光相似的皮膚。可直接拖曳圓圈或先選 A、B 再點圖。半徑以影像短邊的百分比計算。</p>
       <h3>如何解讀差值</h3>
       <p>ΔEI 為紅綠比的對數差，正值表示 A 相對偏紅。ΔMI 為紅通道暗度的對數差，正值表示 A 區的紅通道值較低。這兩個值都不是百分比。三張圖上的圓圈始終對應到同一位置。</p>
@@ -307,14 +312,15 @@
     </div>
     <div class="scroll" id="pulseHelp">
       <h3>如何拍攝</h3>
-      <p>讓手掌朝向鏡頭、置於中央並填滿大部分畫面。建議使用深色背景，靠在桌面固定手腕與相機，在穩定柔和的光線下拍攝 20–30 秒。</p>
+      <p>可拍攝額頭、臉頰、手掌、手指、手腕、前臂或小腿。固定相機及取樣部位，在均勻柔光下拍攝 20–30 秒。請讓皮膚清楚入鏡，同時保留部分受光的純色背景。</p>
+      <p>「自動選區」尋找畫面裡主要的膚色區塊。若有多個部位，請先選部位，匯入後移動或重畫方框。框的位置固定，系統未辨識身體部位。更換選區前請匯出要保留的標記。</p>
       <p>可直接錄影或匯入本機影片。請至少錄 10 秒，建議每秒 30 格。較長的檔案只分析前 6 分鐘。分析時請保持頁面開啟。</p>
       <h3>如何看圖</h3>
       <p>左側是原始影像，右側疊加局部訊號。橙色為正偏移，藍色為負偏移。無色區域表示變化接近零、訊號不足或未納入計算。強度滑桿只改變疊圖的透明度。</p>
       <p>波形下方有中醫脈波經驗對照卡。滑動卡片時間尺，依序點 S、T 量取時間差。標記由你指定，與心電圖 ST 段分開。選「匯出卡片」可保存標記。</p>
       <p>點擊波形或拖曳時間軸可查看不同時刻。可用空白鍵播放、左右鍵快轉或倒轉一秒。範例使用合成的手掌圖與模擬脈動，74 BPM 是設定值。</p>
       <details><summary>分析方法與限制</summary>
-        <p>匯入影片後，以顏色及連通區域推估手掌範圍，依中心位置補償小幅平移。將五個區域的 RGB 時序等距重取樣，用 POS 色度投影與帶通濾波合成波形，在 45–180 BPM 內尋找全片主頻。取樣率指分析使用的平均幀率。若播放時掉格，會改為逐格定位，每秒取樣 15 次。</p>
+        <p>匯入影片後，以顏色及連通區域找出指定範圍內的皮膚，依中心位置補償小幅平移。將五個區域的 RGB 時序等距重取樣，用 POS 色度投影與帶通濾波合成波形，在 45–180 BPM 內尋找全片主頻。取樣率指分析使用的平均幀率。若播放時掉格，會改為逐格定位，每秒取樣 15 次。</p>
         <p>疊圖呈現局部色度在該頻帶的相對變化。訊號品質依頻譜集中度、分區一致性及晃動等條件判定，不能代表測量準確度。膚色、背景、光源閃爍、自動曝光、壓縮和動作都可能使估計失準。此工具未經臨床驗證，請勿用於診斷或醫療決策。</p>
         <p>方法參考 Wang 等人，<a href="https://doi.org/10.1109/TBME.2016.2609282" target="_blank" rel="noopener noreferrer">Algorithmic Principles of Remote-PPG</a>。</p>
       </details>
@@ -322,14 +328,29 @@
       <p>影格只在這個瀏覽器內處理，不會上傳。相機只擷取影像，不錄音。切換至範例或關閉頁面會釋放影片。匯出檔案由你自行保管。</p>
     </div>
   </dialog>
+  <dialog id="pickSite" class="modal" aria-labelledby="pickTitle">
+    <div class="dhead"><h2 id="pickTitle"><i data-icon="focus"></i>脈波取樣位置</h2><button data-close class="icon" aria-label="取消選區"><i data-icon="x"></i></button></div>
+    <div class="site-scroll">
+      <div class="site-choice"><label for="chooseSite">取樣部位</label><select id="chooseSite"></select><button id="defaultSite" class="plain"><i data-icon="reset"></i>還原</button></div>
+      <p id="siteGuide"></p>
+      <div class="site-preview"><canvas id="pickCanvas" tabindex="0" aria-label="選區預覽，拖曳移動或重新框選，方向鍵微調"></canvas></div>
+      <div class="site-caption"><span id="siteMove">拖曳框內移動，在框外重畫</span><output id="sitePixels"></output></div>
+      <div id="siteSizes">
+        <label>寬度<input type="range" min="1" max="100" step="1" id="siteWidth"><output id="siteW"></output></label>
+        <label>高度<input type="range" min="1" max="100" step="1" id="siteHeight"><output id="siteH"></output></label>
+      </div>
+      <p id="siteWarn" role="status"></p>
+    </div>
+    <div class="dialogActions"><button data-close class="btn">取消</button><button class="btn primary" id="applySite">開始分析</button></div>
+  </dialog>
   <dialog id="capture" class="modal">
-    <div class="dhead"><h2><i data-icon="video"></i><span id="captureTitle">拍攝手掌</span></h2><button data-close class="icon" aria-label="取消拍攝"><i data-icon="x"></i></button></div>
+    <div class="dhead"><h2><i data-icon="video"></i><span id="captureTitle">拍攝脈波影片</span></h2><button data-close class="icon" aria-label="取消拍攝"><i data-icon="x"></i></button></div>
     <div class="cameraView">
       <video id="feed" playsinline muted autoplay></video>
       <div class="framing" id="framing" hidden></div>
       <span id="recordTime" hidden>00:00</span>
     </div>
-    <div id="captureOptions" class="stream-strip"><label>錄影上限<select id="captureLimit"><option value="30">30 秒</option><option value="90">90 秒</option><option value="360">6 分鐘</option></select></label><strong id="capturePulse">等待脈動</strong></div>
+    <div id="captureOptions" class="stream-strip"><button id="cameraSite" class="site-action"><i data-icon="focus"></i><span id="cameraSiteText">脈波選區</span></button><label>錄影上限<select id="captureLimit"><option value="30">30 秒</option><option value="90">90 秒</option><option value="360">6 分鐘</option></select></label><strong id="capturePulse">等待脈動</strong></div>
     <p id="camText" role="status">正在開啟相機…</p>
     <div class="dialogActions">
       <button class="btn" id="flip" hidden><i data-icon="flip"></i>切換鏡頭</button>

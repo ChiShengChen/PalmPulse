@@ -1,3 +1,5 @@
+import {region,pixelBox} from './sites.js'
+import {pickSite} from './site-ui.js'
 import {tracker} from './spatial.js'
 import {windowScore} from './physio.js'
 import {sampler} from './media.js'
@@ -25,7 +27,20 @@ const startCapture=facing=>navigator.mediaDevices.getUserMedia({
 export function createLive({palm,requestCamera=startCapture}){
   const explainLive=presenter('liveNote','live')
   const history=new History(),tracking=tracker()
-  let pulseFeed=null,lastPulse=-Infinity,lost=false
+  let pulseFeed=null,lastPulse=-Infinity,lost=false,pulseTarget=region()
+  $('liveSite').onclick=async()=>{
+    if(!streamVideo||loading||source==='demo')return
+    const id=epoch,resume=source==='video'&&running
+    if(resume)freeze()
+    const target=await pickSite(streamVideo,pulseTarget,'套用脈波選區')
+    if(epoch!==id)return
+    if(target){
+      stopPulse();pulseTarget=target
+      if(running)pulseFeed=sampler(streamVideo,false,true,pulseTarget)
+      controls();paint()
+    }
+    if(resume)await toggle()
+  }
   function stopPulse(){
     pulseFeed?.stop();pulseFeed=null;lastPulse=-Infinity
     put('streamPulse','—');put('streamInfo',source==='demo'?'色差示範，未估算脈率':'等待連續影格')
@@ -64,6 +79,8 @@ export function createLive({palm,requestCamera=startCapture}){
     put('liveCameraText',camera?'關閉相機':'啟動相機')
     $('liveCamera').classList.toggle('stopStream',camera)
     $('liveFlip').hidden=!camera||loading
+    $('liveSite').hidden=source==='demo'||!streamVideo||loading
+    put('liveSiteText','脈波 · '+pulseTarget.label)
     $('liveDemo').hidden=source==='demo'&&!errorShown
     $('liveBadge').dataset.type=source
     put('liveSource',loading?'連線中':source==='camera'&&!running?'相機已關閉':modes[source]||'等待影像')
@@ -120,6 +137,11 @@ export function createLive({palm,requestCamera=startCapture}){
     }else output.putImageData(pixels,0,0)
     const scale=Math.min(screen.clientWidth/w,screen.clientHeight/h)
     const unit=clamp(1/Math.max(scale,.01),Math.min(w,h)/560,Math.min(w,h)/155)
+    if(pulseTarget.roi&&source!=='demo'){
+      output.save()
+      output.strokeStyle='#f8c475';output.lineWidth=1.8*unit;output.setLineDash([6*unit,3*unit])
+      output.strokeRect(...pixelBox(pulseTarget,w,h));output.restore()
+    }
     for(const i of [1-active,active]){
       const x=points[i][0]*(w-1),y=points[i][1]*(h-1),r=radius*Math.min(w,h)
       const c=markerColors[i]
@@ -214,7 +236,7 @@ export function createLive({palm,requestCamera=startCapture}){
     history.clear();error(message);controls();graphs()
   }
   function begin(next){
-    releaseSource();source=next;loading=true;ended=false
+    releaseSource();source=next;loading=true;ended=false;pulseTarget=region()
     field=seed=pixels=points=null
     output.clearRect(0,0,screen.width,screen.height);history.clear()
     error();t0=null;pauseAt=airTime=0;lastTick=-Infinity;lastNew=performance.now()
@@ -246,7 +268,7 @@ export function createLive({palm,requestCamera=startCapture}){
     if(id!==epoch||!opened)return
     running=true;loading=false;ended=false
     stopPulse()
-    if(source!=='demo')pulseFeed=sampler(streamVideo,false,true)
+    if(source!=='demo')pulseFeed=sampler(streamVideo,false,true,pulseTarget)
     lastNew=performance.now();controls();loop(id)
   }
   async function demo(){

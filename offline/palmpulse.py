@@ -110,12 +110,12 @@ def trend(samples):
     return desc
 
 
-def experience(pulse):
+def experience(pulse, target=None):
     """Whole-record note for the basic, Python-only report. No diagnostic mapping."""
     bpm = pulse.get('bpm') if pulse.get('status')=='ok' else None
     if bpm is None or not math.isfinite(bpm) or bpm<=0:
         bpm = None
-    return dict(source='OpenCV', scope='recording', available=bpm is not None,
+    return dict(source='OpenCV', scope='recording', available=bpm is not None, target=target or signals.region(),
                 rate=dict(bpm=bpm, referenceBpm=86, thresholdBpm=100,
                           deltaBpm=None if bpm is None else bpm-86,
                           over100=None if bpm is None else bpm>100),
@@ -126,7 +126,8 @@ def experience(pulse):
                 notice='中醫經驗筆記，僅供數值對照。無法由此推斷疾病風險。')
 
 
-def analyze_file(path, manual=None, radius=None, mask=True, research=False, track=False):
+def analyze_file(path, manual=None, radius=None, mask=True, research=False, track=False, target=None):
+    target = target or signals.region()
     movie = path.suffix.lower() in VIDEOS
     if radius is None:
         radius = .035 if movie else .03
@@ -147,7 +148,7 @@ def analyze_file(path, manual=None, radius=None, mask=True, research=False, trac
             raise ValueError('影片解析度中途改變，請先轉為固定大小的影片。')
         previous_shape = rgb.shape
         if movie:
-            frames.append(signals.sample(rgb,t,features=research))
+            frames.append(signals.sample(rgb,t,features=research,target=target))
         view = colour.resize(rgb,512 if movie else 1000)
         f = colour.fields(view,mask)
         if points is None and t >= next_search:
@@ -180,7 +181,8 @@ def analyze_file(path, manual=None, radius=None, mask=True, research=False, trac
         raise ValueError('影片沒有可讀影格。')
     if movie:
         result['pulse'], wave = signals.analyze(frames)
-        result['experience'] = experience(result['pulse'])
+        result['target'] = target
+        result['experience'] = experience(result['pulse'], target)
         result['trend'] = trend(samples)
         result['tracking'] = track
         if research:
@@ -196,6 +198,10 @@ def analyze_file(path, manual=None, radius=None, mask=True, research=False, trac
                   preview_seconds=round(t,4), preview_size=[view.shape[1],view.shape[0]],
                   colour=c, colour_note=colour.explain(c))
     images = colour.maps(view,f,c,points,radius)
+    if movie and target['roi']:
+        # The pulse box and both colour circles refer to the full image.
+        x, y, w, h = signals.pixel_box(target, view.shape[1], view.shape[0])
+        cv.rectangle(images[0], (x,y), (x+w-1,y+h-1), (249,194,105), 2)
     return result, samples, wave, images
 
 
@@ -203,10 +209,12 @@ def write_outputs(folder, result, samples, wave, images):
     if '_features' in result:
         result['research'] = advanced.write_study(result.pop('_features'), folder, result['timestamp_fallback'])
     track = result.get('tracking', False)
+    target = result.get('target')
+    keys = ['pulse_site','roi_x','roi_y','roi_width','roi_height'] if target else []
     with (folder/'series.csv').open('w',encoding='utf-8-sig',newline='') as fp:
         writer = csv.writer(fp)
         writer.writerow(['time_s','relative_pos','ei_a','mi_a','ei_b','mi_b','delta_ei','delta_mi',
-                         'valid_a','valid_b','log2_luma_ratio','colour_status'] + (['ax','ay','bx','by'] if track else []))
+                         'valid_a','valid_b','log2_luma_ratio','colour_status'] + (['ax','ay','bx','by'] if track else []) + keys)
         for i,(t,c) in enumerate(samples):
             a, b = c['a'] or {}, c['b'] or {}
             values = [t,wave[i] if wave is not None else None,a.get('ei'),a.get('mi'),b.get('ei'),
@@ -214,6 +222,8 @@ def write_outputs(folder, result, samples, wave, images):
                       c['light_ratio'],c['status']]
             if track:
                 values += [v for pt in c['centres'] for v in pt] if c['centres'] else [None]*4
+            if target:
+                values += [target['site'], *(target['roi'] or [None]*4)]
             writer.writerow([round(float(x),7) if isinstance(x,(float,np.floating)) else x for x in values])
     (folder/'result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False)+'\n',encoding='utf-8')
     png = []
@@ -235,9 +245,16 @@ def main():
         parser.add_argument('--'+key,nargs=2,metavar=('X','Y'),type=float,help='選區中心，座標範圍 0 到 1')
     parser.add_argument('--radius',type=float,help='半徑相對短邊的比例，0.01 到 0.1')
     parser.add_argument('--all-pixels',action='store_true',help='關閉近似膚色篩選，保留曝光檢查')
+    parser.add_argument('--site', choices=list(signals.SITES), default='auto', help='影片脈波取樣部位，預設自動選區')
+    parser.add_argument('--pulse-roi', nargs=4, metavar=('X','Y','W','H'), type=float,
+                        help='影片脈波方框，左上角與寬高皆為 0 到 1 的比例，獨立於色差 A、B')
     parser.add_argument('--research',action='store_true',help='進階影片分析與資料匯出，另需 Node.js 20+')
     parser.add_argument('--track',action='store_true',help='影片 A、B 區小幅平移追蹤')
     args = parser.parse_args()
+    try:
+        target = signals.region(args.site, args.pulse_roi)
+    except ValueError as e:
+        parser.error(str(e))
     if bool(args.a) != bool(args.b) or any(not 0 <= v <= 1 for v in (args.a or [])+(args.b or [])):
         parser.error('請同時指定 --a x y 和 --b x y，座標從 0 到 1。')
     if args.radius is not None and not .01 <= args.radius <= .1:
@@ -256,7 +273,7 @@ def main():
         try:
             if not p.is_file() or p.suffix.lower() not in IMAGES|VIDEOS:
                 raise ValueError('找不到檔案或格式不支援。')
-            result = analyze_file(p,[args.a,args.b] if args.a else None,args.radius,not args.all_pixels,args.research,args.track)
+            result = analyze_file(p,[args.a,args.b] if args.a else None,args.radius,not args.all_pixels,args.research,args.track,target)
             dest = args.output/p.stem
             count = 1
             while dest.exists():

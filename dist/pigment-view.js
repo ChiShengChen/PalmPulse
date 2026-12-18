@@ -135,7 +135,7 @@ export function pigmentUI({notify,palm,getFrame}){
   }
   function fromFrame(){
     const frame=getFrame()
-    if(!frame){notify('請先在手掌脈動模式匯入影片，暫停後再擷取。');return}
+    if(!frame){notify('請先在多部位脈波模式匯入影片，暫停後再擷取。');return}
     load(frame.el,'frame','影格 '+frame.time)
   }
   function demo(){
