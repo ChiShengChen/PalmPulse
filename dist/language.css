@@ -4,7 +4,40 @@
 }
 #language:hover{color:#e2fffb;border-color:var(--aqua);background:#183940}
 .header-tools{gap:14px}
-:lang(en) .titleline,:lang(en) .heading{flex-wrap:wrap}
+html:lang(en){font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+html:lang(en) :is(.titleline,.heading,.livePreviewHead,.traceHead){flex-wrap:wrap}
+html:lang(en) .livePreviewHead .times button{padding-inline:9px;min-width:0}
+html:lang(en) .livePreviewHead .times{flex:none}
+html:lang(en) .pg-axes :is(.pg-ecg-caption,.pg-opt-caption) span{display:none}
+html:lang(en) .sy-controls{min-width:0;flex-wrap:wrap}
+html:lang(en) #syncTable th{white-space:normal}
+html:lang(en) #syncTable{overflow-x:auto}
+html:lang(en) .lab-table{overscroll-behavior-inline:contain}
+@media(min-width:761px){
+  html:lang(en) .local-note .note-actions{flex:none;flex-wrap:nowrap}
+}
+@media(max-width:555px), (min-width:761px) and (max-width:1050px){
+  html:lang(en) .livePreviewHead .times{width:100%}
+  html:lang(en) .livePreviewHead .times button{flex:1;padding-inline:3px}
+  html:lang(en) .livePreviewHead{gap:7px}
+}
+@media(max-width:540px){
+  html:lang(en) .sy-pairs .sy-controls{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  html:lang(en) .sy-pairs .sy-controls label{display:grid;gap:4px;min-width:0}
+  html:lang(en) #syncPage .sy-pairs select{width:100%;min-width:0;padding-inline:5px;font-size:.8rem}
+  html:lang(en) #syncTable tbody tr{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px}
+  html:lang(en) #syncTable td:before{font-size:.73rem}
+}
+@media(max-width:360px){
+  html:lang(en) .traceHead .times{width:100%;margin:0}
+  html:lang(en) .traceHead .times button{flex:1;padding-inline:0}
+  html:lang(en) .playbar{column-gap:5px}
+  html:lang(en) .playbar #export svg{display:none}
+  html:lang(en) .playbar .clock{font-size:.69rem}
+  html:lang(en) .playbar .speed select{padding-right:14px;font-size:.79rem}
+  html:lang(en) .playbar .play{width:31px;height:31px}
+  html:lang(en) .metricName small{display:inline;font-size:.68rem}
+}
 html:lang(en) :is(h1,h2,.btn,.mode,.modes button){letter-spacing:0}
 html:lang(en) .actions{gap:8px}
 html:lang(en) .btn:not(.square){padding-inline:13px}

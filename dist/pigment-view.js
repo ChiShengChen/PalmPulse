@@ -1,5 +1,5 @@
 import {csvField} from './csv.js'
-import {translate} from './i18n.js'
+import {locale,translate} from './i18n.js'
 import {photoNote} from './interpret.js'
 import {presenter} from './readout.js'
 import {clamp} from './rppg.js'
@@ -184,8 +184,8 @@ export function pigmentUI({notify,palm,getFrame}){
     }
     say('A 待測區   /   B 參考區',44,738,26,'#95ede0',true)
     say('取樣半徑為短邊的 '+$('spotSize').value+'%',44,792,24,'#afc1d4')
-    say('泛紅差  '+signed(summary.ei),555,744,39,'#ff8e99',true)
-    say('暗度差  '+signed(summary.mi),1066,744,39,'#f2b786',true)
+    say((locale()==='en'?'Redness ΔEI  ':'泛紅差  ')+signed(summary.ei),555,744,39,'#ff8e99',true)
+    say((locale()==='en'?'Darkness ΔMI  ':'暗度差  ')+signed(summary.mi),1066,744,39,'#f2b786',true)
     say('色階 −25 至 +25，深紅較高',555,792,23,'#bdcee2')
     say('色階 −35 至 +35，深褐較高',1066,792,23,'#bdcee2')
     say(summary.notice||'以 B 區為零點，僅比較此圖內的相對色差。',44,877,27,summary.notice?'#f7b679':'#d4e2f3')
