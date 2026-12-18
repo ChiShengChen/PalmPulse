@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="sync.css">
   <link rel="stylesheet" href="ppg.css">
   <link rel="stylesheet" href="language.css">
+  <link rel="stylesheet" href="contact.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -49,6 +50,10 @@
         <button class="btn primary" id="camera"><i data-icon="video"></i>開啟相機</button>
       </div>
     </div>
+    <button id="goFinger" aria-controls="fingerPage">
+      <span class="fg-shortcut"><i data-icon="print"></i></span><b>指尖量測</b>
+      <span class="fg-entry-tip"><i data-icon="bolt"></i>後鏡頭＋閃光燈</span><i data-icon="next"></i>
+    </button>
     <div id="pulseSite" class="site-bar"></div>
     <input id="file" type="file" accept="video/*,.mov,.m4v,.webm,.mp4" hidden>
     <input id="take" type="file" accept="video/*" capture="environment" hidden>
@@ -87,7 +92,7 @@
     </section>
     <section class="panel local-note" id="pulseNote" aria-label="本機判讀">
       <span class="note-icon"><i data-icon="shield"></i></span>
-      <div><div class="note-head"><span class="note-label">本機判讀</span><h3></h3></div><p></p></div>
+      <div><div class="note-head"><span class="note-label">本機判讀</span><h3></h3></div><p></p><button id="tryFinger" class="plain" hidden><i data-icon="bolt"></i>改用指尖量測<i data-icon="next"></i></button></div>
       <div class="note-actions"><button class="btn" id="jumpExperience" aria-controls="pulseExperience">脈波對照</button><button class="btn saveText" disabled>判讀文字</button><button class="btn saveJSON" disabled>JSON</button></div>
     </section>
     <section class="panel waveform" aria-label="脈動波形與播放控制">
@@ -115,6 +120,96 @@
     <section id="pulseExperience" hidden></section>
     <footer><i data-icon="info"></i><span>顏色表示脈動訊號的相對變化，無法量測實際血流量或血氧。僅供研究參考。</span></footer>
     </div>
+    <section id="fingerPage" hidden aria-labelledby="fingerTitle">
+      <div class="heading">
+        <div class="titleline"><h1 id="fingerTitle">指尖量測</h1><span class="mode">接觸式 PPG</span></div>
+        <button class="plain" id="fingerBack"><i data-icon="back"></i>影片模式</button>
+      </div>
+      <div class="fg-grid">
+        <section class="fg-setup panel">
+          <div id="fingerIntro">
+            <div class="fg-guide">
+              <svg class="fg-phone" viewBox="0 0 158 150" aria-hidden="true" fill="none">
+                <defs>
+                  <linearGradient id="fgBody" x2="1" y2="1"><stop stop-color="#405867"/><stop offset="1" stop-color="#162533"/></linearGradient>
+                  <linearGradient id="fgFinger" x1="0" x2="1" y2=".6"><stop stop-color="#ffcc9b"/><stop offset=".7" stop-color="#e59677"/><stop offset="1" stop-color="#a15a51"/></linearGradient>
+                  <radialGradient id="fgGlow"><stop stop-color="#fff6ac"/><stop offset="1" stop-color="#ffba53" stop-opacity="0"/></radialGradient>
+                </defs>
+                <g transform="rotate(-9 72 80)">
+                  <rect x="19" y="12" width="99" height="166" rx="17" fill="url(#fgBody)" stroke="#7b96a5" stroke-width="2"/>
+                  <rect x="26" y="19" width="66" height="77" rx="14" fill="#13222e" stroke="#526a7b"/>
+                  <circle cx="46" cy="76" r="14" fill="#0b121d" stroke="#516674" stroke-width="2"/>
+                  <circle cx="46" cy="76" r="8" fill="#213a4f"/><circle cx="49" cy="73" r="2.8" fill="#668297"/>
+                  <circle cx="77" cy="38" r="23" fill="url(#fgGlow)"/><circle cx="77" cy="38" r="6.5" fill="#ffedac" stroke="#fff7dc" stroke-width="2"/>
+                  <circle cx="46" cy="39" r="15" fill="#0b121d" stroke="#60ecd4" stroke-width="2"/>
+                  <g transform="rotate(-43 46 39)">
+                    <rect x="29" y="23" width="34" height="155" rx="17" fill="url(#fgFinger)" stroke="#ffcaac" stroke-width="1.4"/>
+                    <rect x="35" y="28" width="22" height="26" rx="9" fill="#f6b79b" stroke="#fee0be" stroke-width="1.2"/>
+                    <path d="M35 69q11 4 22 0m-20 5q9 3 17 0" stroke="#bf745e" stroke-width="1.5" stroke-linecap="round"/>
+                  </g>
+                  <circle cx="46" cy="39" r="21" stroke="#6cffe0" stroke-dasharray="4 4" stroke-width="2"/>
+                </g>
+              </svg>
+              <div><h2>指腹輕貼後鏡頭</h2>
+                <p>完整蓋住鏡頭，露出旁邊的閃光燈。輕放就好，不用力壓。</p></div>
+            </div>
+            <ol class="fg-tips">
+              <li>按下開始並允許相機權限，手機會嘗試開啟補光燈。</li>
+              <li>預覽變紅後，保持不動約 15 秒。若仍看得到周圍，請換另一顆鏡頭。</li>
+            </ol>
+          </div>
+          <div id="fingerSession" hidden>
+            <div class="fg-livehead">
+              <div class="fg-lens" id="fingerLens">
+                <video id="fingerFeed" playsinline muted autoplay disablepictureinpicture aria-label="後鏡頭即時預覽"></video>
+                <i data-icon="check"></i>
+              </div>
+              <div>
+                <span id="fingerLamp"><i data-icon="bolt"></i><span id="fingerLampState"></span></span>
+                <div id="fingerStatus" role="status" aria-atomic="true"><h2 id="fingerState"></h2><p id="fingerTip"></p></div>
+              </div>
+            </div>
+            <div class="fg-progress">
+              <label for="fingerProgress">連續取樣</label><b id="fingerTime">0 / 15 s</b>
+              <progress id="fingerProgress" max="15" value="0"></progress>
+            </div>
+          </div>
+          <p id="fingerError" role="alert" hidden></p>
+          <label id="fingerDeviceChoice" hidden>使用鏡頭<select id="fingerDevice"></select></label>
+          <div id="fingerControls">
+            <button class="btn primary" id="fingerStart"><i data-icon="bolt"></i>開燈並開始量測</button>
+            <button class="btn" id="fingerAmbient">改用環境光</button>
+            <button class="btn" id="fingerStop" hidden><i data-icon="stop"></i><span id="fingerStopText">停止並關閉相機</span></button>
+            <button class="btn primary" id="fingerAgain" hidden><i data-icon="reset"></i>重新量測</button>
+          </div>
+          <div class="fg-caution" id="fingerCaution"><i data-icon="info"></i><span>若感到發熱，請立即移開手指並停止。相機最多開啟 30 秒。</span></div>
+        </section>
+        <section class="panel fg-data" aria-label="指尖量測結果">
+          <div class="fg-metrics">
+            <div><div class="metric-title"><i data-icon="heart"></i><span id="fingerRateLabel">脈率估計</span></div>
+              <div class="number"><strong id="fingerRate">—</strong><span class="unit">BPM</span></div>
+            </div>
+            <dl>
+              <div><dt>訊號品質</dt><dd id="fingerQuality">—</dd></div>
+              <div><dt>相機幀率</dt><dd id="fingerFps">—</dd></div>
+              <div><dt>取樣通道</dt><dd id="fingerChannel">—</dd></div>
+            </dl>
+          </div>
+          <div class="fg-trace-title"><h2><i data-icon="wave"></i>指尖脈波</h2><small id="fingerSpan"></small></div>
+          <div class="fg-graph">
+            <canvas id="fingerTrace" role="img" aria-label="指尖接觸式 PPG 相對波形"></canvas>
+            <span id="fingerEmpty">等待指尖訊號</span>
+          </div>
+          <div id="fingerExports" hidden>
+            <button class="btn" id="fingerCompare">比較波形</button>
+            <button class="btn" id="fingerCSV"><i data-icon="download"></i>CSV</button>
+            <button class="btn" id="fingerJSON"><i data-icon="download"></i>JSON</button>
+          </div>
+          <p class="fg-hint" id="fingerHint">接觸穩定後最快 8 秒顯示暫估值。訊號不足時不顯示脈率。</p>
+        </section>
+      </div>
+      <footer><i data-icon="shield"></i><span>影像僅在本機處理，不錄影、不上傳。僅供研究參考，無法量測血氧、血壓或診斷疾病。</span></footer>
+    </section>
     <section id="syncPage" hidden aria-label="多部位同步比較">
       <div class="heading">
         <div class="titleline"><h1>同步比較</h1><span class="mode"><b></b><span id="syncSource">合成示範</span></span></div>
@@ -512,7 +607,18 @@
       <p>使用均勻的柔光，關閉美肌、濾鏡及閃光燈。不同照片的光源、曝光與白平衡會改變讀值。陰影也會使暗度增加，兩種指數都會受到多種色素影響。只適合同張照片內的相對比較，無法確定色素成分或診斷皮膚疾病。</p>
       <p>影像只在本機處理，範例為合成手掌。分析參考 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10535813/" target="_blank" rel="noopener noreferrer">RGB 光密度法</a>，本工具未經臨床驗證。</p>
     </div>
+    <div class="scroll" id="fingerHelp" hidden>
+      <h3>找到正確的鏡頭</h3>
+      <p>用手機瀏覽器開啟 HTTPS 網頁，允許相機權限。指腹輕覆正在使用的後鏡頭，別蓋住燈。預覽應該整片偏紅。若有多顆鏡頭，可停止後改選鏡頭。</p>
+      <p>遇到過曝、無法開燈或燈離鏡頭太遠，可選「改用環境光」，在穩定明亮的光線下再試。若感到熱或不舒服，立即移開手指並停止。</p>
+      <h3>如何估計指尖脈率</h3>
+      <p>本模式分析鏡頭中央四區的亮度起伏，自動避開過曝通道。穩定接觸後先等 1 秒讓曝光調整，再取連續 15 秒。手指移開、亮度突變或影格中斷都會重新計時。</p>
+      <p>僅在 45–180 BPM 內估計。品質檢查會比對分區、前後段及波形週期。動作、壓力及光源閃爍仍可能造成誤判。相機最多開啟 30 秒，切換分頁或離開時自動停止。</p>
+      <p>CSV 為重取樣至 30 Hz 的相對脈波，可在「波形圖解」匯入。JSON 另含原始平均幀率、通道、補光狀態及品質。重取樣不會增加原始時間解析度。</p>
+    </div>
     <div class="scroll" id="pulseHelp">
+      <h3>指尖量測</h3>
+      <p>要將手指貼在後鏡頭上量測，請選「指尖量測」。下方的影片操作說明適用於非接觸式拍攝。</p>
       <h3>如何拍攝</h3>
       <p>可拍攝額頭、臉頰、手掌、手指、手腕、前臂或小腿。固定相機及取樣部位，在均勻柔光下拍攝 20–30 秒。請讓皮膚清楚入鏡，同時保留部分受光的純色背景。</p>
       <p>「自動選區」尋找畫面裡主要的膚色區塊。若有多個部位，請先選部位，匯入後移動或重畫方框。框的位置固定，系統未辨識身體部位。更換選區前請匯出要保留的標記。</p>
@@ -554,6 +660,7 @@
     </div>
     <div id="captureOptions" class="stream-strip"><button id="cameraSite" class="site-action"><i data-icon="focus"></i><span id="cameraSiteText">脈波選區</span></button><label>錄影上限<select id="captureLimit"><option value="30">30 秒</option><option value="90">90 秒</option><option value="360">6 分鐘</option></select></label><strong id="capturePulse">等待脈動</strong></div>
     <p id="camText" role="status">正在開啟相機…</p>
+    <button id="cameraFinger" class="plain" hidden><i data-icon="bolt"></i>改用指尖量測</button>
     <div class="dialogActions">
       <button class="btn" id="flip" hidden><i data-icon="flip"></i>切換鏡頭</button>
       <button class="btn primary" id="record" hidden><span class="rec"></span><span id="recText">開始錄影</span></button>

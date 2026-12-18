@@ -1,4 +1,5 @@
 import {setupLanguage,translate} from './i18n.js'
+import {fingerUI} from './contact-ui.js'
 import {ppgUI} from './ppg-ui.js'
 import {syncUI} from './sync-ui.js'
 import {region,sites,pixelBox} from './sites.js'
@@ -43,14 +44,17 @@ $('jumpExperience').onclick=()=>{
 }
 const sync=syncUI(()=>lastClip)
 $('goSync').onclick=()=>changeView('sync')
-const ppg=ppgUI(()=>result,()=>sync.snapshot(),()=>{askForBox=true;choose('file')},()=>changeView('sync'))
+const finger=fingerUI(()=>{changeView('ppg');ppg.showFinger()})
+const ppg=ppgUI(()=>result,()=>sync.snapshot(),()=>{askForBox=true;choose('file')},()=>changeView('sync'),finger.snapshot)
+$('tryFinger').onclick=$('goFinger').onclick=()=>{changeView('finger');window.scrollTo(0,0)}
+$('fingerBack').onclick=()=>{changeView('pulse');window.scrollTo(0,0)}
 $('goPpg').onclick=()=>changeView('ppg')
 const lab=labUI(palm,()=>result)
 $('labFile').onclick=()=>choose('file')
 $('labCamera').onclick=()=>{openBox('capture');prepareCamera()}
 $('labReset').onclick=()=>$('reset').click()
 $('goLab').onclick=()=>changeView('lab')
-const titles={pulse:'多部位脈波',sync:'同步比較',ppg:'PPG 波形比較',lab:'生醫訊號分析',live:'即時紅黑色素',pigment:'紅黑色素分析'}
+const titles={pulse:'多部位脈波',finger:'指尖量測',sync:'同步比較',ppg:'PPG 波形比較',lab:'生醫訊號分析',live:'即時紅黑色素',pigment:'紅黑色素分析'}
 const currentMode=()=>Object.hasOwn(titles,location.hash.slice(1))?location.hash.slice(1):'pulse'
 function setMode(mode){
   pause()
@@ -58,13 +62,15 @@ function setMode(mode){
   pigmentMode=mode==='pigment'
   if(!live)realtime.close()
   if(mode!=='sync')sync.close()
+  if(mode!=='finger')finger.close()
   for(const id of Object.keys(titles)){
-    $('go'+id[0].toUpperCase()+id.slice(1)).setAttribute('aria-pressed',String(mode===id))
+    $('go'+id[0].toUpperCase()+id.slice(1)).setAttribute('aria-pressed',String(mode===id||mode==='finger'&&id==='pulse'))
     $(id+'Page').hidden=$(id+'Help').hidden=mode!==id
   }
   setText('dropText',mode==='ppg'?'放開以匯入 PPG CSV 或影片':pigmentMode?'放開以匯入照片':'放開以匯入影片')
   document.title='PalmPulse · '+titles[mode]
   if(mode==='ppg')ppg.open()
+  else if(mode==='finger')finger.draw()
   else if(mode==='sync')sync.open()
   else if(mode==='lab')lab.open()
   else if(live)realtime.open()
@@ -160,6 +166,7 @@ function show(r,s){
   setText('grade',r.quality)
   $('quality').className=r.quality==='良好'?'':r.quality==='普通'?'fair':'weak'
   $('noMap').hidden=!!r.bpm
+  $('tryFinger').hidden=!!r.bpm||!!r.demo
   $('opacity').disabled=!r.bpm
   setText('desc',!r.zones?'無可用波形':('一二三四五'[r.zones-1]+'區合成 · 相對值'))
   for(const id of ['seek','zoomSeek'])$(id).max=r.duration
@@ -196,7 +203,7 @@ for(const box of document.querySelectorAll('dialog')){
   })
 }
 for(const el of document.querySelectorAll('[data-close]'))el.onclick=()=>closeBox(el.closest('dialog'))
-$('help').onclick=()=>openBox('helpbox')
+$('help').onclick=()=>{finger.close();openBox('helpbox')}
 $('reset').onclick=()=>{$('file').value=$('take').value='';show(demo,palm);setWindow(8)}
 $('play').onclick=$('zoomPlay').onclick=toggle
 $('seek').oninput=$('zoomSeek').oninput=e=>seek(e.target.valueAsNumber)
@@ -298,11 +305,12 @@ $('file').onchange=$('take').onchange=e=>{
   importClip(e.target.files[0],null,target)
 }
 let enter=0
-document.addEventListener('dragenter',e=>{if(dialog()||!e.dataTransfer.types.includes('Files'))return;e.preventDefault();enter++;$('drop').hidden=false})
+document.addEventListener('dragenter',e=>{if(dialog()||!$('fingerPage').hidden||!e.dataTransfer.types.includes('Files'))return;e.preventDefault();enter++;$('drop').hidden=false})
 document.addEventListener('dragover',e=>e.preventDefault())
 document.addEventListener('dragleave',()=>{enter=Math.max(enter-1,0);if(!enter)$('drop').hidden=true})
 document.addEventListener('drop',e=>{
   e.preventDefault();enter=0;$('drop').hidden=true
+  if(!$('fingerPage').hidden)return
   const file=e.dataTransfer.files[0]
   if(!dialog()&&!$('ppgPage').hidden&&/\.csv$/i.test(file?.name))return ppg.importCSV(file)
   if(!dialog())(!$('syncPage').hidden?sync.importVideo:!$('livePage').hidden?realtime.importVideo:pigmentMode?colors.importPhoto:importClip)(file)
@@ -353,6 +361,7 @@ async function prepareCamera(){
   $('cameraSite').disabled=true
   setText('cameraSiteText',cameraTarget.label)
   $('captureOptions').hidden=pigmentMode
+  $('cameraFinger').hidden=pigmentMode
   $('captureLimit').disabled=false;setText('capturePulse','等待脈動')
   const id=camId
   for(const k of ['flip','record','framing','recordTime','camUpload','native','feed'])$(k).hidden=true
@@ -397,6 +406,7 @@ function record(){
       importClip(new Blob(rec.chunks,{type:writer.mimeType||mime}),{duration:rec.duration,frames:rec.sample.frames,target:rec.target})
     }
     writer.start(1000)
+    $('cameraFinger').hidden=true
     $('record').classList.add('recording');$('flip').hidden=true;$('recordTime').hidden=false
     $('record').disabled=true;setText('recordTime','00:00');setText('recText','錄影中')
     setText('camText','請固定取樣部位，錄滿 10 秒即可停止。')
@@ -422,6 +432,7 @@ function stopRecording(){
   rec.writer.stop()
 }
 $('camera').onclick=()=>{openBox('capture');prepareCamera()}
+$('cameraFinger').onclick=()=>{closeBox($('capture'));$('goFinger').click()}
 $('record').onclick=()=>{
   if(!pigmentMode){record();return}
   if(!stream||!$('feed').videoWidth)return
@@ -522,13 +533,14 @@ $('movie').onclick=async()=>{
   }
 }
 window.addEventListener('pagehide',()=>{
-  sync.close();endCamera()
+  finger.close();sync.close();endCamera()
   if(exporting)finishExport(false)
   if(action)action.abort()
   pause()
 })
 document.addEventListener('visibilitychange',()=>{
   if(!document.hidden)return
+  finger.close()
   sync.suspend()
   if($('pickSite').open)$('pickSite').close()
   if($('capture').open)cameraFailure('畫面切換，已關閉相機。')

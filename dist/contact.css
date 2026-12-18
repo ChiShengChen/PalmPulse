@@ -1,0 +1,117 @@
+#goFinger,.fg-entry-tip,.fg-shortcut,.fg-guide,.fg-livehead,#fingerLamp,.fg-progress,.fg-caution,.fg-metrics,.fg-metrics dl div,.fg-trace-title,#fingerExports,#fingerDeviceChoice{display:flex;align-items:center}
+#goFinger{width:100%;padding:10px 15px;border:1px solid #2d5557;border-radius:13px;gap:11px;background:linear-gradient(108deg,#133135,#101e2a 74%);margin-bottom:12px;color:#dcfff8}
+#goFinger:hover{border-color:var(--aqua);background:#163333}
+#goFinger b{font-size:1rem;font-weight:600}
+#goFinger>svg{width:16px;color:var(--aqua)}
+.fg-shortcut{height:30px;width:30px;justify-content:center;color:var(--aqua);background:#1a4948;border-radius:9px}
+.fg-entry-tip{gap:4px;color:#b5cdd7;margin-left:auto;font-size:.88rem}
+.fg-entry-tip svg,#cameraFinger svg{width:16px;color:#ffce81;fill:#ffce8133}
+#cameraFinger{margin-top:8px;color:var(--aqua)}
+#pulseNote #tryFinger{color:var(--aqua);padding:0;margin-top:5px}
+#fingerPage{width:min(100%,980px);margin:auto}
+#fingerPage .heading{padding-block:21px;gap:7px}
+#fingerBack{color:#b5cbd6;gap:6px;flex-shrink:0}
+#fingerPage .titleline{flex-wrap:wrap}
+.fg-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:18px}
+.fg-setup,.fg-data{display:flex;flex-direction:column;padding:clamp(16px,2vw,25px);gap:18px;min-width:0}
+.fg-setup{background:linear-gradient(135deg,#12252f 0,#101a25 60%);border-color:#29404a}
+.fg-guide{gap:16px}
+.fg-phone{width:37%;max-width:146px;height:auto;align-self:flex-end}
+.fg-guide p,.fg-livehead p,.fg-hint,.fg-tips,.fg-caution,#fingerError{line-height:1.6;font-size:.91rem;color:#b9cbd9}
+.fg-guide p,.fg-livehead p{margin-top:6px}
+.fg-guide h2{font-size:1.15rem}
+.fg-tips{list-style:none;margin:0;padding:17px 0 0;border-top:1px solid #293e4c;counter-reset:step}
+.fg-tips li{display:flex;align-items:flex-start;gap:12px}
+.fg-tips li+li{margin-top:10px}
+.fg-tips li:before{counter-increment:step;content:counter(step);border:1px solid #35605f;color:#8cebd9;border-radius:50%;font-size:.8rem;line-height:22px;width:22px;flex:none;text-align:center}
+#fingerControls{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:auto}
+#fingerControls .btn{height:auto;min-height:47px;padding:9px 12px;line-height:1.35;white-space:normal}
+#fingerStop,#fingerAgain{grid-column:1/-1}
+#fingerStop{color:#ffb9ae;background:#342328;border-color:#733f43}
+#fingerStop svg{fill:currentColor;width:16px}
+.fg-caution{color:#ffda9f;font-size:.84rem;align-items:flex-start;gap:7px}
+.fg-caution svg{width:16px;height:16px;margin-top:3px}
+#fingerDeviceChoice{gap:9px;color:#b5c8d7;font-size:.9rem}
+#fingerDevice{flex:1;min-width:0;border:1px solid #335064;background:#162736;border-radius:9px;min-height:41px;padding:0 10px}
+#fingerError{padding:11px 14px;background:#302720;border:1px solid #67513e;color:#ffdbab;border-radius:12px}
+.fg-livehead{gap:18px;flex:1}
+#fingerSession{display:flex;flex:1;flex-direction:column;gap:21px}
+#fingerLamp{gap:5px;font-size:.84rem;color:#ffd192;margin-bottom:6px}
+#fingerLamp svg{width:15px;height:16px}
+.fg-lens{width:clamp(75px,9vw,98px);aspect-ratio:1;flex:none;border-radius:50%;background:#0b131d;box-shadow:0 0 0 3px #304652;display:grid;place-items:center;overflow:hidden}
+.fg-lens video{width:100%;height:100%;object-fit:cover;min-width:0;min-height:0}
+.fg-lens svg{width:38%;height:38%;color:var(--aqua);display:none}
+#fingerPage[data-state=done] .fg-lens{box-shadow:none;background:#164840}
+#fingerPage[data-state=done] .fg-lens video{display:none}
+#fingerPage[data-state=done] .fg-lens svg{display:block}
+.fg-progress,.fg-metrics,.fg-metrics dl div,.fg-trace-title{justify-content:space-between}
+.fg-progress{flex-wrap:wrap;gap:7px;font-size:.9rem;color:#bccddd}
+.fg-progress b,#fingerSpan{font-variant-numeric:tabular-nums;color:var(--aqua)}
+#fingerProgress{appearance:none;width:100%;border:none;border-radius:8px;background:#293849;height:7px;overflow:hidden}
+#fingerProgress::-webkit-progress-bar{background:#293849}
+#fingerProgress::-webkit-progress-value{background:var(--aqua);border-radius:8px}
+#fingerProgress::-moz-progress-bar{background:var(--aqua)}
+.fg-metrics{border-bottom:1px solid var(--line2);padding-bottom:21px;gap:14px}
+.fg-metrics>div{flex:1}
+.fg-metrics .number{margin-top:13px;gap:7px}
+#fingerRate{font-size:clamp(3rem,5vw,4.4rem);letter-spacing:-.05em;color:#f4fffe}
+.fg-metrics dl{display:grid;gap:7px;flex:1.2;min-width:0;font-size:.91rem}
+.fg-metrics dl div{gap:6px;flex-wrap:wrap}
+#fingerQuality{color:var(--aqua)}
+#fingerQuality[data-level=weak]{color:#ffd190}
+.fg-graph{position:relative;flex:1;min-height:148px;display:grid;place-items:center;background:#0c151f;border:1px solid #243542;border-radius:12px;overflow:hidden}
+#fingerTrace{position:absolute;inset:0;height:100%;width:100%}
+#fingerEmpty{position:relative;background:#111d2bde;font-size:.84rem;padding:5px 10px;border-radius:8px;color:#a9bfd0}
+.fg-hint{font-size:.86rem;color:#a3b9cd}
+#fingerExports{gap:9px}
+#fingerExports .btn{flex:1;font-size:.9rem;padding:0 9px}
+#fingerExports svg{width:16px}
+@media(max-width:870px){
+ .fg-grid{grid-template-columns:1fr;gap:12px}
+ #fingerPage{max-width:550px}
+ .fg-phone{max-width:115px}
+ .fg-setup,.fg-data{gap:14px}
+ .fg-graph{min-height:125px}
+ .fg-livehead{gap:14px}
+ .fg-metrics{padding-bottom:15px}
+ #fingerSession{gap:15px}
+}
+@media(max-width:540px){
+ #goFinger{padding:8px 11px;gap:8px;margin-bottom:10px}
+ #goFinger b{font-size:.93rem}
+ .fg-entry-tip{font-size:.8rem;gap:3px}
+ #fingerPage .heading{padding-block:11px}
+ #fingerTitle{font-size:1.29rem}
+ #fingerBack{font-size:.8rem;gap:3px}
+ .fg-guide{gap:10px}
+ .fg-guide h2,.fg-livehead h2,.fg-trace-title h2{font-size:1rem}
+ .fg-tips{padding-top:14px}
+ .fg-guide p,.fg-livehead p,.fg-hint,.fg-tips,.fg-caution,#fingerError{font-size:.84rem}
+ .fg-metrics .metric-title,.fg-metrics dl{font-size:.82rem}
+ .fg-metrics dl{flex:1.4;gap:5px}
+ #fingerControls .btn{font-size:.91rem;padding-inline:10px;gap:6px}
+ .fg-setup,.fg-data{padding:15px;gap:12px}
+ .fg-metrics .number{margin-top:8px}
+ .fg-grid{gap:10px}
+ .fg-caution,.fg-hint{font-size:.79rem}
+ .fg-graph{min-height:110px}
+ .fg-lens{width:66px}
+ #fingerExports .btn{padding:0 7px;font-size:.84rem;gap:6px}
+}
+@media(max-width:430px){
+ html:lang(en) #fingerPage .mode{display:none}
+ #fingerControls .btn{font-size:.85rem}
+}
+@media(max-width:374px){
+ #fingerPage .mode,.fg-entry-tip svg,#fingerExports svg{display:none}
+ #goFinger{padding-inline:8px;gap:5px}
+ #goFinger b{font-size:.84rem}
+ .fg-entry-tip{font-size:.73rem}
+ .fg-metrics{gap:7px}
+ #fingerRate{font-size:2.44rem}
+ .fg-setup,.fg-data{padding:12px}
+ .fg-metrics .metric-title,.fg-metrics dl{font-size:.76rem}
+ #fingerControls{grid-template-columns:auto auto;gap:7px}
+ #fingerControls .btn{font-size:.8rem;padding-inline:7px}
+ .fg-tips li{gap:8px}
+}

@@ -1,6 +1,6 @@
 [繁體中文](README.md) · **English**
 
-# PalmPulse 2.5 offline guide
+# PalmPulse 2.6 offline guide
 
 Open **PalmPulse-Offline.html** in a current browser with JavaScript enabled. The file contains the app, both languages, the example image and the analysis worker. It needs no web server or network connection. If a file preview shows only text, download the file and open it in a browser. Some mobile file viewers and browsers restrict camera use. Import a recording when necessary.
 
@@ -13,6 +13,14 @@ The examples use synthetic data. The tool is for research and education. It cann
 1. Open **Pulse video** to import a video or record with the camera. Use **Skin color** to open a photo or compare a paused frame. Use **Live color** to see changes over time.
 2. Keep the camera and skin still under soft, steady light. Capture 20–30 seconds, at least 10 seconds, ideally at 30 fps. Leave a plain background visible for flicker checks. Analysis covers up to six minutes.
 3. Inspect the quality flags before reading the waveform. Select **Help** for instructions specific to the active page. Save results before replacing the recording or closing the page. Files containing images or signal data deserve the same protection as the originals.
+
+### Fingertip pulse on a phone
+
+Open **Pulse video → Fingertip pulse → Start with flash** and allow camera access. Cover the active rear lens gently with a finger pad, leaving the flash uncovered. Keep still for about 15 seconds after the preview turns red. If you feel heat or discomfort, lift your finger and stop immediately. The separate **Finger** setting under body sites is for contactless video.
+
+The camera stops on completion, cancellation, switching views, leaving the page or after 30 seconds. If flash control is unavailable, try **Use ambient light** in bright, steady light. If your browser blocks camera access for local files, try the [HTTPS fingertip page](https://chishengchen.github.io/PalmPulse/?lang=en#finger). This mode runs in the browser. The Python batch tool does not control your camera.
+
+Use **Compare waves** or export CSV and JSON before restarting. The CSV holds a relative waveform resampled to 30 Hz. JSON adds the actual mean sampling rate, estimated pulse rate, channel, quality and light status. Light, pressure, motion and camera processing can affect results. This feature has no clinical validation.
 
 ### Waveforms
 

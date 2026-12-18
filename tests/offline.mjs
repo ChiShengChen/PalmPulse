@@ -39,6 +39,10 @@ try{
   assert.equal(output.target.site,'palm')
   assert.ok(html.includes('id="pulseSite"')&&html.includes('id="labSite"')&&html.includes('id="pickSite"'))
   assert.ok(html.includes('.site-preview{'))
+  for(const id of ['goFinger','fingerPage','fingerFeed','fingerStart','fingerHelp','fingerTrace','fingerStop','fingerCompare']){
+    assert.equal(html.split('id="'+id+'"').length,2,'Expected one '+id)
+  }
+  assert.ok(html.includes('modules["contact-camera.js"]')&&html.includes('.fg-grid{'))
   for(const id of ['goSync','syncPage','syncPlot','syncBoxes','syncRun','syncSave']){
     assert.ok(html.includes('id="'+id+'"'))
   }

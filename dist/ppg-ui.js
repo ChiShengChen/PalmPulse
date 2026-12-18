@@ -32,7 +32,7 @@ function add(parent,type,content,css=''){
   parent.append(el)
   return el
 }
-export function ppgUI(getPulse,getSync,video,openSync){
+export function ppgUI(getPulse,getSync,video,openSync,getFinger=()=>null){
   const chart=$('pgChart'),selects=[$('pgA'),$('pgB')],offset=$('pgOffset'),box=$('ppgImport')
   const demos=illustrations(),slots=[null,null]
   const diagram=anatomyUI($('pgAnatomy'),demos[0].profile)
@@ -174,11 +174,11 @@ export function ppgUI(getPulse,getSync,video,openSync){
     if(selected[0]===selected[1])selected[1]=selected[0]==='clear'?'filtered':'clear'
     update()
   }
-  let records=[]
+  let records=[],prevFinger=null
   function open(){
     let focusData=false
-    const pulse=getPulse(),sync=getSync()
-    if(pulse.signal!==prevPulse||sync!==prevSync){
+    const pulse=getPulse(),sync=getSync(),finger=getFinger()
+    if(pulse.signal!==prevPulse||sync!==prevSync||finger!==prevFinger){
       records=sources(pulse,sync).map(t=>profileFromSignal(t))
       if(pulse.signal!==prevPulse&&!pulse.demo){
         selected=['clear',records[0].id]
@@ -190,7 +190,9 @@ export function ppgUI(getPulse,getSync,video,openSync){
         selected=[tracks.find(t=>t.id.startsWith('sync_'+sync.base+'_')).id]
         selected.push(tracks.find(t=>t.id!==selected[0]).id)
       }
-      prevPulse=pulse.signal;prevSync=sync
+      if(finger)records.push(profileFromSignal({id:'finger',kind:'contact',name:'指尖量測 · 相機 PPG',
+        signal:finger.signal,fs:finger.fs,bpm:finger.bpm,start:0,timing:'resampled'}))
+      prevPulse=pulse.signal;prevSync=sync;prevFinger=finger
       menu(records)
     }
     redraw()
@@ -262,5 +264,9 @@ export function ppgUI(getPulse,getSync,video,openSync){
     }finally{if(token===loadId)$('pgChoose').disabled=false}
   }
   $('pgFile').onchange=()=>importFile($('pgFile').files[0])
-  return {open,importCSV:importFile}
+  function showFinger(){
+    if(!available.has('finger'))return
+    selected=['clear','finger'];mode='beat';cursor=.43;update();compare()
+  }
+  return {open,importCSV:importFile,showFinger}
 }

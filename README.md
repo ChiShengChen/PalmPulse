@@ -1,12 +1,35 @@
 [**立即使用 PalmPulse 線上版 ↗**](https://chishengchen.github.io/PalmPulse/) · [繁體中文介面](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant) · [**Open in English ↗**](https://chishengchen.github.io/PalmPulse/?lang=en) · [English README](README.en.md)
 
+[**手機指尖量測 ↗**](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#finger) · [Fingertip pulse ↗](https://chishengchen.github.io/PalmPulse/?lang=en#finger)
+
 手機與電腦皆可使用，免安裝。影像只在你的瀏覽器內分析。
 
-# PalmPulse 2.5 · PPG 波形圖解、多部位同步脈波與相對色差
+# PalmPulse 2.6 · 指尖 PPG、多部位同步脈波與相對色差
 
 在手機或桌機的瀏覽器中，從影片中指定的皮膚區域估計脈動主頻，同步比較原始影像、相對色度疊圖與五區合成波形。開啟相機即可即時查看兩處皮膚的泛紅和暗度波形，也可匯入單張照片或影片。單檔版在瀏覽器內運算，另提供 Python + OpenCV 批次版。兩版都在本機分析，不用上傳影像。
 
 **預設畫面為模擬範例。** 下方截圖來自實際執行的 App。手掌示範圖由 AI 生成，74 BPM、色彩分布和波形均為合成資料。開啟相機或匯入檔案後才會分析自己的影像。
+
+## 手機指尖量測
+
+[開啟指尖量測](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#finger)，或選「多部位脈波」→「指尖量測」。手掌影片顯示「訊號不足」時，判讀卡也提供同一個入口。
+
+1. 用手機瀏覽器開啟網頁，按「開燈並開始量測」，允許相機權限。相機只在按下按鈕後啟動。
+2. 指腹輕貼正在使用的後鏡頭，露出旁邊的閃光燈。預覽應整片偏紅。若看得到周圍，換另一顆鏡頭試試。**若感到熱或不適，立即移開手指並停止。**
+3. 放鬆手指，維持不動。曝光調整後，最快 8 秒會出現暫估值。系統檢查最近 15 秒的完整訊號，通過才顯示結果。完成、切換畫面或達 30 秒上限時自動關閉相機。可隨時按停止。
+4. 按「比較波形」查看代表脈波，或匯出 CSV 和 JSON。準備重測前請先匯出。影像不錄製、不上傳。
+
+<img src="docs/PalmPulse-Fingertip.png" width="286" alt="手機版指尖放置圖、開燈量測及環境光選項">
+
+若瀏覽器不支援常亮補光燈，可在明亮、穩定的光線下選「改用環境光」。部分手機可在停止後改選鏡頭。嵌入式瀏覽器或本機檔案若限制相機，請用手機瀏覽器直接開啟上方 HTTPS 連結。
+
+**分析與限制**　指尖模式從鏡頭中央四區的 RGB 亮度取樣，自動排除飽和或過暗的通道，以影格時間戳重取樣至 30 Hz，經 0.68–3.15 Hz 帶通濾波後，在 45–180 BPM 內估計脈率。會檢查頻譜集中度、週期性、前後段與分區一致性。移開手指、劇烈亮度變化或影格中斷會重設連續取樣。相機處理、移動、按壓和閃爍仍可能造成誤差，只有單一可用通道時無法跨通道比對閃爍。未經臨床驗證。
+
+CSV 的欄位為 `time_s,ppg`，可在「波形圖解」重新匯入。JSON 另記錄估計脈率、幀率、通道、補光狀態與品質。重取樣不增加時間解析度。影片選單中的「手指」是非接觸式 rPPG，拍攝時仍要保留背景。
+
+`node tests/contact.mjs` 涵蓋 21 組合成脈率與幀率、通道飽和、干擾及相機關閉流程。建置單檔網頁後，另可用裝有 Playwright 與 Chromium 的 Python 執行 `python tests/contact_browser.py` 檢查 81 BPM 合成影像串流及模擬補光燈。測試未涵蓋實際手機硬體或真人準確度。
+
+參考 [Google Fit 指尖放置指引](https://support.google.com/fit/answer/10477667?hl=zh-Hant)、[手機 PPG 色彩通道與取樣區研究](https://pmc.ncbi.nlm.nih.gov/articles/PMC5677398/) 和 [W3C 補光燈規格](https://www.w3.org/TR/image-capture/)。
 
 ## 中英文切換
 
@@ -104,7 +127,7 @@ OpenCV 和 Node 使用 450 格，這次 Chrome 取得 444 個不同影格，平�
 可選 **手掌、額頭、臉頰、手指、手腕、前臂、小腿**，或直接使用 **自由框選**。預設「自動選區」在整張畫面找主要膚色區塊。若臉和手同時入鏡，請自行框選。部位選單提供初始框與拍攝指引，實際位置由使用者確認。
 
 1. 在「多部位脈波」或「訊號分析」選取樣部位，按「匯入並框選」。也可開啟相機，在錄影前調整畫面上的取樣框。
-2. 在框內拖曳移動，從框外拖曳重畫，或用滑桿調整寬高。選框在原片的寬與高各須至少 32 像素。圈選額頭時避開眉毛和髮際，臉頰避開眼口。拍手指時請靠近鏡頭，保留一些背景。
+2. 在框內拖曳移動，從框外拖曳重畫，或用滑桿調整寬高。選框在原片的寬與高各須至少 32 像素。圈選額頭時避開眉毛和髮際，臉頰避開眼口。使用非接觸式手指影片時請靠近鏡頭，保留一些背景。
 3. 「多部位脈波」每次分析一個固定範圍。按「調整選區」可用同一支影片改量另一部位。重算會替換原有分析與手動標記，請先匯出。JSON 的 `target` 和波形、研究 CSV 的部位與座標欄可用來重現選區。
 4. 在「即時色差」開啟相機或影片後，按「脈波 · 自動選區」調整。更換脈波框後重新累積 12 秒的脈波資料，互相獨立的 A、B 圈繼續用於色差。OpenCV 版可用 `--site forehead --pulse-roi .32 .17 .36 .16` 指定部位與位置，見[離線說明](offline/README.md)。
 
@@ -302,6 +325,7 @@ PP_SYNC_VIDEO=build/sync.mp4 PP_FIXTURES=build/fixtures PP_SITE_VIDEO=build/regi
 | --- | --- |
 | `dist/index.html`、`styles.css`、`icons.js` | 繁中與英文介面、響應式排版與圖示 |
 | `dist/i18n.js`、`dist/en.js`、`dist/language.css`、`tests/i18n.mjs` | 雙語介面、英文詞庫與切換測試 |
+| `dist/contact.js`、`contact-camera.js`、`contact-ui.js`、`contact.css` | 指尖 PPG、補光燈與量測介面 |
 | `dist/app.js` | 錄影、回放、對話框和匯出 |
 | `dist/ppg.js`、`tests/ppg.mjs` | 代表波形、形狀指標、CSV 與合成測試 |
 | `dist/ppg-anatomy.js`、`dist/ppg-chart.js`、`dist/ppg-ui.js`、`dist/ppg.css` | ECG 與 PPG 互動圖解、比較頁和游標 |
