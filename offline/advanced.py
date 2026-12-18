@@ -79,3 +79,59 @@ class PairTracker:
                 return None
         self.shift[:] = dx,dy
         return ((self.base+self.shift)/self.dims).tolist()
+
+def sync_targets(rows):
+    import signals
+    if not 2 <= len(rows) <= 4:
+        raise ValueError('同步比較需指定 2 至 4 個 --sync-roi。')
+    targets = []
+    for site, *box in rows:
+        if site not in signals.SITES or site == 'auto':
+            raise ValueError('請指定取樣部位代號或 custom。')
+        targets.append(signals.region(site, [float(v) for v in box]))
+    return targets
+
+
+def write_sync(stream, info, targets, dest):
+    """One decode, one reference and one timestamp per row. No images leave Python."""
+    import signals
+    node = shutil.which('node')
+    if not node:
+        raise ValueError('同步比較需要 Node.js 20 以上版本。')
+    with TemporaryDirectory() as tmp:
+        path = Path(tmp)/'sync.jsonl'
+        previous = None
+        with path.open('w', encoding='utf8') as out:
+            for t, rgb in stream:
+                if previous is None:
+                    previous = rgb.shape
+                    h, w = previous[:2]
+                    rects = []
+                    for target in targets:
+                        x, y, a, b = signals.pixel_box(target, w, h)
+                        if min(a, b) < 32:
+                            raise ValueError('同步取樣框寬與高都需至少 32 像素。')
+                        if any(x < u+r and u < x+a and y < v+s and v < y+b for u, v, r, s in rects):
+                            raise ValueError('同步取樣框不可重疊。')
+                        rects.append((x, y, a, b))
+                    print(json.dumps(dict(targets=targets, width=w, height=h)), file=out)
+                if rgb.shape != previous:
+                    raise ValueError('影片解析度中途改變，請先轉為固定大小。')
+                scene = signals.sample(rgb, t)
+                row = []
+                for x, y, a, b in rects:
+                    f = signals.sample(rgb[y:y+b, x:x+a], t)
+                    f['time'] = f.pop('t')
+                    f['zones'] = np.nan_to_num(f['zones']).ravel().tolist()
+                    for key in ('bg', 'bgLight'):
+                        f[key] = scene[key] if np.isfinite(scene[key]) else None
+                    row.append(f)
+                print(json.dumps(row, allow_nan=False, separators=(',', ':')), file=out)
+        if previous is None:
+            raise ValueError('找不到影格。')
+        proc = subprocess.run([node, str(Path(__file__).with_name('sync.mjs')), str(path),
+                               str(dest), json.dumps(info, allow_nan=False)],
+                              encoding='utf8', capture_output=True)
+        if proc.returncode:
+            raise ValueError('同步比較失敗。'+proc.stderr[-500:])
+        return json.loads(proc.stdout)

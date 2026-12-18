@@ -31,6 +31,35 @@ def photo():
 
 
 class LocalTests(unittest.TestCase):
+    def test_sync_limits(self):
+        same = ['wrist', '0', '0', '.5', '1']
+        for rows in [[same], [same]*5, [same, ['unknown', '0', '0', '1', '1']]]:
+            with self.assertRaises(ValueError):
+                advanced.sync_targets(rows)
+        with tempfile.TemporaryDirectory() as path:
+            with self.assertRaisesRegex(ValueError, '重疊'):
+                advanced.write_sync([(0.,photo())], {}, advanced.sync_targets([same,same]), Path(path)/'test')
+
+    @unittest.skipUnless(os.environ.get('PP_SYNC_VIDEO'), 'set PP_SYNC_VIDEO to the synchronized MP4')
+    def test_sync_movie(self):
+        with tempfile.TemporaryDirectory() as path:
+            src = Path(os.environ['PP_SYNC_VIDEO'])
+            cmd = [sys.executable, str(SOURCE/'palmpulse.py'), str(src), '-o', path]
+            for i, site in enumerate(['forehead', 'wrist', 'finger']):
+                cmd += ['--sync-roi', site, str(i/3), '0', str(1/3), '1']
+            subprocess.run(cmd, check=True, capture_output=True)
+            folder = Path(path)/src.stem
+            result = json.loads((folder/'sync.json').read_text())
+            self.assertEqual([p['lagSamples'] for p in result['pairs']], [2,3,1])
+            self.assertEqual([t['bpm'] for t in result['tracks']], [75]*3)
+            self.assertEqual(result['timing'], 'measured')
+            self.assertTrue(all(p['coherence'] > .95 for p in result['pairs']))
+            self.assertAlmostEqual(result['pairs'][1]['lagMs'], 100, delta=1)
+            for filename, count in [('waves',450),('pairs',3),('windows',6)]:
+                with (folder/(filename+'.csv')).open(encoding='utf-8-sig') as out:
+                    self.assertEqual(len(list(csv.DictReader(out))),count)
+            self.assertIn('相對延遲',(folder/'report.html').read_text())
+
     def test_sites(self):
         for key in signals.SITES:
             target = signals.region(key)

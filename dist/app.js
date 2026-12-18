@@ -1,3 +1,4 @@
+import {syncUI} from './sync-ui.js'
 import {region,sites,pixelBox} from './sites.js'
 import {pickSite,siteBars} from './site-ui.js'
 import {experience} from './experience.js'
@@ -37,24 +38,28 @@ $('jumpExperience').onclick=()=>{
   target.scrollIntoView({block:'center'})
   target.querySelector('.ex-save').focus({preventScroll:true})
 }
+const sync=syncUI(()=>lastClip)
+$('goSync').onclick=()=>changeView('sync')
 const lab=labUI(palm,()=>result)
 $('labFile').onclick=()=>choose('file')
 $('labCamera').onclick=()=>{openBox('capture');prepareCamera()}
 $('labReset').onclick=()=>$('reset').click()
 $('goLab').onclick=()=>changeView('lab')
-const currentMode=()=>location.hash==='#lab'?'lab':location.hash==='#live'?'live':location.hash==='#pigment'?'pigment':'pulse'
+const currentMode=()=>location.hash==='#sync'?'sync':location.hash==='#lab'?'lab':location.hash==='#live'?'live':location.hash==='#pigment'?'pigment':'pulse'
 function setMode(mode){
   pause()
   const live=mode==='live'
   pigmentMode=mode==='pigment'
   if(!live)realtime.close()
-  for(const [tab,id] of [['Pulse','pulse'],['Pigment','pigment'],['Live','live'],['Lab','lab']]){
+  if(mode!=='sync')sync.close()
+  for(const [tab,id] of [['Pulse','pulse'],['Sync','sync'],['Pigment','pigment'],['Live','live'],['Lab','lab']]){
     $('go'+tab).setAttribute('aria-pressed',String(mode===id))
     $(id+'Page').hidden=$(id+'Help').hidden=mode!==id
   }
   setText('dropText',pigmentMode?'放開以匯入照片':'放開以匯入影片')
-  document.title='PalmPulse · '+(mode==='lab'?'生醫訊號分析':live?'即時紅黑色素':pigmentMode?'紅黑色素分析':'多部位脈波')
-  if(mode==='lab')lab.open()
+  document.title='PalmPulse · '+(mode==='sync'?'同步比較':mode==='lab'?'生醫訊號分析':live?'即時紅黑色素':pigmentMode?'紅黑色素分析':'多部位脈波')
+  if(mode==='sync')sync.open()
+  else if(mode==='lab')lab.open()
   else if(live)realtime.open()
   else if(pigmentMode)colors.open()
   else draw()
@@ -211,7 +216,7 @@ $('plot').onpointermove=movePlot
 $('plot').onlostpointercapture=()=>plotDrag=null
 document.addEventListener('keydown',e=>{
   if(!$('pulsePage').hidden&&e.target.closest?.('.experience'))return
-  if(!$('labPage').hidden||!$('livePage').hidden||pigmentMode||e.ctrlKey||e.metaKey||e.altKey||dialog()&&dialog()!==$('zoom')||['INPUT','SELECT'].includes(e.target.tagName))return
+  if($('pulsePage').hidden||e.ctrlKey||e.metaKey||e.altKey||dialog()&&dialog()!==$('zoom')||['INPUT','SELECT'].includes(e.target.tagName))return
   if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(pos+(e.key==='ArrowRight'?1:-1))}
 })
@@ -290,7 +295,7 @@ document.addEventListener('dragover',e=>e.preventDefault())
 document.addEventListener('dragleave',()=>{enter=Math.max(enter-1,0);if(!enter)$('drop').hidden=true})
 document.addEventListener('drop',e=>{
   e.preventDefault();enter=0;$('drop').hidden=true
-  if(!dialog())(!$('livePage').hidden?realtime.importVideo:pigmentMode?colors.importPhoto:importClip)(e.dataTransfer.files[0])
+  if(!dialog())(!$('syncPage').hidden?sync.importVideo:!$('livePage').hidden?realtime.importVideo:pigmentMode?colors.importPhoto:importClip)(e.dataTransfer.files[0])
 })
 
 // A camera stream only exists while the capture dialog is open.
@@ -507,13 +512,14 @@ $('movie').onclick=async()=>{
   }
 }
 window.addEventListener('pagehide',()=>{
-  endCamera()
+  sync.close();endCamera()
   if(exporting)finishExport(false)
   if(action)action.abort()
   pause()
 })
 document.addEventListener('visibilitychange',()=>{
   if(!document.hidden)return
+  sync.suspend()
   if($('pickSite').open)$('pickSite').close()
   if($('capture').open)cameraFailure('畫面切換，已關閉相機。')
   if(exporting){finishExport(false);setText('exportNote','畫面切換，已取消影片匯出。')}

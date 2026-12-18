@@ -248,11 +248,17 @@ def main():
     parser.add_argument('--site', choices=list(signals.SITES), default='auto', help='影片脈波取樣部位，預設自動選區')
     parser.add_argument('--pulse-roi', nargs=4, metavar=('X','Y','W','H'), type=float,
                         help='影片脈波方框，左上角與寬高皆為 0 到 1 的比例，獨立於色差 A、B')
+    parser.add_argument('--sync-roi', action='append', nargs=5, metavar=('SITE','X','Y','W','H'),
+                        help='重複 2 至 4 次，從同一影格比較多個部位。需 Node.js 20+')
     parser.add_argument('--research',action='store_true',help='進階影片分析與資料匯出，另需 Node.js 20+')
     parser.add_argument('--track',action='store_true',help='影片 A、B 區小幅平移追蹤')
     args = parser.parse_args()
     try:
         target = signals.region(args.site, args.pulse_roi)
+        sync = advanced.sync_targets(args.sync_roi) if args.sync_roi else None
+        if sync and (args.site != 'auto' or args.pulse_roi or args.a or args.b or args.track
+                     or args.radius is not None or args.all_pixels):
+            parser.error('--sync-roi 為獨立分析模式，請勿混用單區脈波或色差參數。')
     except ValueError as e:
         parser.error(str(e))
     if bool(args.a) != bool(args.b) or any(not 0 <= v <= 1 for v in (args.a or [])+(args.b or [])):
@@ -273,12 +279,19 @@ def main():
         try:
             if not p.is_file() or p.suffix.lower() not in IMAGES|VIDEOS:
                 raise ValueError('找不到檔案或格式不支援。')
-            result = analyze_file(p,[args.a,args.b] if args.a else None,args.radius,not args.all_pixels,args.research,args.track,target)
             dest = args.output/p.stem
             count = 1
             while dest.exists():
                 count += 1
                 dest = args.output/(p.stem+'-'+str(count))
+            if sync:
+                if p.suffix.lower() not in VIDEOS:
+                    raise ValueError('同步比較只支援影片。')
+                meta = {}
+                summary = advanced.write_sync(video_frames(p,meta),meta,sync,dest)
+                print(f"{p.name}  {summary['sites']} 區同步比較　{summary['n']} 格\n  {dest/'report.html'}",flush=True)
+                continue
+            result = analyze_file(p,[args.a,args.b] if args.a else None,args.radius,not args.all_pixels,args.research,args.track,target)
             dest.mkdir()
             write_outputs(dest,*result)
             info = result[0]

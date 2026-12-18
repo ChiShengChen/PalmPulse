@@ -1,8 +1,38 @@
-# PalmPulse 2.2 · 多部位脈波、相對色差與生醫訊號分析
+# PalmPulse 2.3 · 多部位同步脈波、相對色差與生醫訊號分析
 
 在手機或桌機的瀏覽器中，從影片中指定的皮膚區域估計脈動主頻，同步比較原始影像、相對色度疊圖與五區合成波形。開啟相機即可即時查看兩處皮膚的泛紅和暗度波形，也可匯入單張照片或影片。單檔版在瀏覽器內運算，另提供 Python + OpenCV 批次版。兩版都在本機分析，不用上傳影像。
 
 **預設畫面為模擬範例。** 下方截圖來自實際執行的 App。手掌示範圖由 AI 生成，74 BPM、色彩分布和波形均為合成資料。開啟相機或匯入檔案後才會分析自己的影像。
+
+## 多部位同步比較
+
+![同步比較畫面，三路合成波形與配對表](docs/PalmPulse-V2.3-Sync.jpg)
+
+開啟「同步比較」或[本機同步頁面](http://127.0.0.1:8080/#sync)，從同一支影片或同一個鏡頭擷取 **2 到 4 個不重疊的部位**。每個位置分別估計脈率與品質，最多同時比較六組配對。
+
+1. 匯入影片、沿用單區頁的原片或開啟即時相機。拍攝時把要比較的部位放在同一畫面，固定姿勢，保留穩定背景。建議 30 fps 以上、20 至 30 秒。
+2. 選擇區數，拖曳 A 至 D 到不同部位，手動指定名稱。標籤僅供記錄。從空白處拖曳可重畫，框太小或重疊時會提示調整。
+3. 在共同時間軸疊合或分軌檢視各路波形，切換基準查看延遲方向。箭頭右側較晚時為正。影片可選全片或 12 秒窗。即時相機每約 2 秒更新近 12 秒，停止後可匯出最後一窗。
+4. 比較共同主頻、相位差、互相關延遲、平方相干性、鎖相值與相關峰值。匯出目前區間的完整 JSON、配對 CSV 或波形 CSV。批次版可重複指定 `--sync-roi SITE X Y W H`，另有分窗 CSV 與獨立 HTML 報告。詳見[離線操作](offline/README.md)。
+
+**測試結果**　將 75 BPM 注入同一支 H.264 影片中的三個色塊，分別偏移 0、2、3 格。以下為一組測試，原始片每秒 30 格，皆非真人量測。
+
+| 比較方向 | 注入延遲 | OpenCV 與 Node | Chrome 影格時間戳 |
+| --- | ---: | ---: | ---: |
+| A → B | 2 格 | 66.7 ms | 67.3 ms |
+| A → C | 3 格 | 100.0 ms | 100.9 ms |
+| B → C | 1 格 | 33.3 ms | 33.6 ms |
+
+OpenCV 和 Node 使用 450 格，這次 Chrome 取得 444 個不同影格，平均 29.73 Hz。整格延遲均與輸入一致。當時間戳為估算或取樣率不足時不報毫秒值。共同光源、動作或感測器逐行曝光都可能改變結果。相對延遲僅描述影像波形，不能據此推算生理傳遞時間、血壓或疾病。詳見[方法、測試與限制](research/README.md)。
+
+<details>
+<summary>查看合成影片實測與手機版分軌截圖</summary>
+
+![三區測試片在瀏覽器解碼後的樣本數與比較結果](docs/PalmPulse-V2.3-Decoded.jpg)
+
+<img src="docs/PalmPulse-V2.3-Mobile.jpg" width="360" alt="手機寬度的分軌波形">
+
+</details>
 
 ## 選擇脈波取樣部位
 
@@ -10,7 +40,7 @@
 
 1. 在「多部位脈波」或「訊號分析」選取樣部位，按「匯入並框選」。也可開啟相機，在錄影前調整畫面上的取樣框。
 2. 在框內拖曳移動，從框外拖曳重畫，或用滑桿調整寬高。選框在原片的寬與高各須至少 32 像素。圈選額頭時避開眉毛和髮際，臉頰避開眼口。拍手指時請靠近鏡頭，保留一些背景。
-3. 每次分析一個固定範圍。按「調整選區」可用同一支影片改量另一部位。重算會替換原有分析與手動標記，請先匯出。JSON 的 `target` 和波形、研究 CSV 的部位與座標欄可用來重現選區。
+3. 「多部位脈波」每次分析一個固定範圍。按「調整選區」可用同一支影片改量另一部位。重算會替換原有分析與手動標記，請先匯出。JSON 的 `target` 和波形、研究 CSV 的部位與座標欄可用來重現選區。
 4. 在「即時色差」開啟相機或影片後，按「脈波 · 自動選區」調整。更換脈波框後重新累積 12 秒的脈波資料，互相獨立的 A、B 圈繼續用於色差。OpenCV 版可用 `--site forehead --pulse-roi .32 .17 .36 .16` 指定部位與位置，見[離線說明](offline/README.md)。
 
 <img src="docs/PalmPulse-V2.2-Mobile.jpg" width="270" alt="手機尺寸下在合成手掌上框選手指"> <img src="docs/PalmPulse-V2.2-ROI.jpg" width="480" alt="在有兩個不同脈率的合成片中框選左半部">
@@ -76,7 +106,7 @@
 
 - **單檔網頁**　於本專案根目錄執行 `npm run build:offline`，複製 `build/PalmPulse-Offline.html` 到任一電腦即可開啟。只在建置時需要 Node.js 20 以上。程式、樣式、圖示與示範手掌都在檔內，網路連線由內容安全政策禁止。
 - **OpenCV 批次分析**　安裝 `offline/requirements.txt` 後執行 `python offline/palmpulse.py path/to/folder`，即可為每個檔案建立中文報告、圖、CSV 和 JSON。加上 `--research` 可在裝有 Node.js 20 以上版本的工作站重用網頁分析核心，`--track` 可啟動 A、B 色差圈平移追蹤。詳見 [使用方法與判讀原理](offline/README.md)。
-- **完整套件**　於根目錄執行 `python offline/package.py`，以 Node.js、FFmpeg、NumPy 和 OpenCV 產生 `build/PalmPulse-Standalone.zip`。包含單檔網頁、Python 程式、三段合成影片和兩份對照報告。
+- **完整套件**　於根目錄執行 `python offline/package.py`，以 Node.js、FFmpeg、NumPy 和 OpenCV 產生 `build/PalmPulse-Standalone.zip`。包含單檔網頁、Python 程式、四段合成影片和三份對照報告。
 - **判讀文字**　顯示五區中支持主頻的區數、前後段頻率或拒絕原因。照片顯示兩區相對色差。即時色差的摘要比較時間窗最前與最後各 20% 樣本的中位數，遇到資料不足、明顯中斷或受光差距過大會提示檢查。判讀由固定演算法與中文規則產生，可匯出文字和 JSON。
 
 ![單檔版匯入合成測試片，顯示 A 區泛紅和暗度隨時間的讀值](docs/PalmPulse-Offline-Trend.jpg)
@@ -191,10 +221,11 @@ FIXTURE=/tmp/palmpulse-74.mp4 node tests/signals.mjs
 python -m pip install -r offline/requirements.txt
 FIXTURE_DIR=build/fixtures node tests/signals.mjs
 PP_SITE_VIDEO=build/regions.mp4 node tests/sites.mjs
-PP_FIXTURES=build/fixtures PP_SITE_VIDEO=build/regions.mp4 python tests/test_offline.py
+PP_SYNC_VIDEO=build/sync.mp4 node tests/sync.mjs
+PP_SYNC_VIDEO=build/sync.mp4 PP_FIXTURES=build/fixtures PP_SITE_VIDEO=build/regions.mp4 python tests/test_offline.py
 ~~~
 
-除雙區域影片外，本次另有 13 段 H.264 影片的兩版狀態和脈率估計均一致。測試允許 0.5 BPM 的解碼差異。下表為合成測試，無法推論真人測量準確率。
+除雙區與三區影片外，本次另有 13 段 H.264 影片的兩版狀態和脈率估計均一致。測試允許 0.5 BPM 的解碼差異。下表為合成測試，無法推論真人測量準確率。
 
 | 輸入 | 段數 | JavaScript 與 OpenCV 結果 |
 | --- | ---: | --- |
@@ -212,6 +243,9 @@ PP_FIXTURES=build/fixtures PP_SITE_VIDEO=build/regions.mp4 python tests/test_off
 | `dist/app.js` | 錄影、回放、對話框和匯出 |
 | `dist/experience.js`、`dist/experience-ui.js`、`dist/experience.css` | 脈波筆記、手動 S–T 時間尺與匯出 |
 | `dist/media.js` | 影片解碼、抽格、逐格備援和 CSV |
+| `dist/sync.js`、`dist/sync-media.js` | 同步取樣、分窗、相位差、互相關、品質檢查與 CSV |
+| `dist/sync-editor.js`、`dist/sync-ui.js`、`dist/sync-view.js`、`dist/sync.css` | 同步框選、即時比較與圖表 |
+| `tests/sync.mjs`、`offline/sync.mjs` | 三區影片及模擬相機測試、OpenCV 同步報告 |
 | `dist/sites.js`、`dist/site-ui.js`、`dist/sites.css` | 部位預設、取樣座標、選框與預覽 |
 | `tests/sites.mjs` | 雙頻率選區、研究窗、匯出與背景干擾測試 |
 | `dist/rppg.js` | 皮膚遮罩、五區取樣、POS、頻譜與品質檢查 |

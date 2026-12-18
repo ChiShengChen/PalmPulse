@@ -57,19 +57,19 @@ export async function loadVideo(file,signal,recordedDuration=0){
 // skips frames. The signal processor resamples RGB and local values afterwards.
 // Crop the original pixels first. A small site must not be mixed with another
 // visible patch or with the surrounding scene during grid downsampling.
+export function patchReader(video,rect){
+  const [w,h]=dimensions(rect[2],rect[3])
+  const g=canvas(w,h).getContext('2d',{willReadFrequently:true,alpha:false})
+  return t=>{
+    g.drawImage(video,...rect,0,0,w,h)
+    const px=g.getImageData(0,0,w,h).data
+    return {px,frame:extract(px,w,h,t)}
+  }
+}
 function frameReader(video,target){
   const W=video.videoWidth,H=video.videoHeight,box=pixelBox(target,W,H)
   if(target.roi&&Math.min(box[2],box[3])<32)throw Error('選區太小。請放大到寬、高均至少 32 像素。')
-  function reader(rect){
-    const [w,h]=dimensions(rect[2],rect[3])
-    const g=canvas(w,h).getContext('2d',{willReadFrequently:true,alpha:false})
-    return t=>{
-      g.drawImage(video,...rect,0,0,w,h)
-      const px=g.getImageData(0,0,w,h).data
-      return {px,frame:extract(px,w,h,t)}
-    }
-  }
-  const local=reader(box),scene=target.roi?reader([0,0,W,H]):null
+  const local=patchReader(video,box),scene=target.roi?patchReader(video,[0,0,W,H]):null
   return t=>{
     const data=local(t)
     if(scene)sceneReference(data.frame,scene(t).frame,target)

@@ -1,7 +1,7 @@
 import {avg,sd,vec,tau,zscore} from './spectral.js'
 import {band,clamp} from './rppg.js'
 const rad=Math.PI/180
-export function coupling(x,y,fs,hz){
+export function coupling(x,y,fs,hz,details=false){
   let real=0,imag=0,unitR=0,unitI=0,xx=0,yy=0,pieces=0
   const n=x.length,len=Math.min(Math.round(fs*4),Math.floor(n/2))
   const c=vec(len,i=>Math.cos(i*tau*hz/fs)*(.5-.5*Math.cos(tau*i/(len-1))))
@@ -22,7 +22,8 @@ export function coupling(x,y,fs,hz){
     const v=cross/(Math.sqrt(p*q)+1e-20)
     if(v>peak){peak=v;lag=l*1000/fs}
   }
-  return {coherence:clamp((real**2+imag**2)/(xx*yy),0,1),plv:Math.hypot(unitR,unitI)/pieces,phase:Math.atan2(imag,real)/rad,lag}
+  return {coherence:clamp((real**2+imag**2)/(xx*yy),0,1),plv:clamp(Math.hypot(unitR,unitI)/pieces,0,1),phase:Math.atan2(imag,real)/rad,lag,
+    ...(details?{pieces,peak:clamp(peak,-1,1),bound}:{})}
 }
 export function maps(frames,fs,bpm){
   const {W,H}=frames[0],n=frames.length,f=bpm/60

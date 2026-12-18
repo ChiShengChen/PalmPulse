@@ -116,7 +116,7 @@ def sample(rgb, t, features=False, target=None):
             chroma = math.log(2*green/(red+blue))
         luminance = math.log((red+green+blue)/3)
     frame = dict(t=t, cover=size/(25*H*W), light=float(rgb[:, :, 1].mean()),
-                W=W, H=H, cx=cx, cy=cy, zones=zones, bg=chroma, bgLight=luminance)
+                W=W, H=H, cx=cx, cy=cy, zones=zones, weights=weights, bg=chroma, bgLight=luminance)
     if features:
         active = (cc == idx) & (count >= 16) & (idx != 0)
         chroma_grid = np.full((H,W), np.nan, dtype='<f4')
@@ -124,7 +124,7 @@ def sample(rgb, t, features=False, target=None):
         r,g,b = sums[active].astype(float).T
         chroma_grid[active] = np.log(2*g/(r+b))
         green_grid[active] = np.floor(.5+256*g/count[active])
-        frame.update(map=chroma_grid,green=green_grid,weights=weights)
+        frame.update(map=chroma_grid,green=green_grid)
     return frame
 
 

@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="lab.css">
   <link rel="stylesheet" href="experience.css">
   <link rel="stylesheet" href="sites.css">
+  <link rel="stylesheet" href="sync.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -22,6 +23,7 @@
       <div class="logo"><img src="mark.svg" alt="" width="37" height="37">PalmPulse</div>
       <nav class="modes" aria-label="分析模式">
         <button id="goPulse" aria-pressed="true" aria-controls="pulsePage"><i data-icon="wave"></i>多部位脈波</button>
+        <button id="goSync" aria-pressed="false" aria-controls="syncPage"><i data-icon="sync"></i>同步比較</button>
         <button id="goPigment" aria-pressed="false" aria-controls="pigmentPage"><i data-icon="layers"></i>紅黑色素</button>
         <button id="goLive" aria-pressed="false" aria-controls="livePage"><i data-icon="video"></i>即時色差</button>
         <button id="goLab" aria-pressed="false" aria-controls="labPage"><i data-icon="focus"></i>訊號分析</button>
@@ -109,6 +111,68 @@
     <section id="pulseExperience" hidden></section>
     <footer><i data-icon="info"></i><span>顏色表示脈動訊號的相對變化，無法量測實際血流量或血氧。僅供研究參考。</span></footer>
     </div>
+    <section id="syncPage" hidden aria-label="多部位同步比較">
+      <div class="heading">
+        <div class="titleline"><h1>同步比較</h1><span class="mode"><b></b><span id="syncSource">合成示範</span></span></div>
+        <div class="actions" id="syncActions">
+          <button class="btn square" id="syncReset" aria-label="回到同步示範" title="回到同步示範" hidden><i data-icon="reset"></i></button>
+          <button class="btn" id="syncReuse" hidden>沿用影片</button>
+          <button class="btn" id="syncUpload"><i data-icon="upload"></i>匯入影片</button>
+          <button class="btn primary" id="syncCamera"><i data-icon="video"></i>即時相機</button>
+        </div>
+        <input type="file" id="syncFile" accept="video/*,.mp4,.mov,.webm" hidden>
+      </div>
+      <div id="syncMessage" role="status" hidden></div>
+      <section id="syncSetup" class="panel" hidden>
+        <div class="sy-head"><h2><i data-icon="focus"></i>設定同步取樣區</h2><button id="syncCancel" class="plain"><i data-icon="x"></i>取消</button></div>
+        <div id="syncEditor">
+          <div class="sy-frame"><canvas id="syncBoxes" tabindex="0" aria-label="同步取樣預覽。拖曳選區或使用方向鍵移動，從空白處拖曳重畫。"></canvas></div>
+          <div class="sy-options">
+            <div class="sy-head"><label for="syncCount">取樣區數</label><select id="syncCount"><option value="2">2 區</option><option value="3" selected>3 區</option><option value="4">4 區</option></select>
+              <button class="plain" id="syncEven">平均分區</button><button class="plain" id="syncFlip" hidden><i data-icon="flip"></i>翻轉</button></div>
+            <div id="syncSites"></div>
+            <p id="syncHint"></p>
+            <label class="sy-size">寬度<input type="range" min="1" max="100" id="syncWidth"><output for="syncWidth" id="syncW"></output></label>
+            <label class="sy-size">高度<input type="range" min="1" max="100" id="syncHeight"><output for="syncHeight" id="syncH"></output></label>
+            <p>拖曳框內移動，在空白處拖曳重畫。標籤由你指定，請對準皮膚並保留穩定背景。</p>
+            <p id="syncWarning" role="status"></p>
+            <button class="btn primary" id="syncRun">開始同步分析</button>
+          </div>
+        </div>
+        <div id="syncProgress" hidden><div id="syncVideo"></div><p id="syncStage"></p><progress id="syncPercent" max="100"></progress></div>
+      </section>
+      <div id="syncResults">
+        <div class="sy-grid">
+          <section class="panel sy-map">
+            <div class="sy-head"><h2><i data-icon="focus"></i><span id="syncMapTitle">取樣位置示意</span></h2><button class="plain" id="syncEdit" hidden>調整選區</button></div>
+            <div id="syncArt"></div>
+            <canvas id="syncStill" hidden role="img" aria-label="同步取樣框與影像"></canvas>
+            <div class="sy-meta" id="syncMeta"></div>
+          </section>
+          <section class="panel sy-traces">
+            <div class="sy-head"><h2><i data-icon="sync"></i>同步波形</h2>
+              <div class="times" role="group" aria-label="波形顯示方式"><button id="syncOverlay" aria-pressed="true">疊合</button><button id="syncStack" aria-pressed="false">分軌</button></div>
+            </div>
+            <div id="syncRates"></div>
+            <div class="sy-plot"><canvas id="syncPlot" role="img" aria-label="同一時間軸的多部位相對 POS 波形"></canvas></div>
+            <div class="sy-track"><span id="syncSeconds"></span><input type="range" aria-label="同步波形顯示起點" id="syncPos" min="0" value="0" step=".05">
+              <select id="syncSpan" aria-label="波形顯示長度"><option value="2">2 秒</option><option value="4" selected>4 秒</option><option value="8">8 秒</option></select></div>
+          </section>
+        </div>
+        <section class="panel sy-pairs">
+          <div class="sy-head">
+            <h2><i data-icon="layers"></i>部位間比較</h2>
+            <div class="sy-controls"><label>基準<select id="syncBase"></select></label><label>區間<select id="syncRange"></select></label></div>
+            <div class="sy-controls"><select id="syncFormat" aria-label="同步匯出格式"><option value="json">完整 JSON</option><option value="pairs">配對 CSV</option><option value="waves">波形 CSV</option></select>
+              <button class="btn" id="syncSave"><i data-icon="download"></i>匯出</button></div>
+          </div>
+          <p id="syncInfo"></p>
+          <div id="syncTable"></div>
+          <div id="syncIssues" role="status"></div>
+        </section>
+        <footer><i data-icon="info"></i><span id="syncFoot"></span></footer>
+      </div>
+    </section>
     <section id="pigmentPage" hidden aria-label="紅黑色素分析">
       <div class="heading">
         <div class="titleline"><h1>紅黑色素分析</h1><span class="mode"><b></b><span id="photoMode">模擬範例</span></span></div>
@@ -279,6 +343,15 @@
   <div class="drop" hidden id="drop"><i data-icon="upload"></i><span id="dropText">放開以匯入影片</span></div>
   <dialog id="helpbox" class="modal">
     <div class="dhead"><h2><i data-icon="help"></i>使用說明</h2><button class="icon" data-close aria-label="關閉"><i data-icon="x"></i></button></div>
+    <div class="scroll" id="syncHelp" hidden>
+      <h3>同一畫面，兩到四個取樣區</h3>
+      <p>匯入至少 10 秒的影片，或開啟即時相機。建議在均勻柔光下固定拍攝 20 至 30 秒，每秒至少 30 格。從「多部位脈波」匯入或錄完的影片也可沿用。示範資料由程式合成。</p>
+      <p>先選取樣區數，再按 A、B、C 或 D 修改部位名稱。拖曳選框移動，從空白處拖曳重畫。可用滑桿改寬高，方向鍵微調。固定框不會跟著人移動。框必須分開，各邊至少 32 像素。</p>
+      <h3>怎麼讀數值</h3>
+      <p>例如 A → B 為 +2 格，代表 B 的波形相對 A 晚兩個取樣間隔。相位差以共同主頻估計，延遲取互相關峰，搜尋範圍約為正負四分之一週期。切換基準可翻轉配對方向。波形滑桿只改變視窗，分析範圍請由「區間」選取。</p>
+      <p>相干性與鎖相值（PLV）在 0 至 1 之間，越高分別代表共同主頻的線性關聯或相位差越穩定。兩者也可能受共同光源與動作影響。相機每 2 秒更新近 12 秒，停止時保留最後分析窗。</p>
+      <p>時間戳為估算或取樣低於 23.5 Hz 時只報格數。缺格、波形品質不足或兩區主頻不一致時會省略部分指標。匯出針對所選區間，不含原始影像。逐行曝光也會帶來時間差，請勿當作脈波傳遞時間、血壓或診斷依據。</p>
+    </div>
     <div class="scroll" id="labHelp" hidden>
       <h3>影片與訊號</h3><p>共用多部位脈波頁面的本機影片。預設為獨立的 75 秒合成示範。全片最長 6 分鐘。在同一段內至少 3 區支持主頻時才顯示脈率。</p>
       <h3>脈波經驗對照</h3><p>在「訊號總覽」或「逐搏與呼吸」看選取區間的對照卡。拖曳時間尺下方的滑桿可移至其他片段。依序點 S、T 量取時間差，也能用左右鍵移動並按 Enter 標記。「重設」會清除標記。匯出卡片可保存兩點的時間與取樣格距。</p>

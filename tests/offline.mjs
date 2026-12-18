@@ -39,6 +39,10 @@ try{
   assert.equal(output.target.site,'palm')
   assert.ok(html.includes('id="pulseSite"')&&html.includes('id="labSite"')&&html.includes('id="pickSite"'))
   assert.ok(html.includes('.site-preview{'))
+  for(const id of ['goSync','syncPage','syncPlot','syncBoxes','syncRun','syncSave']){
+    assert.ok(html.includes('id="'+id+'"'))
+  }
+  assert.ok(html.includes('PalmPulse Sync 1'))
   assert.equal(output.experience.pulseST.manual,null)
   assert.equal(output.experience.rrNote.evaluated,false)
   for(const id of ['pulseExperience','labExperience'])assert.ok(html.includes('id="'+id+'"'))

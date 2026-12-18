@@ -38,13 +38,22 @@ def main():
         # was measured. This is a spatial isolation test, not a human example.
         check = samples/'Synthetic-Regions.mp4'
         subprocess.run(['node','tests/sites.mjs'], cwd=ROOT, env=dict(env, PP_SITE_VIDEO=str(check)), check=True)
+        sync = samples/'Synthetic-Sync.mp4'
+        subprocess.run(['node','tests/sync.mjs'], cwd=ROOT, env=dict(env, PP_SYNC_VIDEO=str(sync)), check=True)
+        subprocess.run([sys.executable,'offline/palmpulse.py',str(sync),'-o',str(samples),
+                        '--sync-roi','forehead','0','0','.333333','1',
+                        '--sync-roi','wrist','.333333','0','.333333','1',
+                        '--sync-roi','finger','.666666','0','.333333','1'],cwd=ROOT,check=True)
+        pairs = json.loads((samples/'Synthetic-Sync'/'sync.json').read_text(encoding='utf8'))['pairs']
+        if [p['lagSamples'] for p in pairs] != [2, 3, 1]:
+            raise ValueError('Unexpected phase or time delay on synthetic synchronization example')
         with ZipFile(target, 'w', compression=ZIP_DEFLATED, compresslevel=9) as z:
             z.write(OUT/'PalmPulse-Offline.html','PalmPulse-Offline.html')
             z.write(ROOT/'offline/README.md','README.md')
-            for filename in ('palmpulse.py','colour.py','signals.py','report.py','advanced.py','research.mjs','requirements.txt'):
+            for filename in ('palmpulse.py','colour.py','signals.py','report.py','advanced.py','research.mjs','sync.mjs','requirements.txt'):
                 z.write(ROOT/'offline'/filename,'offline/'+filename)
             z.writestr('dist/package.json','{"type":"module"}')
-            for name in ('rppg','sites','research','experience','physio','sources','spatial','spectral','gains'):
+            for name in ('rppg','sites','sync','research','experience','physio','sources','spatial','spectral','gains'):
                 z.write(ROOT/'dist'/(name+'.js'),'dist/'+name+'.js')
             z.write(ROOT/'dist/palm.webp','dist/palm.webp')
             for file in sorted((ROOT/'research').iterdir()):
