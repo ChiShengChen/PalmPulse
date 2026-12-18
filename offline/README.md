@@ -1,6 +1,18 @@
 **繁體中文** · [English](README.en.md)
 
-# PalmPulse 2.8 · 單機判讀
+# PalmPulse 3.0 · 單機判讀
+
+## 脈波方法比較
+
+開啟單檔 HTML，從「多部位脈波」選「脈波方法比較」。先看合成雙峰波的標記，再換成 BIDMC 或指尖量測。可點選不同模型與諧波階次。匯入欄位支援 `time_s,ppg`、`time_s,ppg,resp`、`time_s,pressure_mmhg` 和選填第三欄 `load_kpa`。只在按下儲存後於瀏覽器保留個人摘要，不會把影像寫入歷史。
+
+壓縮檔的 samples 目錄有前三筆 [PhysioNet BIDMC 1.0.0](https://physionet.org/content/bidmc/1.0.0/) 各 60 秒的衍生波形，適用 [ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/)。末行 # 為來源。操作定義、授權與限制請見 [資料說明](research/DATA.md)。另備 PaPaGei-S Python 介面，未內附第三方權重。
+
+~~~sh
+node offline/methods.mjs BIDMC01 > result.json
+node offline/methods.mjs samples/double.csv > shape.json
+node offline/methods.mjs --benchmark
+~~~
 
 ## 切換語言
 

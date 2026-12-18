@@ -1,12 +1,31 @@
 [**Open PalmPulse in English ↗**](https://chishengchen.github.io/PalmPulse/?lang=en) · [繁體中文介面](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant) · [繁體中文 README](README.md)
 
-[**Wang pulse harmonics ↗**](https://chishengchen.github.io/PalmPulse/?lang=en#harmonics) · [**Measure a fingertip pulse ↗**](https://chishengchen.github.io/PalmPulse/?lang=en#finger) · [手機指尖量測 ↗](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#finger)
+[**Pulse methods and datasets ↗**](https://chishengchen.github.io/PalmPulse/?lang=en#methods) · [**Wang pulse harmonics ↗**](https://chishengchen.github.io/PalmPulse/?lang=en#harmonics) · [**Measure a fingertip pulse ↗**](https://chishengchen.github.io/PalmPulse/?lang=en#finger) · [手機指尖量測 ↗](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#finger)
 
-# PalmPulse 2.8
+# PalmPulse 3.0
 
 Explore pulse waves in video, compare signals from multiple skin regions and follow relative redness and darkness over time. Use the camera, import a video or photo, or compare a contact PPG CSV with camera rPPG. The browser processes frames on your device. The standalone HTML and Python/OpenCV versions work offline.
 
 **The initial palm, waveform and 74 BPM value are simulated.** The palm illustration was generated with AI. Load a recording to analyze your own data. PalmPulse is a research and teaching tool without clinical validation.
+
+## Compare methods on one pulse recording
+
+In [Pulse methods](https://chishengchen.github.io/PalmPulse/?lang=en#methods), select **Synthetic double peak** to see O, S, N, D and the second derivative a–e. Switch to BIDMC01–03, a fingertip recording or your own file to explore which features survive. Tabs share the selected input. All browser processing works offline. The optional PaPaGei-S adapter needs Python and separate weights.
+
+<img src="docs/PalmPulse-Methods.en.png" width="870" alt="Synthetic double peak, pulse landmarks, accepted beat counts and second derivative">
+
+| Tab | What to compare |
+| --- | --- |
+| Shape | Onset, systolic peak, notch, diastolic peak, half-width, RI, optional height-based SI, area, APG ratios and variability |
+| Pulse fitting | Fit Fourier, two or three Gaussians and three gamma kernels on odd accepted beats. Select a model to overlay its components on held-out even beats |
+| Sampling | Compare the native signal with antialiased lower rates and the full BIDMC benchmark |
+| Harmonics & breathing | Wang Cₙ and WCV, relative phase, amplitude ratios, energy, entropy, bicoherence and respiratory modulation |
+| Embeddings | HHSA gains, two ICA methods on RGB, Haar scattering, contrastive similarity, UMAP and clusters |
+| Trends & TCM | Explore descriptive hypotheses and measured load levels. Save, export or delete local summaries manually |
+
+**Full benchmark**　Of 424 windows across 53 records, 396 passed the native 125 Hz method checks. Five Fourier orders had the lowest held-out shape error in 341. At 30 Hz, 396 windows passed. Equal-record MAE was 0.7425 BPM against monitor rate and 8.65 ms for crest time against the 125 Hz pipeline. This downsampling test uses monitor PPG. Smartphone accuracy remains unvalidated. The earlier Signal lab benchmark below uses different gates and aggregation.
+
+**Tiny dataset**　The first 60 s of the first three [PhysioNet BIDMC 1.0.0](https://physionet.org/content/bidmc/1.0.0/) records include 12-bit PPG, impedance respiration and reference information. The bundle occupies about 90 KiB and uses [ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/). Five synthetic controls are generated locally. See [licensing, definitions and reproduction](research/DATA.md).
 
 ## Language and navigation
 
@@ -14,6 +33,7 @@ Use **English** or **繁中** in the top bar to switch languages without reloadi
 
 | Open a page | What you can do |
 | --- | --- |
+| [Pulse methods](https://chishengchen.github.io/PalmPulse/?lang=en#methods) | Compare morphology, four fits, downsampling and embeddings on the same pulse |
 | [Pulse video](https://chishengchen.github.io/PalmPulse/?lang=en#pulse) | Choose a site, inspect the overlay and waveform, mark an interval and export a clip |
 | [Wang harmonics](https://chishengchen.github.io/PalmPulse/?lang=en#harmonics) | Inspect per-beat amplitude ratios, variation, phase and individual harmonic components |
 | [Multi-site](https://chishengchen.github.io/PalmPulse/?lang=en#sync) | Compare up to four synchronized regions and six pairs |

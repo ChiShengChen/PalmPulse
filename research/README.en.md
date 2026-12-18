@@ -4,6 +4,8 @@
 
 ## Reading the evidence
 
+The [version 3 pulse comparison](DATA.md) uses three attributed, quantized excerpts. The earlier contact benchmark below measures a separate estimator and has different inclusion criteria.
+
 The examples test three different parts of the system. Synthetic video checks whether the software can recover known inputs. Contact PPG tests signal processing without a camera. Semi-synthetic images pass recorded contact waveforms through the image pipeline. **None of these experiments validates pulse accuracy on video of people.** Report rejection rates alongside errors on accepted windows.
 
 ### Sites and spatial selection

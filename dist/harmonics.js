@@ -184,7 +184,7 @@ export function readHarmonics(text){
   return harmonics(samples,{kind:'pressure'})
 }
 
-export function harmonicDemo(){
+export function harmonicDemoSamples(){
   // A 75 BPM synthetic pressure waveform with known harmonic content.
   const amplitudes=[16,9,5.4,3.2,2.4,1.7,1.1,.78,.54,.32,.22]
   const offsets=[0,.93,1.2,2.3,3.4,4.7,5.2,5.8,6.4,6.8,7.5]
@@ -196,7 +196,10 @@ export function harmonicDemo(){
     }
     return {time,value}
   })
-  return harmonics(samples,{kind:'synthetic'})
+  return samples
+}
+export function harmonicDemo(){
+  return harmonics(harmonicDemoSamples(),{kind:'synthetic'})
 }
 
 // Optional non-contact input. Restrict to stable zones and require the raw

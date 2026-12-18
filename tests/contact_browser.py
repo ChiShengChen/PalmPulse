@@ -151,6 +151,17 @@ def run(page):
             assert len(report['channels']['samples'])>170 and 'pixels' not in data
         else:
             assert data.startswith('time_s,ppg') and len(data.splitlines())>=451
+    click('fingerMethods')
+    assert page.input_value('#mxInput')=='finger'
+    assert page.is_visible('#mxStats'), (page.inner_text('#mxError'),report['harmonics']['reason'],report['camera_fps'])
+    with page.expect_download() as methods:
+        click('mxJSON')
+    summary=json.loads(methods.value.path().read_text())
+    assert summary['source']=='finger' and 77<summary['bpm']<85
+    assert summary['channel']=='G' and not summary['separation']['ica']
+    assert summary['metrics']['agi']['value'] is None
+    assert summary['harmonics']['rows'][0]['cn'] is not None
+    click('fingerReturn')
     click('fingerHarmonics')
     h=report['harmonics']
     assert h['kind']=='optical' and h['channel']=='G' and not h['reason'],h['reason']
@@ -251,7 +262,7 @@ def check_colour(page, long=False):
     assert 0<=times[0]<.32 and times[-1]>(59 if long else 14), (times[0],times[-1])
     assert times==[round(row['t'],6) for row in record['optical']['samples']]
     assert set(times).issubset({r[0] for r in record['channels']['samples']})
-    assert not record['harmonics']['reason']
+    assert not record['harmonics']['reason'], (record['harmonics']['reason'],record['camera_fps'])
     click('goLive')
     assert page.is_visible('#liveFinger') and page.is_hidden('#livePause')
     assert page.inner_text('#liveE')==ei and page.inner_text('#liveM')==mi

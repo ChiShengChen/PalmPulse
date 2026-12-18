@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="language.css">
   <link rel="stylesheet" href="contact.css">
   <link rel="stylesheet" href="harmonics.css">
+  <link rel="stylesheet" href="methods.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -64,6 +65,10 @@
     <button id="goHarmonics" aria-controls="harmonicsPage">
       <span class="fg-shortcut"><i data-icon="harmonic"></i></span><b>王唯工諧波</b>
       <span class="fg-entry-tip">C0 – C11</span><i data-icon="next"></i>
+    </button>
+    <button id="goMethods" aria-controls="methodsPage">
+      <span class="fg-shortcut"><i data-icon="wave"></i></span><b>脈波方法比較</b>
+      <span class="fg-entry-tip">BIDMC · APG · AI</span><i data-icon="next"></i>
     </button>
     </div>
     <div id="pulseSite" class="site-bar"></div>
@@ -197,6 +202,7 @@
           </div>
           <div class="fg-caution" id="fingerCaution"><i data-icon="info"></i><span id="fingerCautionText">若感到發熱請立即停止。一般量測取樣 15 秒，最多開啟相機 30 秒。長時量測全程不開燈。</span></div>
           <div id="fingerTools" hidden>
+            <button class="btn" id="fingerMethods" data-finger="methods"><i data-icon="wave"></i>脈波方法比較</button>
             <button class="btn" id="fingerHarmonics" data-finger="harmonics"><i data-icon="harmonic"></i>王唯工諧波 · C0 – C11</button>
             <button class="btn" id="fingerPigment" data-finger="pigment"><i data-icon="layers"></i>紅黑色素</button>
             <button class="btn" id="fingerLive" data-finger="live"><i data-icon="wave"></i>色差回顧</button>
@@ -270,6 +276,49 @@
       <section id="fingerExperience" hidden></section>
       <footer><i data-icon="shield"></i><span>指尖取樣與低解析度色彩圖只暫存於此頁，重新量測即清除，不上傳。僅供研究，無法測量血氧、血壓或診斷疾病。</span></footer>
     </section>
+    <section id="methodsPage" hidden aria-labelledby="mxTitle">
+      <div class="heading">
+        <div class="titleline"><h1 id="mxTitle">脈波方法比較</h1><span class="mode">PPG</span></div>
+        <div class="mx-actions">
+          <button id="mxImport" class="btn"><i data-icon="upload"></i>匯入資料</button>
+          <button id="mxMeasure" class="btn primary"><i data-icon="print"></i>指尖量測</button>
+          <input id="mxFile" type="file" accept=".csv,.json,text/csv,application/json" hidden>
+        </div>
+      </div>
+      <section class="mx-card mx-source">
+        <div class="mx-row">
+          <label for="mxInput">訊號來源</label><select id="mxInput"></select>
+          <div class="mx-actions">
+            <button id="mxCSV" class="plain">訊號 CSV</button>
+            <button id="mxJSON" class="plain">結果 JSON</button>
+          </div>
+        </div>
+        <p id="mxInfo" aria-live="polite"></p>
+        <div id="mxStrip"></div>
+      </section>
+      <div id="mxError" role="alert" hidden></div>
+      <div id="mxResult" hidden>
+        <dl id="mxStats"></dl>
+        <nav id="mxTabs" aria-label="分析主題">
+          <button data-view="shape">脈波形態</button>
+          <button data-view="fit">波形分解</button>
+          <button data-view="rates">取樣比較</button>
+          <button data-view="spectrum">諧波與呼吸</button>
+          <button data-view="ai">特徵與分群</button>
+          <button data-view="history">脈象與趨勢</button>
+        </nav>
+        <div id="mxContent"></div>
+      </div>
+      <details class="mx-card mx-notes">
+        <summary>資料來源、格式與限制</summary>
+        <p>內建前三筆各取前 60 秒，保留 125 Hz 的脈波與阻抗呼吸，各量化為 12 位元。參考值採監護器心率中位數與兩位標註者的平均呼吸次數。</p>
+        <p>Pimentel et al. · <a href="https://physionet.org/content/bidmc/1.0.0/" target="_blank" rel="noopener noreferrer">PhysioNet BIDMC 1.0.0</a> · DOI 10.13026/C2208R · <a href="https://opendatacommons.org/licenses/by/1-0/" target="_blank" rel="noopener noreferrer">ODC-By 1.0</a></p>
+        <p class="mx-license" translate="no">https://physionet.org/content/bidmc/1.0.0/ · https://opendatacommons.org/licenses/by/1-0/</p>
+        <p>支援指尖 JSON 或 10–120 秒的 CSV，取樣率 12–500 Hz。請用遞增時間與向上脈峰。可選第三欄輸入同步呼吸或按壓負載。</p>
+        <code>time_s,ppg[,resp]</code> · <code>time_s,pressure_mmhg[,load_kpa]</code>
+        <p>鏡頭訊號使用反向亮度。波形與導數受濾波、接觸壓力與幀率影響。結果僅供研究，無法診斷疾病、臟腑狀態或推算血管年齡。</p>
+      </details>
+    </section>
     <section id="harmonicsPage" hidden aria-labelledby="haTitle">
       <div class="heading">
         <div class="titleline"><h1 id="haTitle">王唯工諧波分析</h1><span class="mode" id="haSource"></span></div>
@@ -281,6 +330,7 @@
           <button id="haMeasure" class="btn primary"><i data-icon="print"></i>指尖量測</button>
         </div>
       </div>
+      <button id="haMethods" class="plain"><i data-icon="wave"></i>脈波方法比較<i data-icon="next"></i></button>
       <div id="haIntro"><i data-icon="info"></i><p id="haContext"></p></div>
       <div id="haError" class="panel" role="alert" hidden></div>
       <div id="haResult" hidden>
@@ -667,6 +717,7 @@
           <button id="labCamera" class="btn primary"><i data-icon="video"></i>開啟相機</button>
         </div>
       </div>
+      <button id="labMethods" class="plain"><i data-icon="wave"></i>脈波方法比較<i data-icon="next"></i></button>
       <button id="labHarmonics" class="plain"><i data-icon="harmonic"></i>王唯工諧波 · 整段分析<i data-icon="next"></i></button>
       <div id="labSite" class="site-bar"></div>
       <div id="labPending" role="status"></div>
@@ -756,6 +807,10 @@
       <h3>拍攝與限制</h3>
       <p>使用均勻的柔光，關閉美肌、濾鏡及閃光燈。不同照片的光源、曝光與白平衡會改變讀值。陰影也會使暗度增加，兩種指數都會受到多種色素影響。只適合同張照片內的相對比較，無法確定色素成分或診斷皮膚疾病。</p>
       <p>影像只在本機處理，範例為合成手掌。分析參考 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10535813/" target="_blank" rel="noopener noreferrer">RGB 光密度法</a>，本工具未經臨床驗證。</p>
+    </div>
+    <div class="scroll" id="methodsHelp" hidden>
+      <h3>脈波方法比較</h3>
+      <p>先用合成雙峰波查看完整標記，再切換到 BIDMC 或自己的指尖量測。每個分頁都沿用所選訊號。破折號表示資料不夠，並非零。</p>
     </div>
     <div class="scroll" id="harmonicsHelp" hidden>
       <h3>王唯工諧波分析</h3>

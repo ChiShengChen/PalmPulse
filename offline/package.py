@@ -1,4 +1,4 @@
-"""Build the standalone distribution using only generated test data."""
+"""Build the standalone distribution with synthetic tests and the attributed BIDMC excerpts."""
 import json
 import os
 from pathlib import Path
@@ -63,14 +63,18 @@ def main():
              "import {exampleCSV} from './dist/ppg.js';process.stdout.write(exampleCSV())"],
             cwd=ROOT)
         (samples / 'Synthetic-PPG.csv').write_bytes(ppg)
+        for source in ('BIDMC01', 'BIDMC02', 'BIDMC03', 'double', 'single'):
+            csv = subprocess.check_output(['node', 'offline/methods.mjs', source, '--csv'], cwd=ROOT)
+            (samples / (source+'.csv')).write_bytes(csv)
         with ZipFile(target, 'w', compression=ZIP_DEFLATED, compresslevel=9) as z:
             z.write(OUT/'PalmPulse-Offline.html','PalmPulse-Offline.html')
             z.write(ROOT/'offline/README.md','README.md')
             z.write(ROOT/'offline/README.en.md','README.en.md')
-            for filename in ('palmpulse.py','language.py','colour.py','signals.py','report.py','advanced.py','research.mjs','sync.mjs','harmonics.mjs','requirements.txt'):
+            for filename in ('palmpulse.py','language.py','colour.py','signals.py','report.py','advanced.py','research.mjs','sync.mjs','harmonics.mjs','methods.mjs','requirements.txt'):
                 z.write(ROOT/'offline'/filename,'offline/'+filename)
             z.writestr('dist/package.json','{"type":"module"}')
-            for name in ('en','i18n','csv','rppg','sites','sync','research','experience','harmonics','physio','sources','spatial','spectral','gains'):
+            for name in ('en','i18n','csv','rppg','sites','sync','research','experience','harmonics','physio','sources','spatial','spectral','gains',
+                         'atlas-data','atlas-bench','atlas','compare','contrast','embedding','methods','study'):
                 z.write(ROOT/'dist'/(name+'.js'),'dist/'+name+'.js')
             z.write(ROOT/'dist/palm.webp','dist/palm.webp')
             for file in sorted((ROOT/'research').iterdir()):

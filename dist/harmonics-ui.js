@@ -148,7 +148,9 @@ export function harmonicUI(getFinger,getVideo,measure){
     write('Fs',fmt(report.native_hz,1,' Hz'))
     select(order)
   }
-  function display(kind,r){
+  let original=null
+  function display(kind,r,text=null){
+    original=text
     request++
     source=kind;report=r
     write('Source',sourceNames[kind]+(r.channel?' · '+r.channel:''))
@@ -198,7 +200,7 @@ export function harmonicUI(getFinger,getVideo,measure){
       const input=await file.text()
       if(token!==request)return
       const r=readHarmonics(input)
-      display(r.kind==='pressure'?'pressure_csv':r.kind==='optical'?'fingertip_json':'file',r)
+      display(r.kind==='pressure'?'pressure_csv':r.kind==='optical'?'fingertip_json':'file',r,input)
     }catch{if(token===request)display('file',{reason:'format'})}
   }
   function save(csv){
@@ -224,5 +226,5 @@ export function harmonicUI(getFinger,getVideo,measure){
     slider.value=Math.round(((event.clientX-box.left)*420/box.width-6)/408*(report.beats.length-1))
     detail()
   }
-  return {open,importFile,clear}
+  return {open,importFile,clear,selection:()=>({source,original})}
 }

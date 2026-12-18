@@ -1,6 +1,20 @@
 [繁體中文](README.md) · **English**
 
-# PalmPulse 2.8 offline guide
+# PalmPulse 3.0 offline guide
+
+## Pulse methods
+
+From **Pulse video**, open **Pulse methods**. Review the synthetic double peak, then select BIDMC or a fingertip recording. Choose a fit or a harmonic to inspect it. CSV accepts `time_s,ppg`, `time_s,ppg,resp` and `time_s,pressure_mmhg` with optional third column `load_kpa`. Only manually saved summaries persist in browser history. No camera images are saved there.
+
+The samples folder contains 60 s excerpts of the first three records of [PhysioNet BIDMC 1.0.0](https://physionet.org/content/bidmc/1.0.0/) under [ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/). Each ends with a # attribution line. See [data and methods](research/DATA.md) for details. The PaPaGei-S Python adapter requires separate third-party weights.
+
+~~~sh
+node offline/methods.mjs BIDMC01 > result.json
+node offline/methods.mjs samples/double.csv > shape.json
+node offline/methods.mjs --benchmark
+~~~
+
+## Getting started
 
 Open **PalmPulse-Offline.html** in a current browser with JavaScript enabled. The file contains the app, both languages, the example image and the analysis worker. It needs no web server or network connection. If a file preview shows only text, download the file and open it in a browser. Some mobile file viewers and browsers restrict camera use. Import a recording when necessary.
 

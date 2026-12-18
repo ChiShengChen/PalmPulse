@@ -1,14 +1,33 @@
 [**立即使用 PalmPulse 線上版 ↗**](https://chishengchen.github.io/PalmPulse/) · [繁體中文介面](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant) · [**Open in English ↗**](https://chishengchen.github.io/PalmPulse/?lang=en) · [English README](README.en.md)
 
-[**王唯工諧波分析 ↗**](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#harmonics) · [**手機指尖量測 ↗**](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#finger) · [Fingertip pulse ↗](https://chishengchen.github.io/PalmPulse/?lang=en#finger)
+[**脈波方法比較與資料集 ↗**](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#methods) · [**王唯工諧波分析 ↗**](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#harmonics) · [**手機指尖量測 ↗**](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#finger) · [Fingertip pulse ↗](https://chishengchen.github.io/PalmPulse/?lang=en#finger)
 
 手機與電腦皆可使用，免安裝。影像只在你的瀏覽器內分析。
 
-# PalmPulse 2.8 · 指尖 PPG、多部位同步脈波與相對色差
+# PalmPulse 3.0 · 指尖 PPG、多部位同步脈波與相對色差
 
 在手機或桌機的瀏覽器中，從影片中指定的皮膚區域估計脈動主頻，同步比較原始影像、相對色度疊圖與五區合成波形。開啟相機即可即時查看兩處皮膚的泛紅和暗度波形，也可匯入單張照片或影片。單檔版在瀏覽器內運算，另提供 Python + OpenCV 批次版。兩版都在本機分析，不用上傳影像。
 
 **預設畫面為模擬範例。** 下方截圖來自實際執行的 App。手掌示範圖由 AI 生成，74 BPM、色彩分布和波形均為合成資料。開啟相機或匯入檔案後才會分析自己的影像。
+
+## 在同一段脈波上比較方法
+
+[開啟脈波方法比較](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#methods) 後，選「合成雙峰波」看完整的 O、S、N、D 與二階導數 a–e。換成 BIDMC01–03 或自己的量測，就能看到哪些特徵仍可辨識。切換分頁會保留同一份輸入，所有分析都能離線執行。PaPaGei-S 另需本機 Python 環境和自備權重。
+
+<img src="docs/PalmPulse-Methods.png" width="870" alt="合成雙峰波的形態標記、可用拍數及二階導數">
+
+| 分頁 | 比較內容 |
+| --- | --- |
+| 脈波形態 | 起點、收縮峰、切跡、舒張峰、半高寬、RI、選填身高的 SI、面積、APG 比值與拍間變化 |
+| 波形分解 | 以奇數拍擬合 Fourier、雙高斯、三高斯與三 Gamma 模型。點選模型，對照偶數拍與分量疊圖 |
+| 取樣比較 | 對原始訊號抗混疊後降採樣，對照 125、60、30、15 Hz 與完整 BIDMC 統計 |
+| 諧波與呼吸 | 王氏 Cₙ、WCV、相對相位、振幅比、能量、熵、雙相干與呼吸調變 |
+| 特徵與分群 | HHSA 與學習式 HHSA、RGB 的兩種 ICA、Haar 散射與對比學習近鄰、UMAP 和分群 |
+| 脈象與趨勢 | 傳統詞彙只供研究假說對照。按壓層級需有負載資料。可手動儲存、匯出或刪除本機摘要 |
+
+**完整資料實測**　53 筆紀錄共 424 段，125 Hz 有 396 段符合本頁品質條件，其中 341 段以五階 Fourier 的保留拍誤差最低。降至 30 Hz 時有 396 段可評估，逐紀錄等權的脈率 MAE 為 0.7425 BPM，上升時間相對原取樣率的 MAE 為 8.65 ms。這是監護器接觸式 PPG 的降採樣結果，未驗證手機準確度。下方舊版訊號分析另有獨立流程，納入條件與統計方式不同。
+
+**小型資料集**　取自 [PhysioNet BIDMC 1.0.0](https://physionet.org/content/bidmc/1.0.0/)，依 [ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/) 使用。前三筆各擷取 60 秒並量化為 12 位元，包含 PPG、阻抗呼吸與參考資訊，合計約 90 KiB。另有五種合成對照。[資料授權、計算定義與重現步驟](research/DATA.md)
 
 ## 手機指尖量測
 
