@@ -158,7 +158,7 @@ const reasons={
   unstable:'各區或不同時段的脈動不一致。請保持取樣部位穩定，避免忽明忽暗的光線。',
   light:'偵測到與背景同步的光線變化。請換用穩定、無閃爍的光源。'
 }
-export function analyze(frames,duration,withMap=true){
+export function analyze(frames,duration,withMap=true,autoCover=.059){
   const n=frames.length,start=frames[0]?.time||0,span=(frames.at(-1)?.time||0)-start
   const fs=span>0?(n-1)/span:0
   const target=frames[0]?.target||region()
@@ -169,7 +169,7 @@ export function analyze(frames,duration,withMap=true){
   if(mean(frames.map(f=>f.light))<15)return fail('dark')
   const {W,H}=frames[0],boxed=!!target.roi
   if(boxed&&frames.filter(f=>f.cover>=.97&&!Number.isFinite(f.bgLight)).length>n*.12)return fail('reference')
-  const good=frames.filter(f=>f.cover>=(boxed ? .15:.059)&&(f.cover<.97||boxed&&Number.isFinite(f.bgLight)))
+  const good=frames.filter(f=>f.cover>=(boxed ? .15:autoCover)&&(f.cover<.97||boxed&&Number.isFinite(f.bgLight)))
   if(good.length<n*.88)return fail('region')
   const jitter=frames.slice(1).map((f,i)=>Math.hypot((f.cx-frames[i].cx)/W,(f.cy-frames[i].cy)/H))
   const shift=good.map(f=>Math.hypot((f.cx-good[0].cx)/W,(f.cy-good[0].cy)/H))
