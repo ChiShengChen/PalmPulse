@@ -1,4 +1,4 @@
-"""Exercise 5.0 with generated signals only. Set PP_CHROMIUM and optionally PP_FIXTURES."""
+"""Exercise 6.0 with generated signals only. Set PP_CHROMIUM and optionally PP_FIXTURES."""
 import csv
 import io
 import json
@@ -127,7 +127,7 @@ def run(browser,url,en):
     n=int(p.input_value('#psBeat'))
     assert json.loads(read(p,'json'))['beat_index']==n
     svg=ElementTree.fromstring(read(p,'svg'))
-    assert 'PalmPulse 5.0' in ''.join(svg.itertext())
+    assert 'PalmPulse 6.0' in ''.join(svg.itertext())
     act(p,'models')
     check(p,en,'models')
     assert int(p.input_value('#psBeat'))==n
@@ -232,7 +232,7 @@ def run(browser,url,en):
             assert clip['source']=='video' and abs(clip['bpm']-74)<1,clip
     assert not errors,errors
     p.close()
-    print('5.0', 'offline' if url==URL else 'Pages','en' if en else 'zh-Hant','passed')
+    print('6.0', 'offline' if url==URL else 'Pages','en' if en else 'zh-Hant','passed')
 
 
 if __name__=='__main__':

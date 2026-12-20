@@ -1,5 +1,6 @@
 """Build the standalone distribution with synthetic tests and the attributed BIDMC excerpts."""
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -66,6 +67,29 @@ def main():
         for source in ('BIDMC01', 'BIDMC02', 'BIDMC03', 'double', 'single'):
             csv = subprocess.check_output(['node', 'offline/methods.mjs', source, '--csv'], cwd=ROOT)
             (samples / (source+'.csv')).write_bytes(csv)
+        # Synchronized, fully synthetic test vectors. Keep subjects and device codes fictitious.
+        linked = samples / 'Linked'
+        linked.mkdir()
+        subprocess.run(['node','--input-type=module','-e',"""
+import {writeFileSync} from 'node:fs'
+import {linkDemo,linkedEpoch,linkCSV,annotationCSV} from './dist/palm-link.js'
+const epoch=linkedEpoch(linkDemo(),null,1,'alpha',0,0,0)
+writeFileSync(process.argv[1],linkCSV(epoch))
+writeFileSync(process.argv[2],annotationCSV([{time:5,label:'DEMO A',duration:0.5}]))
+""",str(linked/'Simulated-EEG-Pulse-ECG.csv'),str(linked/'events.csv')],cwd=ROOT,check=True)
+        batch = samples / 'DeviceDemo'
+        batch.mkdir()
+        manifest = ['record,subject,device,offset_s']
+        for i, (person, device, bpm) in enumerate([('S1','A',72),('S1','B',72),('S2','A',84),('S3','B',90)]):
+            name = f'sim{i+1}'
+            manifest.append(f'{name},{person},{device},0')
+            def synthetic(t):
+                a = 2*math.pi*t*bpm/60
+                return math.sin(a)+.13*math.sin(2*a)+.02*math.cos(2*math.pi*t*(i+2.4))
+            raw = ''.join(f'{j/100:.2f},{synthetic(j/100):.7f}\n' for j in range(3000))
+            (batch/(name+'.csv')).write_text('time_s,ppg_demo\n'+raw)
+            (batch/(name+'.ref.csv')).write_text('time_s,bpm\n'+''.join(f'{j},{bpm}\n' for j in range(30)))
+        (batch/'manifest.csv').write_text('\n'.join(manifest)+'\n')
         with ZipFile(target, 'w', compression=ZIP_DEFLATED, compresslevel=9) as z:
             z.write(OUT/'PalmPulse-Offline.html','PalmPulse-Offline.html')
             z.write(ROOT/'offline/README.md','README.md')
@@ -77,7 +101,8 @@ def main():
                          'atlas-data','atlas-bench','atlas','compare','contrast','embedding','methods','study',
                          'encoder-spec','encoder-demo','probe-results','foundation','foundation-data','checks','validation','dynamics','signal-audit',
                          'verification','field-results','external-results','channel-features','window-review','rgb-results','reference-clips',
-                         'clip-review','studio-math','studio-spatial','studio-protocol','studio-evidence','ecg-audit'):
+                         'clip-review','studio-math','studio-spatial','studio-protocol','studio-evidence','ecg-audit',
+                         'palm-field','palm-math','palm-link','palm-policy','palm-audit'):
                 z.write(ROOT/'dist'/(name+'.js'),'dist/'+name+'.js')
             z.write(ROOT/'dist/palm.webp','dist/palm.webp')
             for file in sorted((ROOT/'research').iterdir()):

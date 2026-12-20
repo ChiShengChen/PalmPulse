@@ -11,12 +11,17 @@ import {referenceExample} from './verification.js'
 import {download,loadVideo,release,scan} from './media.js'
 import {clamp,analyze} from './rppg.js'
 
+import {fieldPanel} from './palm-area.js'
+import {manifest} from './palm-policy.js'
+import {createDesk} from './palm-desk.js'
+import {action} from './palm-plots.js'
+
 export const studioRoutes=['explore','analysis','research','records']
 const t=words,el=id=>document.getElementById(id)
 const key='palmpulse.methods.v1'
 const save=(file,body,type='application/json')=>download(new Blob([type==='application/json'?JSON.stringify(body,null,2):body],{type}),'PalmPulse-'+file)
 const names=()=>t(['量測','探索','分析','研究','我的紀錄'],['Measure','Explore','Analyze','Research','Records'])
-const sections=()=>[['models',t('AI 模型','Models')],['validation',t('公開驗證','Benchmarks')],['pair',t('同步驗證','Pair')],['experiment',t('實驗流程','Protocol')],['batch',t('批次比較','Batch')]]
+const sections=()=>[['models',t('AI 模型','Models')],['validation',t('公開驗證','Benchmarks')],['pair',t('同步驗證','Pair')],['experiment',t('實驗流程','Protocol')],['batch',t('批次比較','Batch')],['policy',t('門檻試算','Threshold lab')],['link',t('腦心連動','NeuroAtlas')]]
 const percent=(node,event)=>{
   const rect=node.getBoundingClientRect()
   return [clamp((event.clientX-rect.left)/rect.width,0,1),clamp((event.clientY-rect.top)/rect.height,0,1)]
@@ -38,7 +43,7 @@ function sourceBar(api,d){
 }
 export function makeStudio(api){
   const root=el('studioPage'),params=new URLSearchParams(location.search)
-  let map=null,raf=0,watch=null,version=0,clock=0
+  let map=null,area=null,raf=0,watch=null,version=0,clock=0
   const d={mode:'pulse',advanced:true,study:'models',beat:0,chart:'carpet',layout:'pca',yaw:-18,tilt:35,
     cut:14,ref:'target',side:'na',device:'phone_1',condition:'rest',days:30,filter:'all',saved:0,
     exp:newExperiment(),Offset:'0',Optical:'',Reference:'',BatchOffset:'0',take:null,reference:null,
@@ -49,9 +54,10 @@ export function makeStudio(api){
   const tabs=['psMeasure','goExplore','goAnalysis','goResearch','goRecords']
   const modes=['pulse',...studioRoutes]
   const go=mode=>{api.change(mode);window.scrollTo(0,0)}
+  const desk=createDesk(d,render,go,nearest,save,message,view)
   const visible=()=>studioRoutes.includes(d.mode)
   function assign(r,network=null){
-    ++version
+    ++version;desk.reset()
     if(r.id==='import')d.imported=r
     d.r=r;d.s=r.reason?null:study(r);d.m=d.s?.m;d.stats=beatData(r,d.m)
     Object.assign(d,{beat:0,ai:null,network,saved:0,confirm:false,reference:null,pair:null,Offset:'0',Optical:'',Reference:'',message:''})
@@ -102,30 +108,34 @@ export function makeStudio(api){
   function initMap(){
     if(map)return
     map=reviewMap(api.video(),api.palm,api.source())
+    area=map?fieldPanel(map,render,stopAnimation):null
     if(!map||map.r.simulation||!map.items.length)return
     const k=clamp(Math.floor(api.pos()/10),0,map.items.length-1)
     map.index=k;map.moment=clamp(api.pos(),10*k,10*k+9.95)
-    watch=()=>{if(d.mode==='explore'&&map)paintMap(map)}
+    watch=()=>{if(d.mode==='explore'&&map){paintMap(map);area?.mark()}}
     map.source.addEventListener('seeked',watch)
   }
   function render(keep=''){
     if(!visible())return
     cancelAnimationFrame(raf)
+    area?.pause()
     if(!d.r)choose(params.get('sample'))
     const title=names()[modes.indexOf(d.mode)]
     document.title='PalmPulse · '+title
     const research=d.mode==='research'
-    const signal=d.mode==='analysis'||d.mode==='records'||research&&['pair','models'].includes(d.study)
+    const signal=d.mode==='analysis'||d.mode==='records'||research&&['pair','models','link'].includes(d.study)
     let content
     if(d.mode==='explore'){
       initMap()
       content=mapMarkup(map,d.advanced)+(map&&!map.r.simulation?'<div class="ps-switch">'+btn('videoAnalysis',t('分析本片','Analyze clip'))+btn('videoPair',t('配對參考','Pair reference'))+'</div>':'')
+      if(area)content+='<div id="pcArea">'+area.build()+'</div>'
     }else if(d.mode==='analysis'){
       content=beatView(d)+'<div class="ps-switch">'+btn('models',t('AI 模型','Models'))+btn('methods',t('其他方法','Other methods'))+btn('records',t('個人基準','Baseline'))+'</div>'
     }else if(research){
-      content=d.study==='validation'?evidenceView(d):d.study==='models'?modelView(d):d.study==='experiment'?experimentView(d):pairingView(d,d.study==='batch')
+      content=d.study==='validation'?evidenceView(d):d.study==='models'?modelView(d):d.study==='experiment'?experimentView(d):['batch','pair'].includes(d.study)?pairingView(d,d.study==='batch'):''
     }else content=historyView(d)
-    const markup=`<div class="ps-title"><h1>${title}<small>5.0</small></h1><div>${signal&&d.stats?btn('json','JSON'):''}${btn('print',t('列印 / PDF','Print / PDF'))}</div></div>
+    if(d.mode!=='explore')content='<div id="pcDesk">'+desk.build(content)+'</div>'
+    const markup=`<div class="ps-title"><h1>${title}<small>6.0</small></h1><div>${signal&&d.stats?btn('json','JSON'):''}${signal&&d.stats?action('report',t('雙語報告','Bilingual report')):''}${btn('print',t('列印 / PDF','Print / PDF'))}</div></div>
       ${research?bar(sections(),d.study,'study'):''}${signal?sourceBar(api,d):''}
       <output id="psMsg" role="status">${safe(d.message)}</output>${content}
       <p class="ps-note ps-bottom">${t('研究與教學用途。運算在本機完成，請勿作為醫療判斷依據。','For research and education. Processed on this device. Not for medical decisions.')}</p>`
@@ -148,11 +158,12 @@ export function makeStudio(api){
         node=parent;fresh=sibling
       }
     }else root.replaceChildren(next)
-    if(d.mode==='explore')drawMap()
+    if(d.mode==='explore'){drawMap();area?.wire()}
+    else desk.wire()
     if(keep&&el(keep)?.type==='range')el(keep).focus({preventScroll:true})
   }
   function open(mode){
-    if(d.mode!==mode){stopAnimation();d.confirm=false;d.message='';d.reset=false;d.task?.abort()}
+    if(d.mode!==mode){stopAnimation();area?.pause();d.confirm=false;d.message='';d.reset=false;d.task?.abort()}
     d.mode=mode
     root.hidden=el('studioHelp').hidden=!visible()
     document.body.toggleAttribute('data-studio',visible())
@@ -188,7 +199,9 @@ export function makeStudio(api){
   }
   function message(e){
     const reason=e?.message||''
-    const options={plan:t('請檢查流程的名稱、秒數與總長。','Check stage names, seconds and duration.'),
+    const options={manifest:t('請核對 manifest.csv 的欄名、檔名、代碼與偏移量。','Check the manifest header, codes, file stems and offsets.'),
+      range:t('請選有效區段，峰與峰需至少相距 250 ms。','Select a valid region. Peaks must be 250 ms apart.'),
+      plan:t('請檢查流程的名稱、秒數與總長。','Check stage names, seconds and duration.'),
       storage:t('無法讀寫本機紀錄。請查看瀏覽器設定。','Local storage unavailable. Check browser settings.'),
       match:t('最多 40 份，參考檔案需有同名量測檔。','Up to 40 recordings. Match reference file names.'),
       duplicate:t('請移除重複的檔名。','Remove duplicate file names.'),
@@ -206,7 +219,11 @@ function pair(){
     d.pair={...run,id:d.r.id,offset:+d.Offset,scale:args.scale,reference:d.reference.name}
   }
   async function processBatch(list){
-    const items=matchFiles(list),target=api.target(),offset=+d.BatchOffset
+    const meta=list.filter(f=>f.name.toLowerCase()==='manifest.csv')
+    if(meta.length>1||meta[0]?.size>40000)throw Error('manifest')
+    const codes=meta.length?manifest(await meta[0].text()):null
+    const items=matchFiles(list.filter(f=>f!==meta[0])),target=api.target(),offset=+d.BatchOffset
+    if(codes&&(codes.size!==items.length||items.some(v=>!codes.has(v.id))))throw Error('manifest')
     if(!d.BatchOffset.trim()||Math.abs(offset)>3600||!Number.isFinite(offset))throw Error('offset')
     if(d.task)return
     d.runs=[];d.task=new AbortController()
@@ -217,15 +234,16 @@ function pair(){
         if(signal.aborted)break
         const status=(d.runs.length+1)+' / '+items.length+' · '+item.file.name
         progress(status);render()
+        const spec=codes?.get(item.id),lag=spec?.offset??offset
         let r
         try{
-          r=await runFile(item,signal,target,offset,(pos,total)=>progress(status+' · '+fmt(100*pos/total,0)+'%'),{loadVideo,release,scan})
+          r=await runFile(item,signal,target,lag,(pos,total)=>progress(status+' · '+fmt(100*pos/total,0)+'%'),{loadVideo,release,scan})
         }catch(e){
           if(signal.aborted)break
           const status=/^[a-z_]{1,28}$/.test(e.message)?e.message:'error'
           r={status,windows:[],source:'—'}
         }
-        if(!signal.aborted)d.runs.push({...r,id:item.id,offset})
+        if(!signal.aborted)d.runs.push({...r,id:item.id,offset:lag,...spec})
         await new Promise(resolve=>setTimeout(resolve,0))
       }
       progress((signal.aborted?t('已停止','Stopped'):t('已完成','Complete'))+' · '+d.runs.length+' / '+items.length)
@@ -334,7 +352,7 @@ function pair(){
       return save('figure.svg',exportFigure(svg,title,v+' · '+axes),'image/svg+xml')
     }else if(action==='json'){
       const {r,stats:s,m}=d
-      return save('analysis.json',{version:'5.0',id:r.id,kind:r.kind,source:r.attribution||null,fs:r.fs,origin_s:r.origin||0,approx:!!r.approx,bpm:m.bpm,
+      return save('analysis.json',{version:'6.0',id:r.id,kind:r.kind,source:r.attribution||null,fs:r.fs,origin_s:r.origin||0,approx:!!r.approx,bpm:m.bpm,
         beat_index:d.beat,beats:m.beats.map(b=>({ordinal:b.ordinal,start_s:b.start,duration_ms:b.ms,shape:Array.from(b.shape)})),
         pca:s.coord,umap:d.layout==='umap'?s.umap():null,harmonics_pct:s.power,
         autoencoder:d.ai?s.auto():null,models:d.ai||null})
@@ -342,6 +360,12 @@ function pair(){
     render()
   }
   root.onclick=event=>{
+    const b6=event.target.closest('[data-six]')
+    if(b6){
+      try{const args=b6.dataset.six.split(':');if(b6.closest('#pcArea'))area.click(...args);else desk.click(...args)}
+      catch(e){message(e)}
+      return
+    }
     const button=event.target.closest('[data-do]')
     if(button){try{execute(button)}catch(e){message(e);console.warn('PalmPulse',e.message)}return}
     const node=event.target.closest('#psSeekPlot,#psHand,#psMapPlot,#psFigure')
@@ -393,6 +417,7 @@ function pair(){
       if(id!=='psBatchOffset'&&d.pair){d.pair=null;render(id)}
       return
     }
+    if(id==='pcThreshold'||id==='pcPan'){desk.change(id,+value,true);return}
     const field={psBeat:'beat',psYaw:'yaw',psTilt:'tilt',psCut:'cut'}[id]
     if(field)d[field]=+value
     else if(id==='psMoment')map.moment=+value
@@ -402,6 +427,7 @@ function pair(){
   }
   root.onchange=e=>{
     const {id,value}=e.target
+    if(e.target.dataset.sixInput){try{desk.change(e.target.dataset.sixInput,value)}catch(e){message(e)}return}
     if(id==='psSignal')choose(value)
     else if(['psFilter','psCondition','psSide'].includes(id)){
       d[id.slice(2).toLowerCase()]=value
@@ -413,10 +439,11 @@ function pair(){
   window.addEventListener('palmpulse-language',()=>render())
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden)return
+    area?.pause()
     if(map?.play){stopAnimation();render()}
     d.task?.abort()
   })
-  window.addEventListener('pagehide',()=>{stopAnimation();d.task?.abort()})
+  window.addEventListener('pagehide',()=>{stopAnimation();area?.pause();d.task?.abort()})
   return {open,drop(filesList){
       const list=[...filesList]
       if(!list.length)return true
@@ -433,7 +460,7 @@ function pair(){
     newVideo(){
       stopAnimation()
       if(watch)map.source.removeEventListener('seeked',watch)
-      map=watch=null;d.take=null
+      area?.pause();area=map=watch=null;d.take=null
       if(!api.video().demo||d.r?.id==='video')choose(api.video().demo?'BIDMC01':'video')
       if(visible())render()
     },

@@ -1,8 +1,16 @@
 [繁體中文](README.md) · **English**
 
-# PalmPulse 5.0 offline guide
+# PalmPulse 6.0 offline guide
 
 Open `PalmPulse-Offline.html` to use all five tabs locally. Explore includes a 40 s simulated video example. Analyze and Research share a beat cursor. Import files, pair references in Research or opt in to saving summaries under Records. PaPaGei-S requires separately supplied weights for custom inputs. See the [workflow, benchmarks and limitations](research/STUDIO.md).
+
+## Try 6.0
+
+- In Explore, rotate the surface and drag from A to B. Guided capture needs browser camera support. Imported files can be processed offline.
+- In Analyze, drag individual peaks, exclude a segment, study event responses, compare sessions or save a favorite layout. Export a bilingual signal report.
+- In Research → NeuroAtlas, open `samples/Linked/Simulated-EEG-Pulse-ECG.csv` and import `events.csv` in the same folder.
+- In Research → Batch, select all nine files in `samples/DeviceDemo` together and inspect participant overlap and device holdouts. Both new examples use synthetic signals.
+- [Methods and evidence](research/FIELD.md) covers threshold trials, participant history, alignment and limitations. Noncontact palm accuracy remains unverified.
 
 [4.1 video review, ECG reference and RGB results](research/RGB.md)
 

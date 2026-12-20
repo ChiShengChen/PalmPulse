@@ -1,3 +1,4 @@
+import {alignment} from './palm-capture.js'
 import {extract} from './rppg.js'
 import {assessScene} from './studio-spatial.js'
 import {pixelBox,sceneReference} from './sites.js'
@@ -44,6 +45,7 @@ export function cameraCoach(video,target,start,active){
     const d=assessScene(history),en=label()
     const region=en?['Center','Upper left','Upper right','Lower left','Lower right']:['中央','左上','右上','左下','右下']
     line.textContent=hints[d.reason][en]+' · '+(en?'Skin ':'膚色 ')+Math.round(100*d.cover)+'%'+(d.best==null?'':' · '+(en?'Stable area ':'建議區域 ')+region[d.best])
+    alignment(frame,video,box,d)
     root.dataset.ready=String(d.reason==='ready')
     if(d.reason==='ready'&&auto.checked){stop();start()}
   }

@@ -1,7 +1,7 @@
 import {clipWindows,clipPair,clipCSV} from '../dist/clip-review.js'
 // Two independent test signals in one image. No human data or anatomical claims.
 import {strict as assert} from 'node:assert'
-import {spawnSync} from 'node:child_process'
+import {movieFixture,decodeFixture} from './video-fixture.mjs'
 import {writeFileSync} from 'node:fs'
 import {sites,region,pixelBox,sceneReference,siteFields} from '../dist/sites.js'
 import {extract,analyze} from '../dist/rppg.js'
@@ -20,30 +20,28 @@ assert.throws(()=>region('unknown'))
 assert.throws(()=>region('auto',[0,0,1,1]))
 assert.deepEqual(pixelBox(region('cheek',[.11,.12,.3,.51]),181,371),[20,45,54,189])
 const fps=24,N=15*fps,W=360,H=180,n=W*H*4
-const raw=Buffer.alloc(n*N)
 const pulses=[72,108]
-for(let i=0;i<N;i++){
-  const stim=pulses.map(rate=>Math.sin(2*Math.PI*rate*i/(60*fps)))
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-    const k=i*n+4*(y*W+x),left=x<180,dx=x%180-90,dy=y-90
-    const pulse=stim[left?0:1]
-    const active=dx*dx/75**2+dy*dy/69**2<1
-    const grain=((x*17+y*19)%13)-6
-    const v=grain+dx*.09+dy*.05
-    raw[k]=active?Math.round(190+v+pulse):60
-    raw[k+1]=active?Math.round(132+v+4*pulse):68
-    raw[k+2]=active?Math.round(110+v+1.3*pulse):80
-    raw[k+3]=255
+function* generate(){
+  for(let i=0;i<N;i++){
+    const raw=Buffer.alloc(n)
+    const stim=pulses.map(rate=>Math.sin(2*Math.PI*rate*i/(60*fps)))
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      const k=4*(y*W+x),left=x<180,dx=x%180-90,dy=y-90
+      const pulse=stim[left?0:1]
+      const active=dx*dx/75**2+dy*dy/69**2<1
+      const grain=((x*17+y*19)%13)-6
+      const v=grain+dx*.09+dy*.05
+      raw[k]=active?Math.round(190+v+pulse):60
+      raw[k+1]=active?Math.round(132+v+4*pulse):68
+      raw[k+2]=active?Math.round(110+v+1.3*pulse):80
+      raw[k+3]=255
+    }
+    yield raw
   }
 }
-function ffmpeg(args,input){
-  const p=spawnSync('ffmpeg',['-v','error','-threads','2',...args],{input,maxBuffer:128000000})
-  if(p.status!==0)throw Error(p.stderr.toString())
-  return p.stdout
-}
-const movie=ffmpeg(['-f','rawvideo','-pix_fmt','rgba','-s','360x180','-r','24','-i','-','-an','-vcodec','libx264','-threads','2','-crf','14','-pix_fmt','yuv420p','-movflags','frag_keyframe+empty_moov','-f','mp4','-'],raw)
+const movie=await movieFixture(W,H,fps,generate())
 if(process.env.PP_SITE_VIDEO)writeFileSync(process.env.PP_SITE_VIDEO,movie)
-const rgba=ffmpeg(['-i','-','-pix_fmt','rgba','-f','rawvideo','-'],movie)
+const rgba=await decodeFixture(movie,n*N)
 const frames=[[],[]],box=Buffer.alloc(180*180*4)
 for(let i=0;i<N;i++){
   const image=rgba.subarray(i*n,(i+1)*n),t=i/fps

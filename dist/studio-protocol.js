@@ -87,10 +87,10 @@ export async function runFile(item,signal,target,offset,progress,media){
   }finally{release(video)}
 }
 export function pairedCSV(runs){
-  const lines=['record,source,status,offset_s,clock_scale,start_s,end_s,gate,primary_bpm,review_bpm,reference_bpm,error_bpm,review_error_bpm']
+  const lines=['record,source,status,offset_s,clock_scale,start_s,end_s,gate,primary_bpm,review_bpm,reference_bpm,error_bpm,review_error_bpm,subject,device']
   for(const r of runs)for(const w of r.windows.length?r.windows:[{}]){
     const id=String(r.id).replace(/[\r\n]/g,' ').replace(/^\s*[=+@-]/,"'$&")
-    lines.push([id,r.source,r.status,r.offset,r.scale??1,w.start,w.end,w.status,w.bpm,w.reviewBpm,w.reference,w.delta,w.reviewDelta].map(csvField).join(','))
+    lines.push([id,r.source,r.status,r.offset,r.scale??1,w.start,w.end,w.status,w.bpm,w.reviewBpm,w.reference,w.delta,w.reviewDelta,r.subject,r.device].map(csvField).join(','))
   }
   return lines.join('\r\n')
 }

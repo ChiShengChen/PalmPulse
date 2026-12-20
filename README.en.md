@@ -2,11 +2,26 @@
 
 [**PaPaGei-S features and benchmark ↗**](https://chishengchen.github.io/PalmPulse/?lang=en&view=papagei#methods) · [**Pulse methods and datasets ↗**](https://chishengchen.github.io/PalmPulse/?lang=en#methods) · [**Wang pulse harmonics ↗**](https://chishengchen.github.io/PalmPulse/?lang=en#harmonics) · [**Measure a fingertip pulse ↗**](https://chishengchen.github.io/PalmPulse/?lang=en#finger) · [手機指尖量測 ↗](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#finger)
 
-# PalmPulse 5.0
+# PalmPulse 6.0
 
 Explore pulse waves in video, compare signals from multiple skin regions and follow relative redness and darkness over time. Use the camera, import a video or photo, or compare a contact PPG CSV with camera rPPG. The browser processes frames on your device. The standalone HTML and Python/OpenCV versions work offline.
 
 **The initial palm, waveform and 74 BPM value are simulated.** The palm illustration was generated with AI. Load a recording to analyze your own data. PalmPulse is a research and teaching tool without clinical validation.
+
+## New in 6.0
+
+[Palm field](https://chishengchen.github.io/PalmPulse/?lang=en#explore) · [Peak editor](https://chishengchen.github.io/PalmPulse/?lang=en&view=edit#analysis) · [Compare](https://chishengchen.github.io/PalmPulse/?lang=en&view=compare#analysis) · [Custom charts](https://chishengchen.github.io/PalmPulse/?lang=en&view=layout#analysis) · [Dynamics](https://chishengchen.github.io/PalmPulse/?lang=en&view=complex#analysis)
+
+[Protocols](https://chishengchen.github.io/PalmPulse/?lang=en&view=experiment#research) · [Event responses](https://chishengchen.github.io/PalmPulse/?lang=en&view=events#analysis) · [Threshold lab](https://chishengchen.github.io/PalmPulse/?lang=en&view=policy#research) · [NeuroAtlas](https://chishengchen.github.io/PalmPulse/?lang=en&view=link#research) · [Device validation](https://chishengchen.github.io/PalmPulse/?lang=en&view=batch#research) · [Personal history](https://chishengchen.github.io/PalmPulse/?lang=en#records)
+
+![16×16 simulated palm field, space-time plot and wavelet coherence](docs/PalmPulse-6-Field.en.jpg)
+
+1. **Measure** with framing feedback. Opt in to an adaptive stop after three stable checks, from 16 seconds up to the selected limit. Retakes stay separate.
+2. **Explore** a rotating surface, relative phase and optical motion. Drag from A to B to inspect local waveforms on a shared timeline. Contour tips are geometric estimates.
+3. **Analyze** individual peaks, omit noisy spans, compare recordings and save a favorite chart order. Download the current pulse analysis as a bilingual HTML report.
+4. **Research** supports event protocols, synchronized EEG and ECG, error costs, device holdouts and participant-level comparisons. The personal chart evaluates prior-only predictions.
+
+[Methods, input formats, denominators and reproduction](research/FIELD.md). The public contact recordings from BUT PPG and BIDMC cannot establish accuracy on noncontact palm video.
 
 ## Follow a region or a single beat
 

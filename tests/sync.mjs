@@ -1,5 +1,5 @@
 import {strict as assert} from 'node:assert'
-import {spawnSync} from 'node:child_process'
+import {movieFixture,decodeFixture} from './video-fixture.mjs'
 import {writeFileSync} from 'node:fs'
 import {region,sceneReference} from '../dist/sites.js'
 import {extract} from '../dist/rppg.js'
@@ -48,20 +48,15 @@ console.log('Synchronous timing, sign, overlap, 2–4 regions, weak/invalid sign
 
 // A fresh H.264 encode with three distinct textures, pulse waveforms and
 // known injected offsets. No recording or subject data is needed.
-function encode(args,input){
-  const proc=spawnSync('ffmpeg',['-v','error','-threads','2',...args],{input,maxBuffer:240000000})
-  if(proc.status!==0)throw Error(String(proc.stderr))
-  return proc.stdout
-}
-function generate(){
-  const data=Buffer.alloc(W*H*N*4)
+function* generate(){
   for(let i=0;i<N;i++){
+    const data=Buffer.alloc(W*H*4)
     const pulses=[0,2,3].map((d,j)=>{
       const t=(i-d)/fs,w=2*Math.PI*1.25*t
       return 1.18*Math.sin(w)+.18*Math.sin(2*w)+.04*Math.cos(9.1*t+j)
     })
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-      const j=Math.floor(x/180),dx=x%180-90,dy=y-90,q=(i*W*H+y*W+x)*4
+      const j=Math.floor(x/180),dx=x%180-90,dy=y-90,q=(y*W+x)*4
       const p=pulses[j],v=(((7*x+19*y)%17)-8)*.7+dx*.09+dy*.04
       const on=dx**2/(74-2*j)**2+dy**2/(65+2*j)**2<1
       data[q]=on?Math.round(184+5*j+v+p):52
@@ -69,12 +64,12 @@ function generate(){
       data[q+2]=on?Math.round(105+3*j+v+1.3*p):75
       data[q+3]=255
     }
+    yield data
   }
-  return encode(['-f','rawvideo','-pix_fmt','rgba','-s',W+'x'+H,'-r','30','-i','-','-an','-vcodec','libx264','-threads','2','-crf','14','-pix_fmt','yuv420p','-movflags','frag_keyframe+empty_moov','-f','mp4','-'],data)
 }
-const movie=generate()
+const movie=await movieFixture(W,H,fs,generate())
 if(process.env.PP_SYNC_VIDEO)writeFileSync(process.env.PP_SYNC_VIDEO,movie)
-const raw=encode(['-i','-','-pix_fmt','rgba','-f','rawvideo','-'],movie)
+const raw=await decodeFixture(movie,W*H*N*4)
 const groups=targets.map(()=>[]),px=Buffer.alloc(H*H*4)
 for(let i=0;i<N;i++){
   const img=raw.subarray(i*W*H*4,(i+1)*W*H*4)

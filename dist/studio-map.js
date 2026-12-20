@@ -12,7 +12,7 @@ const descriptions={
   unstable:['波形不穩','Unstable'],reference:['缺背景','No background'],flat:['弱訊號','Low signal'],dark:['過暗','Dark'],region:['取樣不足','Too little skin'],
   recording:['全片未通過','Clip rejected'],short:['片段不足','Short clip'],local:['局部不一致','Local mismatch']
 }
-const reason=key=>t(...(descriptions[key]||descriptions.unstable))
+export const reason=key=>t(...(descriptions[key]||descriptions.unstable))
 export function reviewMap(movie,palm,source){
   let r=movie
   if(movie.demo){

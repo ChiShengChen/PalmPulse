@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="methods.css">
   <link rel="stylesheet" href="workspace.css">
   <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="palm6.css">
   <link rel="manifest" href="app.webmanifest">
   <link rel="apple-touch-icon" href="pwa-192.png">
   <script type="module" src="app.js"></script>
@@ -59,6 +60,7 @@
       <button class="plain" id="fingerLoad">載入指尖資料</button>
     </aside>
     <div id="pulsePage">
+    <div id="pcHome" translate="no"></div>
     <div class="heading">
       <div class="titleline"><h1>多部位脈波</h1><span id="mode" class="mode"><b></b><span id="source">模擬範例</span></span></div>
       <div class="actions">
@@ -919,10 +921,12 @@
     <div class="dhead"><h2><i data-icon="video"></i><span id="captureTitle">拍攝脈波影片</span></h2><button data-close class="icon" aria-label="取消拍攝"><i data-icon="x"></i></button></div>
     <div class="cameraView">
       <video id="feed" playsinline muted autoplay></video>
+      <canvas id="pcOutline" width="600" height="440" aria-hidden="true" hidden></canvas>
       <div class="framing" id="framing" hidden></div>
       <span id="recordTime" hidden>00:00</span>
     </div>
     <div id="captureOptions" class="stream-strip"><button id="cameraSite" class="site-action"><i data-icon="focus"></i><span id="cameraSiteText">脈波選區</span></button><label>錄影上限<select id="captureLimit"><option value="30">30 秒</option><option value="90">90 秒</option><option value="360">6 分鐘</option></select></label><strong id="capturePulse">等待脈動</strong></div>
+    <div id="pcPanel" translate="no" hidden></div>
     <div id="coach" hidden><output></output><label><input type="checkbox">穩定後自動錄影</label></div>
     <button class="plain" id="psMark" hidden>標記事件</button>
     <p id="camText" role="status">正在開啟相機…</p>

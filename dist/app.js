@@ -1,3 +1,4 @@
+import {captureHome,beginGuidance,endGuidance,recordGuidance,recordProgress,finishedTake} from './palm-capture.js'
 import {makeStudio,studioRoutes} from './studio.js'
 import {cameraCoach} from './coach.js'
 import {clipInspector} from './clip-review.js'
@@ -254,7 +255,7 @@ function show(r,s){
   }
   $('speed').value='1'
   $('opacity').value=80;$('opacity').dispatchEvent(new Event('input'))
-  seek(r.demo?12:r.duration*.5);studio.newVideo()
+  seek(r.demo?12:r.duration*.5);studio.newVideo();captureHome(r)
 }
 function setWindow(value){
   span=value
@@ -361,7 +362,7 @@ async function importClip(file,recorded=null,requested=null){
     if(signal.aborted){release(v);return}
     lastClip={file,duration}
     video.remove();$('busy').close();action=null
-    show(r,video);studio.attachTake(!!recorded)
+    finishedTake(recorded);show(r,video);studio.attachTake(!!recorded)
     if(trimmed)tell('已分析影片前 6 分鐘。')
   }catch(err){
     if(v)release(v)
@@ -399,7 +400,7 @@ document.addEventListener('drop',e=>{
 // A camera stream only exists while the capture dialog is open.
 let stopCoach=()=>{}
 function stopStream(){
-  stopCoach();studio.recordStop()
+  stopCoach();endGuidance();studio.recordStop()
   camId++
   stream?.getTracks().forEach(t=>t.stop());stream=null
   $('feed').pause();$('feed').srcObject=null
@@ -463,6 +464,7 @@ async function prepareCamera(){
     if(pigmentMode)setText('camText','兩處皮膚一起入鏡。使用均勻的柔光，避開反光與陰影。')
     else{
       $('cameraSite').disabled=false;guideCamera()
+      beginGuidance(guideCamera)
       stopCoach=cameraCoach($('feed'),()=>cameraTarget,record,()=>id===camId&&!!stream&&!recording&&$('capture').open)
     }
     const devices=await navigator.mediaDevices.enumerateDevices().catch(()=>[])
@@ -489,9 +491,9 @@ function record(){
       if(rec!==recording)return
       recording=null;clearInterval(rec.timer);rec.sample.stop();stopStream()
       $('capture').close()
-      importClip(new Blob(rec.chunks,{type:writer.mimeType||mime}),{duration:rec.duration,frames:rec.sample.frames,target:rec.target})
+      importClip(new Blob(rec.chunks,{type:writer.mimeType||mime}),{duration:rec.duration,frames:rec.sample.frames,target:rec.target,retry:rec.retry})
     }
-    writer.start(1000);studio.recordStart()
+    writer.start(1000);studio.recordStart();recordGuidance(rec)
     $('cameraFinger').hidden=true
     $('record').classList.add('recording');$('flip').hidden=true;$('recordTime').hidden=false
     $('record').disabled=true;setText('recordTime','00:00');setText('recText','錄影中')
@@ -500,13 +502,14 @@ function record(){
       const t=(performance.now()-rec.start)/1000
       setText('recordTime',clock(t).slice(0,5)+' / '+clock(rec.limit).slice(0,5))
       if(t>=10.2){$('record').disabled=false;setText('recText','停止並分析');setText('camText','建議錄製 20–30 秒，維持取樣部位和光線穩定。')}
+      let feedback=null
       if(t>=rec.next){
         const list=rec.sample.frames
         const r=windowScore(list.filter(f=>f.time>=(list.at(-1)?.time||0)-12))
         setText('capturePulse',r.bpm?r.bpm+' BPM · SQI '+r.sqi:'訊號不足')
-        rec.next=t+2
+        feedback=r;rec.next=t+2
       }
-      if(t>=rec.limit)stopRecording()
+      if(recordProgress(rec,t,feedback))stopRecording()
     },120)
   }catch{cameraFailure('這部裝置不支援目前的錄影格式。')}
 }
@@ -636,6 +639,7 @@ document.addEventListener('visibilitychange',()=>{
   }
   pause()
 })
+window.addEventListener('palmpulse-language',()=>captureHome(result))
 show(demo,palm)
 palm.onload=()=>{if(result.demo)draw();studio.image()}
 palm.onerror=()=>tell('範例無法載入。仍可匯入影片。')

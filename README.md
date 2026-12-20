@@ -4,11 +4,26 @@
 
 手機與電腦皆可使用，免安裝。影像只在你的瀏覽器內分析。
 
-# PalmPulse 5.0 · 指尖 PPG、多部位同步脈波與相對色差
+# PalmPulse 6.0 · 指尖 PPG、多部位同步脈波與相對色差
 
 在手機或桌機的瀏覽器中，從影片中指定的皮膚區域估計脈動主頻，同步比較原始影像、相對色度疊圖與五區合成波形。開啟相機即可即時查看兩處皮膚的泛紅和暗度波形，也可匯入單張照片或影片。單檔版在瀏覽器內運算，另提供 Python + OpenCV 批次版。兩版都在本機分析，不用上傳影像。
 
 **預設畫面為模擬範例。** 下方截圖來自實際執行的 App。手掌示範圖由 AI 生成，74 BPM、色彩分布和波形均為合成資料。開啟相機或匯入檔案後才會分析自己的影像。
+
+## 6.0 操作入口
+
+[掌面與時空圖](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#explore) · [峰值校閱](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=edit#analysis) · [雙訊號](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=compare#analysis) · [自訂圖表](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=layout#analysis) · [複雜度](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=complex#analysis)
+
+[實驗流程](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=experiment#research) · [事件反應](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=events#analysis) · [門檻試算](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=policy#research) · [腦心連動](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=link#research) · [跨裝置驗證](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=batch#research) · [個人紀錄](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#records)
+
+![PalmPulse 6.0 合成掌面上的 16×16 網格、路徑和小波相干](docs/PalmPulse-6-Field.jpg)
+
+1. **拍攝**　選「智慧拍攝」，保持一圈背景。可開啟「穩定即停」，最快 16 秒，未達標會繼續到所選上限。分段重拍保留為獨立量測。
+2. **探索**　拖曳 3D 表面改變視角，在右側掌面從 A 拉到 B。同步回放、原圖、平均波形與時空圖共用時間軸。光流表示影像位移，輪廓尖點是幾何估計。
+3. **分析**　校閱、補峰、排除雜訊，或把兩次量測並排。自訂波形排列與秒數，可儲存偏好。點「雙語報告」產生含圖表的單檔 HTML。
+4. **研究**　測試不同拒判門檻與誤差代價，對照同步 EEG、ECG、PPG，或用 manifest.csv 檢查不同受試者與裝置。個人管制圖以每次量測之前的紀錄回測。
+
+[方法、批次格式、實測分母與重跑步驟](research/FIELD.md) · 公開驗證使用接觸式 BUT PPG 與 BIDMC。非接觸真人掌面精度尚未確立。
 
 ## 從手掌分區追到單一心搏
 
