@@ -76,7 +76,8 @@ def main():
             for name in ('en','i18n','csv','rppg','sites','sync','research','experience','harmonics','physio','sources','spatial','spectral','gains',
                          'atlas-data','atlas-bench','atlas','compare','contrast','embedding','methods','study',
                          'encoder-spec','encoder-demo','probe-results','foundation','foundation-data','checks','validation','dynamics','signal-audit',
-                         'verification','field-results','external-results','channel-features','window-review','rgb-results','reference-clips'):
+                         'verification','field-results','external-results','channel-features','window-review','rgb-results','reference-clips',
+                         'clip-review','studio-math','studio-spatial','studio-protocol','studio-evidence','ecg-audit'):
                 z.write(ROOT/'dist'/(name+'.js'),'dist/'+name+'.js')
             z.write(ROOT/'dist/palm.webp','dist/palm.webp')
             for file in sorted((ROOT/'research').iterdir()):

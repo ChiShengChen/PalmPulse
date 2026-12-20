@@ -4,11 +4,23 @@
 
 手機與電腦皆可使用，免安裝。影像只在你的瀏覽器內分析。
 
-# PalmPulse 4.1 · 指尖 PPG、多部位同步脈波與相對色差
+# PalmPulse 5.0 · 指尖 PPG、多部位同步脈波與相對色差
 
 在手機或桌機的瀏覽器中，從影片中指定的皮膚區域估計脈動主頻，同步比較原始影像、相對色度疊圖與五區合成波形。開啟相機即可即時查看兩處皮膚的泛紅和暗度波形，也可匯入單張照片或影片。單檔版在瀏覽器內運算，另提供 Python + OpenCV 批次版。兩版都在本機分析，不用上傳影像。
 
 **預設畫面為模擬範例。** 下方截圖來自實際執行的 App。手掌示範圖由 AI 生成，74 BPM、色彩分布和波形均為合成資料。開啟相機或匯入檔案後才會分析自己的影像。
+
+## 從手掌分區追到單一心搏
+
+[五區地圖](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#explore) · [逐拍瀑布圖](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=waterfall#analysis) · [AI 模型](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&sample=BUT-finger-0#research) · [公開驗證](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=validation#research) · [實驗流程](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=experiment#research) · [個人基準](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#records)
+
+![PalmPulse 5.0 模擬手掌分區與局部波形](docs/PalmPulse-5-Map.jpg)
+
+先在「探索」點選 10–20 秒的左上區，再看 20–30 秒。第一段只有局部不一致，第二段則是全畫面亮度干擾。可比較背景、分區波形、相位和移除單區後的估計。用相機實測時，預覽會提示曝光、取樣範圍和位移。穩定後自動錄影預設關閉。
+
+「分析」與「研究」共用選取的心搏，可對照熱圖、瀑布圖、PCA / UMAP、諧波、相位和相似矩陣。研究頁可比對神經 HHSA、神經 ICA、自編碼器與 PaPaGei-S，亦可設計計時流程、標記事件、批次配對參考資料和匯出 SVG、PDF、CSV 或 JSON。「我的紀錄」可按裝置、左右手和情境檢查 7、30、90 天內的波形變化。
+
+**公開資料的驗證範圍**　在 BIDMC 的 424 分鐘監視器訊號中，逐拍法和頻譜複核各自通過 2,280 與 1,908 窗。只比較共同通過的 1,898 窗時，平均絕對誤差分別為 0.396 和 0.453 BPM。BUT 的手機接觸式 RGB 複核在 0.70 門檻僅通過 95 / 1,176 窗。兩組結果都不能推算非接觸手掌影片的準確度。[實驗設定、資料授權和重現步驟](research/STUDIO.md)
 
 ## 逐段找出手掌影片中可用的脈波
 

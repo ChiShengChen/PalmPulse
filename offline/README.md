@@ -1,6 +1,8 @@
 **繁體中文** · [English](README.en.md)
 
-# PalmPulse 4.1 · 單機判讀
+# PalmPulse 5.0 · 單機判讀
+
+開啟 `PalmPulse-Offline.html`，五個主要分頁可直接離線使用。「探索」有 40 秒模擬分區示範，「分析」和「研究」共用選定心搏。可匯入影片或波形，在「研究」批次配對參考檔案，亦可在「我的紀錄」自願儲存摘要。PaPaGei-S 處理自有資料需另備作者權重。[操作、公開驗證與限制](research/STUDIO.md)
 
 [4.1 手掌影片分段、心電標記與 RGB 複核實測](research/RGB.md)
 

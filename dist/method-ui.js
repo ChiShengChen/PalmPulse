@@ -288,7 +288,8 @@ export function methodUI(finger,video,measure){
     else{input.value=id;render()}
   }
   function clear(key){
-    if(id!==key)return
+    if(imported?.id===key)imported=null
+    if(id!==key&&current?.id!==key)return
     id='';s=null;current=null;height='';request++
     model.reset(null)
     ws.reset(null,null);get('Report').disabled=true
@@ -348,5 +349,5 @@ export function methodUI(finger,video,measure){
     if(s&&!s.reason)saveFile('Methods-'+id,{...report(current,s,+height),foundation:model.result(),referenceCheck:ws.reference(),context:ws.contextRead()})
   }
   get('CSV').onclick=()=>{if(current?.x)saveFile('Signal-'+id,signalCSV(current))}
-  return {open,clear,select,pause:model.pause,importFile,loadText,showExample:key=>{options();show(key)},preferVideo:()=>{prefer=true}}
+  return {currentRecord:()=>current,network:()=>model.result(),useRecord:r=>{imported=r;options();show("import")},open,clear,select,pause:model.pause,importFile,loadText,showExample:key=>{options();show(key)},preferVideo:()=>{prefer=true}}
 }

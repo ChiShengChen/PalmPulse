@@ -1,3 +1,5 @@
+import {makeStudio,studioRoutes} from './studio.js'
+import {cameraCoach} from './coach.js'
 import {clipInspector} from './clip-review.js'
 import {setupLanguage,translate} from './i18n.js'
 import {harmonicUI} from './harmonics-ui.js'
@@ -59,6 +61,7 @@ function useFinger(mode){
 }
 const finger=fingerUI(useFinger,record=>{
   pendingFinger.clear()
+  studio?.fingerChanged(record)
   if(record){
     for(const mode of ['live','pigment','sync','lab','ppg','harmonics','methods'])pendingFinger.add(mode)
     setText('fingerSummary',Math.round(record.seconds)+' s · '+(record.bpm?record.bpm+' BPM · '+record.channel:'僅色彩資料'))
@@ -93,6 +96,7 @@ $('labReset').onclick=()=>{
 }
 $('goLab').onclick=()=>changeView('lab')
 const methods=methodUI(finger.snapshot,()=>result,()=>$('goFinger').click())
+const studio=makeStudio({palm,video:()=>result,source:()=>source,finger:finger.snapshot,methods,change:changeView,seek,pos:()=>pos,target:bars.get})
 function openMethods(r){
   if(r?.source==='fingertip')pendingFinger.add('methods')
   else if(r&&!r.demo){pendingFinger.delete('methods');methods.preferVideo()}
@@ -117,7 +121,7 @@ $('haMethods').onclick=()=>{
   openMethods(chosen.source==='fingertip'?finger.snapshot():chosen.source==='video'?result:null)
 }
 const titles={methods:'脈波方法比較',harmonics:'王唯工諧波分析',pulse:'多部位脈波',finger:'指尖量測',sync:'同步比較',ppg:'PPG 波形比較',lab:'生醫訊號分析',live:'即時紅黑色素',pigment:'紅黑色素分析'}
-const currentMode=()=>Object.hasOwn(titles,location.hash.slice(1))?location.hash.slice(1):'pulse'
+const currentMode=()=>Object.hasOwn(titles,location.hash.slice(1))||studioRoutes.includes(location.hash.slice(1))?location.hash.slice(1):'pulse'
 function setMode(mode){
   pause()
   const live=mode==='live'
@@ -130,6 +134,8 @@ function setMode(mode){
     $('go'+id[0].toUpperCase()+id.slice(1)).setAttribute('aria-pressed',String(mode===id||(mode==='finger'||mode==='harmonics'||mode==='methods')&&id==='pulse'))
     $(id+'Page').hidden=$(id+'Help').hidden=mode!==id
   }
+  studio.open(mode)
+  if(studioRoutes.includes(mode)){$('fingerLink').hidden=true;setText('dropText','放開以匯入資料');return}
   setText('dropText',mode==='methods'?'放開以匯入指尖 JSON 或波形 CSV':mode==='harmonics'?'放開以匯入指尖 JSON 或壓力 CSV':mode==='ppg'?'放開以匯入 PPG CSV 或影片':pigmentMode?'放開以匯入照片':'放開以匯入影片')
   document.title='PalmPulse · '+titles[mode]
   const contact=pendingFinger.delete(mode)?finger.snapshot():null
@@ -248,7 +254,7 @@ function show(r,s){
   }
   $('speed').value='1'
   $('opacity').value=80;$('opacity').dispatchEvent(new Event('input'))
-  seek(r.demo?12:r.duration*.5)
+  seek(r.demo?12:r.duration*.5);studio.newVideo()
 }
 function setWindow(value){
   span=value
@@ -355,7 +361,7 @@ async function importClip(file,recorded=null,requested=null){
     if(signal.aborted){release(v);return}
     lastClip={file,duration}
     video.remove();$('busy').close();action=null
-    show(r,video)
+    show(r,video);studio.attachTake(!!recorded)
     if(trimmed)tell('已分析影片前 6 分鐘。')
   }catch(err){
     if(v)release(v)
@@ -383,6 +389,7 @@ document.addEventListener('drop',e=>{
   e.preventDefault();enter=0;$('drop').hidden=true
   if(!$('fingerPage').hidden)return
   const file=e.dataTransfer.files[0]
+  if(!dialog()&&!$('studioPage').hidden&&studio.drop(e.dataTransfer.files))return
   if(!dialog()&&!$('methodsPage').hidden)return methods.importFile(file)
   if(!dialog()&&!$('harmonicsPage').hidden)return harmonic.importFile(file)
   if(!dialog()&&!$('ppgPage').hidden&&/\.csv$/i.test(file?.name))return ppg.importCSV(file)
@@ -390,7 +397,9 @@ document.addEventListener('drop',e=>{
 })
 
 // A camera stream only exists while the capture dialog is open.
+let stopCoach=()=>{}
 function stopStream(){
+  stopCoach();studio.recordStop()
   camId++
   stream?.getTracks().forEach(t=>t.stop());stream=null
   $('feed').pause();$('feed').srcObject=null
@@ -452,7 +461,10 @@ async function prepareCamera(){
     if(id!==camId)return
     $('framing').hidden=pigmentMode;$('record').hidden=false
     if(pigmentMode)setText('camText','兩處皮膚一起入鏡。使用均勻的柔光，避開反光與陰影。')
-    else{$('cameraSite').disabled=false;guideCamera()}
+    else{
+      $('cameraSite').disabled=false;guideCamera()
+      stopCoach=cameraCoach($('feed'),()=>cameraTarget,record,()=>id===camId&&!!stream&&!recording&&$('capture').open)
+    }
     const devices=await navigator.mediaDevices.enumerateDevices().catch(()=>[])
     if(camId===id&&!recording)$('flip').hidden=devices.filter(d=>d.kind==='videoinput').length<2
   }catch(err){
@@ -465,6 +477,7 @@ function record(){
   try{
     const [,,w,h]=pixelBox(cameraTarget,$('feed').videoWidth,$('feed').videoHeight)
     if(cameraTarget.roi&&Math.min(w,h)<32){setText('camText','選區太小，請點「調整」放大取樣範圍。');return}
+    stopCoach()
     const writer=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000})
     const rec={writer,target:cameraTarget,sample:sampler($('feed'),true,false,cameraTarget),chunks:[],start:performance.now()}
     rec.limit=Number($('captureLimit').value);rec.next=12
@@ -478,7 +491,7 @@ function record(){
       $('capture').close()
       importClip(new Blob(rec.chunks,{type:writer.mimeType||mime}),{duration:rec.duration,frames:rec.sample.frames,target:rec.target})
     }
-    writer.start(1000)
+    writer.start(1000);studio.recordStart()
     $('cameraFinger').hidden=true
     $('record').classList.add('recording');$('flip').hidden=true;$('recordTime').hidden=false
     $('record').disabled=true;setText('recordTime','00:00');setText('recText','錄影中')
@@ -624,7 +637,7 @@ document.addEventListener('visibilitychange',()=>{
   pause()
 })
 show(demo,palm)
-palm.onload=()=>{if(result.demo)draw()}
+palm.onload=()=>{if(result.demo)draw();studio.image()}
 palm.onerror=()=>tell('範例無法載入。仍可匯入影片。')
 palm.src='palm.webp'
 

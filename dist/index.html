@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="harmonics.css">
   <link rel="stylesheet" href="methods.css">
   <link rel="stylesheet" href="workspace.css">
+  <link rel="stylesheet" href="studio.css">
   <link rel="manifest" href="app.webmanifest">
   <link rel="apple-touch-icon" href="pwa-192.png">
   <script type="module" src="app.js"></script>
@@ -46,7 +47,12 @@
       </div>
     </div>
   </header>
+  <nav class="wrap ps-nav" aria-label="工作區">
+    <div class="ps-sections"><button id="psMeasure" aria-pressed="true">量測</button><button id="goExplore" aria-pressed="false">探索</button><button id="goAnalysis" aria-pressed="false">分析</button><button id="goResearch" aria-pressed="false">研究</button><button id="goRecords" aria-pressed="false">我的紀錄</button></div>
+    <div class="ps-level"><button id="psSimple" aria-pressed="false">精簡</button><button id="psAdvanced" aria-pressed="true">進階</button></div>
+  </nav>
   <main class="wrap">
+    <div id="studioPage" translate="no" hidden></div>
     <aside class="fg-link" id="fingerLink" hidden>
       <button class="plain" id="fingerReturn"><i data-icon="back"></i>指尖結果</button>
       <span id="fingerSummary"></span>
@@ -140,6 +146,7 @@
         <button id="export" class="plain"><i data-icon="download"></i>匯出</button>
       </div>
     </section>
+    <button class="plain ps-link" id="psFromPulse">開啟分區圖</button>
     <details class="mx-card" id="clipReview" hidden>
       <summary>影片分段檢查 · 每十秒</summary>
       <p>點選區間，回到該段影片中點。這裡使用五區 POS，整段未通過時保留原因並隱藏所有脈率。</p>
@@ -243,6 +250,7 @@
             </dl>
           </div>
           <div id="fingerAudit" hidden></div>
+          <button class="plain" id="psFromFinger">逐拍圖表</button>
           <button class="plain" id="fingerReview" hidden>查看 RGB 分段複核 →</button>
           <div class="fg-readings" id="fingerQuick" hidden>
             <span id="fingerRaw"></span><span id="fingerIndex"></span>
@@ -323,6 +331,7 @@
       <div id="mxError" role="alert" hidden></div>
       <div id="mxResult" hidden>
         <dl id="mxStats"></dl>
+        <button class="plain" id="psFromMethods">帶到逐拍圖表</button>
         <nav id="mxTabs" aria-label="分析主題">
           <button data-view="shape">脈波形態</button>
           <button data-view="fit">波形分解</button>
@@ -799,6 +808,7 @@
   </dialog>
   <dialog id="helpbox" class="modal">
     <div class="dhead"><h2><i data-icon="help"></i>使用說明</h2><button class="icon" data-close aria-label="關閉"><i data-icon="x"></i></button></div>
+    <div class="scroll" id="studioHelp" hidden><h3>量測與研究</h3><p>在探索中點選區域與時間窗。在分析與研究中共用訊號和逐拍游標。個人紀錄只保存在這部裝置。</p></div>
     <div class="scroll" id="ppgHelp" hidden>
       <h3>心電圖與光學脈波</h3>
       <p>上軌顯示心電圖的 P、Q、R、S、T，下軌顯示光學脈波的 O、S、N、D。點選字母或區間即可查看說明。兩軌都使用合成資料，與匯入的影片或 CSV 無關。</p>
@@ -913,6 +923,8 @@
       <span id="recordTime" hidden>00:00</span>
     </div>
     <div id="captureOptions" class="stream-strip"><button id="cameraSite" class="site-action"><i data-icon="focus"></i><span id="cameraSiteText">脈波選區</span></button><label>錄影上限<select id="captureLimit"><option value="30">30 秒</option><option value="90">90 秒</option><option value="360">6 分鐘</option></select></label><strong id="capturePulse">等待脈動</strong></div>
+    <div id="coach" hidden><output></output><label><input type="checkbox">穩定後自動錄影</label></div>
+    <button class="plain" id="psMark" hidden>標記事件</button>
     <p id="camText" role="status">正在開啟相機…</p>
     <button id="cameraFinger" class="plain" hidden><i data-icon="bolt"></i>改用指尖量測</button>
     <div class="dialogActions">

@@ -1,6 +1,8 @@
 [繁體中文](README.md) · **English**
 
-# PalmPulse 4.1 offline guide
+# PalmPulse 5.0 offline guide
+
+Open `PalmPulse-Offline.html` to use all five tabs locally. Explore includes a 40 s simulated video example. Analyze and Research share a beat cursor. Import files, pair references in Research or opt in to saving summaries under Records. PaPaGei-S requires separately supplied weights for custom inputs. See the [workflow, benchmarks and limitations](research/STUDIO.md).
 
 [4.1 video review, ECG reference and RGB results](research/RGB.md)
 

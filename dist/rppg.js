@@ -42,7 +42,7 @@ export function extract(data,w,h,time){
     const s=n/(1+4*(sq((sx/n+.5)/W-.5)+sq((sy/n+.5)/H-.55)))
     if(s>score){sum=n;region=queue;cx=sx/n;cy=sy/n;score=s}
   }
-  const zones=new Float32Array(15),weights=new Uint32Array(5)
+  const zones=new Float32Array(15),weights=new Uint32Array(5),zoneIndex=new Uint8Array(L)
   const green=new Uint16Array(L),map=new Float32Array(L).fill(NaN),mask=new Uint8Array(L)
   const radius=Math.sqrt(sum/25)*.18
   let bgR=0,bgG=0,bgB=0,bgCount=0
@@ -55,6 +55,7 @@ export function extract(data,w,h,time){
     // Exclude mixed edge blocks. Five disjoint regions move with the centroid.
     if(c<22)continue
     const z=dx*dx+dy*dy<radius*radius?0:1+(dx>0?1:0)+(dy>0?2:0)
+    zoneIndex[i]=z+1
     weights[z]+=c
     for(let m=0;m<3;m++)zones[3*z+m]+=sums[k+m]
   }
@@ -66,7 +67,7 @@ export function extract(data,w,h,time){
       bgR+=data[k];bgG+=data[k+1];bgB+=data[k+2];bgCount++
     }
   }
-  return {time,W,H,cx,cy,cover:sum/(w*h),light:light/(w*h),zones,weights,mask,map,green,
+  return {time,W,H,cx,cy,cover:sum/(w*h),light:light/(w*h),zones,weights,mask,map,green,zoneIndex,
     bg:bgCount>L*.06&&bgR>0&&bgB>0?Math.log(2*bgG/(bgR+bgB)):NaN,
     // Brightness of the same reference. Chroma alone misses flicker that dims
     // all three channels together.

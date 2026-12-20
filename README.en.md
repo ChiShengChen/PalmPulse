@@ -2,11 +2,23 @@
 
 [**PaPaGei-S features and benchmark ↗**](https://chishengchen.github.io/PalmPulse/?lang=en&view=papagei#methods) · [**Pulse methods and datasets ↗**](https://chishengchen.github.io/PalmPulse/?lang=en#methods) · [**Wang pulse harmonics ↗**](https://chishengchen.github.io/PalmPulse/?lang=en#harmonics) · [**Measure a fingertip pulse ↗**](https://chishengchen.github.io/PalmPulse/?lang=en#finger) · [手機指尖量測 ↗](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#finger)
 
-# PalmPulse 4.1
+# PalmPulse 5.0
 
 Explore pulse waves in video, compare signals from multiple skin regions and follow relative redness and darkness over time. Use the camera, import a video or photo, or compare a contact PPG CSV with camera rPPG. The browser processes frames on your device. The standalone HTML and Python/OpenCV versions work offline.
 
 **The initial palm, waveform and 74 BPM value are simulated.** The palm illustration was generated with AI. Load a recording to analyze your own data. PalmPulse is a research and teaching tool without clinical validation.
+
+## Follow a region or a single beat
+
+[Region map](https://chishengchen.github.io/PalmPulse/?lang=en#explore) · [Waterfall](https://chishengchen.github.io/PalmPulse/?lang=en&view=waterfall#analysis) · [Models](https://chishengchen.github.io/PalmPulse/?lang=en&sample=BUT-finger-0#research) · [Benchmarks](https://chishengchen.github.io/PalmPulse/?lang=en&view=validation#research) · [Protocol](https://chishengchen.github.io/PalmPulse/?lang=en&view=experiment#research) · [Personal template](https://chishengchen.github.io/PalmPulse/?lang=en#records)
+
+![Simulated regions and synchronized local waveforms](docs/PalmPulse-5-Map.en.jpg)
+
+In Explore, select the upper left region at 10–20 seconds and compare it with 20–30 seconds. The first interval contains a local disturbance. In the second interval, illumination changes throughout the frame. Check the background, phase and the result of omitting one region. The camera preview checks exposure, coverage and motion. Automatic recording requires opt-in.
+
+Analyze and Research share a beat cursor across the carpet, waterfall, PCA / UMAP, harmonics, Hilbert orbit and similarity matrix. Compare Neural HHSA, Neural ICA, an autoencoder and PaPaGei-S. Set up timed stages, mark events, pair batches with references and export SVG, PDF, CSV or JSON. Records compares templates over 7, 30 or 90 days by device, side and condition.
+
+**Scope of validation.** In 424 minutes of BIDMC monitor signals, beat timing retained 2,280 windows and the spectral review retained 1,908. Restricting the comparison to the same 1,898 windows yielded MAE of 0.396 and 0.453 BPM respectively. On the BUT contact phone recordings, the RGB review retained only 95 of 1,176 windows at the 0.70 cutoff. Neither result estimates accuracy for remote palm video. See the [protocol, attribution and reproduction steps](research/STUDIO.md).
 
 ## Inspect ten seconds at a time
 

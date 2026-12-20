@@ -1,0 +1,2 @@
+// Pimentel et al., BIDMC 1.0.0, ODC-By. Data and limitations in research/STUDIO.md.
+export const ecgAudit={"records":53,"minutes":424,"invalid":0,"withoutPairs":28,"total":2544,"eligible":2537,"beat":{"n":2280,"mae":0.7243624984604529,"bias":-0.19298818335685194,"within5":2242,"records":53,"macroMAE":0.8716414818120344},"spectral":{"n":1908,"mae":0.45298916049757976,"bias":-0.023653202394547792,"within5":1906,"records":52,"macroMAE":0.5091900541304459},"shared":{"n":1898,"mae":[0.395541879759942,0.45258990092488083]}}

@@ -103,7 +103,7 @@ export function parseRecording(text){
   if(credit)lines.pop()
   const scale=header.startsWith('time_ms')?.001:1
   const rows=lines.map(s=>s.split(',').map((v,i)=>v.trim()?Number(v)*(i?1:scale):NaN))
-  return fromRows(rows,{id:'import',kind:header.includes('pressure')?'pressure':'ppg',attribution:credit,
+  return fromRows(rows,{id:'import',kind:header.includes('pressure')?'pressure':'ppg',attribution:credit,synthetic:header.includes('ppg_demo'),
     extra:header.endsWith(',resp')?'resp':header.endsWith('load_kpa')?'load':null})
 }
 export function signalCSV(r){
