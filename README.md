@@ -1,4 +1,4 @@
-# PalmPulse 6.0
+# PalmPulse 7.0
 
 [**開啟線上版 ↗**](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant) · [English](README.en.md) · [完整操作指南](docs/guide.md) · [離線使用](#在本機執行) · [研究方法](research/FIELD.md)
 
@@ -31,6 +31,29 @@ PalmPulse 從手掌影片的細微色彩變化估計脈率（rPPG）。點選掌
 | 檢查演算法 | 載入 [BIDMC 配對範例](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=quality&sample=BIDMC01&paired=1#methods)，或在[批次比較](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=batch#research)批次比對自己的參考訊號。 |
 
 更多工具包括[多部位同步](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#sync)、[王唯工諧波分析](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#harmonics)、[PaPaGei-S 特徵](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=papagei#methods)與[即時色差](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant#live)。
+
+## 7.0 比較能回答什麼？
+
+[開啟跨相機比較](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=trial#research)，切換拍攝視角、運動前後或對照演算法。每根長條都有同一個分母，包含誤差在 5 BPM 內、誤差超過 5 BPM 和未回報三類。
+
+在 MCD-rPPG **臉部影片**的 16 位保留受試者中，14 人有合格的接觸式 PPG 參考。共 288 個 10 秒窗，其中 223 窗可評估。
+
+| 方法 | 誤差 ≤5 | 誤差 >5 | 未回報 | 回報率 | 回報時 MAE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 6.0 全片把關 | 7 | 2 | 214 | 4.0% | 9.41 BPM |
+| 合併 RGB | 23 | 11 | 189 | 15.2% | 7.67 BPM |
+| 7.0 空間共識 | 21 | 9 | 193 | 13.5% | 8.16 BPM |
+
+**一般量測沿用 6.0。** 7.0 多命中 14 窗，也多了 7 次超標。如果超標一次的代價為拒判的四倍，平均代價從 0.996 升至 1.027，未通過預先設定的條件。和合併 RGB 的對照相比，尚無證據顯示空間共識提高命中率。
+
+<details>
+<summary>展開研究頁截圖</summary>
+
+[![7.0 的跨相機比較、受試者區間和拒判原因](docs/PalmPulse-7-Study.webp)](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=trial#research)
+
+</details>
+
+在「本機批次」選取同次拍攝的 `A.mp4` 和 `A.ref.csv` 即可比較自己的影片。支援 ECG、R 峰、心率或接觸式 PPG。匯出逐窗 CSV 前請檢查匿名代碼。「操作測試」可自願記錄三個任務的完成時間與難易度。[實驗設計、資料授權、重現步驟與限制](research/VALIDATION7.md)
 
 ## 公開資料驗證
 

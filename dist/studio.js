@@ -13,15 +13,16 @@ import {clamp,analyze} from './rppg.js'
 
 import {fieldPanel} from './palm-area.js'
 import {manifest} from './palm-policy.js'
+import {createTrialLab} from './trial-lab.js'
 import {createDesk} from './palm-desk.js'
 import {action} from './palm-plots.js'
 
 export const studioRoutes=['explore','analysis','research','records']
 const t=words,el=id=>document.getElementById(id)
 const key='palmpulse.methods.v1'
-const save=(file,body,type='application/json')=>download(new Blob([type==='application/json'?JSON.stringify(body,null,2):body],{type}),'PalmPulse-'+file)
+const save=(file,body,type='application/json')=>download(new Blob([type==='application/json'?JSON.stringify(body,null,2):body],{type}),file==='manifest.csv'?file:'PalmPulse-'+file)
 const names=()=>t(['量測','探索','分析','研究','我的紀錄'],['Measure','Explore','Analyze','Research','Records'])
-const sections=()=>[['models',t('AI 模型','Models')],['validation',t('公開驗證','Benchmarks')],['pair',t('同步驗證','Pair')],['experiment',t('實驗流程','Protocol')],['batch',t('批次比較','Batch')],['policy',t('門檻試算','Threshold lab')],['link',t('腦心連動','NeuroAtlas')]]
+const sections=()=>[['models',t('AI 模型','Models')],['trial',t('7.0 比較','7.0 Trials')],['validation',t('公開驗證','Benchmarks')],['pair',t('同步驗證','Pair')],['experiment',t('實驗流程','Protocol')],['batch',t('批次比較','Batch')],['policy',t('門檻試算','Threshold lab')],['link',t('腦心連動','NeuroAtlas')]]
 const percent=(node,event)=>{
   const rect=node.getBoundingClientRect()
   return [clamp((event.clientX-rect.left)/rect.width,0,1),clamp((event.clientY-rect.top)/rect.height,0,1)]
@@ -54,10 +55,11 @@ export function makeStudio(api){
   const tabs=['psMeasure','goExplore','goAnalysis','goResearch','goRecords']
   const modes=['pulse',...studioRoutes]
   const go=mode=>{api.change(mode);window.scrollTo(0,0)}
+  const trial=createTrialLab(d,render,go,save,api)
   const desk=createDesk(d,render,go,nearest,save,message,view)
   const visible=()=>studioRoutes.includes(d.mode)
   function assign(r,network=null){
-    ++version;desk.reset()
+    ++version;desk.reset();trial.reset()
     if(r.id==='import')d.imported=r
     d.r=r;d.s=r.reason?null:study(r);d.m=d.s?.m;d.stats=beatData(r,d.m)
     Object.assign(d,{beat:0,ai:null,network,saved:0,confirm:false,reference:null,pair:null,Offset:'0',Optical:'',Reference:'',message:''})
@@ -132,11 +134,11 @@ export function makeStudio(api){
     }else if(d.mode==='analysis'){
       content=beatView(d)+'<div class="ps-switch">'+btn('models',t('AI 模型','Models'))+btn('methods',t('其他方法','Other methods'))+btn('records',t('個人基準','Baseline'))+'</div>'
     }else if(research){
-      content=d.study==='validation'?evidenceView(d):d.study==='models'?modelView(d):d.study==='experiment'?experimentView(d):['batch','pair'].includes(d.study)?pairingView(d,d.study==='batch'):''
+      content=d.study==='trial'?trial.build():d.study==='validation'?evidenceView(d):d.study==='models'?modelView(d):d.study==='experiment'?experimentView(d):['batch','pair'].includes(d.study)?pairingView(d,d.study==='batch'):''
     }else content=historyView(d)
     if(d.mode!=='explore')content='<div id="pcDesk">'+desk.build(content)+'</div>'
-    const markup=`<div class="ps-title"><h1>${title}<small>6.0</small></h1><div>${signal&&d.stats?btn('json','JSON'):''}${signal&&d.stats?action('report',t('雙語報告','Bilingual report')):''}${btn('print',t('列印 / PDF','Print / PDF'))}</div></div>
-      ${research?bar(sections(),d.study,'study'):''}${signal?sourceBar(api,d):''}
+    const markup=`<div class="ps-title"><h1>${title}<small>7.0</small></h1><div>${signal&&d.stats?btn('json','JSON'):''}${signal&&d.stats?action('report',t('雙語報告','Bilingual report')):''}${btn('print',t('列印 / PDF','Print / PDF'))}</div></div>
+      ${trial.banner()}${research?bar(sections(),d.study,'study'):''}${signal?sourceBar(api,d):''}
       <output id="psMsg" role="status">${safe(d.message)}</output>${content}
       <p class="ps-note ps-bottom">${t('研究與教學用途。運算在本機完成，請勿作為醫療判斷依據。','For research and education. Processed on this device. Not for medical decisions.')}</p>`
     const staging=document.createElement('template')
@@ -226,7 +228,7 @@ function pair(){
     if(codes&&(codes.size!==items.length||items.some(v=>!codes.has(v.id))))throw Error('manifest')
     if(!d.BatchOffset.trim()||Math.abs(offset)>3600||!Number.isFinite(offset))throw Error('offset')
     if(d.task)return
-    d.runs=[];d.task=new AbortController()
+    trial.reset();d.runs=[];d.task=new AbortController()
     const {signal}=d.task
     const progress=value=>{d.progress=value;if(el('psProgress'))el('psProgress').textContent=value}
     try{
@@ -291,7 +293,20 @@ function pair(){
     if(action!=='clear')d.confirm=false
     if(action!=='resetPlan')d.reset=false
     d.message=''
-    if(action==='study'){if(d.study!==arg)d.task?.abort();d.study=arg}
+    trial.observe(button.dataset.do)
+    if(action==='vload'){
+      d.study='batch';render()
+      return files('batchFiles')
+    }
+    if(action==='vsrc'||action==='vview'||action==='vstate'||action==='vjson'||action==='vtemplate'||action==='vcsv'||action==='journal'){
+      if(d.study!=='trial'&&action==='vsrc')d.task?.abort()
+      return trial.click(action,arg)
+    }
+    if(action==='study'){
+      if(d.study!==arg)d.task?.abort()
+      if(d.study==='trial'&&arg==='pair'&&!api.video().demo&&d.r.id!=='video')choose('video')
+      d.study=arg
+    }
     else if(action==='models'){d.study='models';return go('research')}
     else if(action==='ref')d.ref=arg
     else if(action==='chart')d.chart=arg
@@ -352,7 +367,7 @@ function pair(){
       return save('figure.svg',exportFigure(svg,title,v+' · '+axes),'image/svg+xml')
     }else if(action==='json'){
       const {r,stats:s,m}=d
-      return save('analysis.json',{version:'6.0',id:r.id,kind:r.kind,source:r.attribution||null,fs:r.fs,origin_s:r.origin||0,approx:!!r.approx,bpm:m.bpm,
+      return save('analysis.json',{version:'7.0',id:r.id,kind:r.kind,source:r.attribution||null,fs:r.fs,origin_s:r.origin||0,approx:!!r.approx,bpm:m.bpm,
         beat_index:d.beat,beats:m.beats.map(b=>({ordinal:b.ordinal,start_s:b.start,duration_ms:b.ms,shape:Array.from(b.shape)})),
         pca:s.coord,umap:d.layout==='umap'?s.umap():null,harmonics_pct:s.power,
         autoencoder:d.ai?s.auto():null,models:d.ai||null})
@@ -362,6 +377,7 @@ function pair(){
   root.onclick=event=>{
     const b6=event.target.closest('[data-six]')
     if(b6){
+      trial.observe(b6.dataset.six)
       try{const args=b6.dataset.six.split(':');if(b6.closest('#pcArea'))area.click(...args);else desk.click(...args)}
       catch(e){message(e)}
       return
@@ -427,6 +443,7 @@ function pair(){
   }
   root.onchange=e=>{
     const {id,value}=e.target
+    if(id==='v7Baseline')return trial.click('vbaseline',value)
     if(e.target.dataset.sixInput){try{desk.change(e.target.dataset.sixInput,value)}catch(e){message(e)}return}
     if(id==='psSignal')choose(value)
     else if(['psFilter','psCondition','psSide'].includes(id)){
@@ -436,6 +453,7 @@ function pair(){
     else return
     render()
   }
+  window.addEventListener('palmpulse-trial',()=>{trial.selectSource('public');go('research')})
   window.addEventListener('palmpulse-language',()=>render())
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden)return
@@ -458,7 +476,7 @@ function pair(){
       return false
     },image:()=>{if(d.mode==='explore')render()},
     newVideo(){
-      stopAnimation()
+      trial.reset();stopAnimation()
       if(watch)map.source.removeEventListener('seeked',watch)
       area?.pause();area=map=watch=null;d.take=null
       if(!api.video().demo||d.r?.id==='video')choose(api.video().demo?'BIDMC01':'video')

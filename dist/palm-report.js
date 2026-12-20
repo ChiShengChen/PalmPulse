@@ -24,11 +24,11 @@ export function htmlReport(d,review,stats,events){
     ['有效事件 Accepted events',e.trials.length+' / '+events.length]]
   return `<!doctype html><html lang="zh-Hant"><meta charset="UTF-8"><meta name="viewport" content="width=device-width">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
-  <title>PalmPulse 6.0 · 訊號報告 Signal report</title><style>
+  <title>PalmPulse 7.0 · 訊號報告 Signal report</title><style>
   body{font:15px/1.55 system-ui;color:#142a3c;margin:3vw auto;max-width:710px;padding:16px}header{color:#117266;letter-spacing:.12em}
   h1{font-size:26px}h2{font-size:18px;break-after:avoid}svg{width:100%;max-height:236px;break-inside:avoid}
   table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #d3dfe4;text-align:left;padding:7px;overflow-wrap:anywhere}p{overflow-wrap:anywhere}small{color:#526479}
-  </style><header>PALMPULSE 6.0　 /　 ${new Date().toISOString().slice(0,10)}</header>
+  </style><header>PALMPULSE 7.0　 /　 ${new Date().toISOString().slice(0,10)}</header>
   <h1>脈波校閱報告 · Pulse review</h1><p>${safe(origin)}</p><table>${rows.map(a=>table(...a)).join('')}</table>
   ${fig('平均波形 · Original mean shape　0–100%',m.mean)}
   ${series.length?fig('連續間期 · Consecutive IBI (ms)　'+series.length+' beats',series):''}

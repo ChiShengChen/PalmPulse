@@ -4,6 +4,7 @@ import {pairedReference} from './verification.js'
 import {clipPair,clipWindows} from './clip-review.js'
 import {agreement} from './studio-math.js'
 import {csvField} from './csv.js'
+import {compareClip} from './trial.js'
 
 export function parsePlan(text){
   if(!text||text.length>1500)throw Error('plan')
@@ -65,7 +66,8 @@ export function auditMovie(r,ref,offset=0){
   const windows=clipWindows(r)
   if(!windows)throw Error('video')
   const p=ref?clipPair(windows,ref,offset):windows
-  return {bpm:r.bpm,source:'video',status:!r.bpm?r.code||'rejected':!ref?'unpaired':p.paired?'ok':'no_pairs',
+  const trials=ref?compareClip(r).map((w,i)=>({...w,reference:p.windows[i].reference,referenceStatus:p.windows[i].referenceStatus})):[]
+  return {bpm:r.bpm,source:'video',site:p.site,type:p.type,trials,status:!r.bpm?r.code||'rejected':!ref?'unpaired':p.paired?'ok':'no_pairs',
     windows:p.windows,approximate:p.approximate}
 }
 export async function runFile(item,signal,target,offset,progress,media){
@@ -82,7 +84,7 @@ export async function runFile(item,signal,target,offset,progress,media){
   const {loadVideo,release,scan}=media
   const {video,duration,trimmed}=await loadVideo(file,signal)
   try{
-    const r=await scan(video,duration,signal,progress,target)
+    const r=await scan(video,duration,signal,progress,target,false)
     return {...auditMovie(r,text,offset),trimmed,target}
   }finally{release(video)}
 }

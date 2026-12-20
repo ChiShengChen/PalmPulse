@@ -1,4 +1,4 @@
-# PalmPulse 6.0
+# PalmPulse 7.0
 
 [**Open PalmPulse ↗**](https://chishengchen.github.io/PalmPulse/?lang=en) · [繁體中文](README.md) · [User guide](docs/guide.en.md) · [Run locally](#run-locally) · [Research methods](research/FIELD.md)
 
@@ -31,6 +31,29 @@ Switch to **Advanced** to rotate the 16×16 palm surface. Drag from A to B to se
 | Evaluate a method | Load a [paired BIDMC example](https://chishengchen.github.io/PalmPulse/?lang=en&view=quality&sample=BIDMC01&paired=1#methods) or [run a batch comparison](https://chishengchen.github.io/PalmPulse/?lang=en&view=batch#research) against your own reference signals. |
 
 Also available are [multi-site comparison](https://chishengchen.github.io/PalmPulse/?lang=en#sync), [Wang pulse harmonics](https://chishengchen.github.io/PalmPulse/?lang=en#harmonics), [PaPaGei-S features](https://chishengchen.github.io/PalmPulse/?lang=en&view=papagei#methods) and [live color tracking](https://chishengchen.github.io/PalmPulse/?lang=en#live).
+
+## What changes in the 7.0 study?
+
+[Open the camera comparison](https://chishengchen.github.io/PalmPulse/?lang=en&view=trial#research) and change view, exercise state or control. Every bar uses all eligible windows, including missed and withheld estimates.
+
+On **face videos** from MCD-rPPG, 14 of 16 held-out participants supplied 223 usable contact PPG references across 288 ten-second windows.
+
+| Method | Within 5 BPM | Outside 5 BPM | Withheld | Coverage | Reported MAE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 6.0 with clip veto | 7 | 2 | 214 | 4.0% | 9.41 BPM |
+| Pooled RGB | 23 | 11 | 189 | 15.2% | 7.67 BPM |
+| 7.0 spatial consensus | 21 | 9 | 193 | 13.5% | 8.16 BPM |
+
+**Regular measurement retains 6.0.** The new candidate gained 14 hits and added 7 errors above 5 BPM. With a penalty of four for an error and one for withholding, loss rose from 0.996 to 1.027. The candidate missed the preset decision criterion. We found no evidence of a yield advantage over pooled RGB.
+
+<details>
+<summary>See the comparison screen</summary>
+
+[![7.0 camera comparison with cluster interval and withholding reasons](docs/PalmPulse-7-Study.en.webp)](https://chishengchen.github.io/PalmPulse/?lang=en&view=trial#research)
+
+</details>
+
+Use Local batch to pair `A.mp4` with a simultaneous `A.ref.csv` containing ECG, R peaks, rates or contact PPG. Check pseudonyms before sharing the window CSV. Usability offers three voluntary timed tasks. [Read the protocol, licenses, reproducibility steps and limitations](research/VALIDATION7.md).
 
 ## Public data validation
 

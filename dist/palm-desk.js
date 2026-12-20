@@ -301,7 +301,7 @@ function responses(){
     d.message=''
     if(k==='report'){
       const s=get()
-      return save('Pulse-6.0.html',htmlReport(d,s,stats,events.filter(v=>!filter||v.label===filter)),'text/html;charset=utf-8')
+      return save('Pulse-7.0.html',htmlReport(d,s,stats,events.filter(v=>!filter||v.label===filter)),'text/html;charset=utf-8')
     }
     if(['secondary','ibiFile','eventsFile','brainFile','brainMarkers','extraECG'].includes(k))return openFile(k)
     if(k==='desk'){
@@ -318,7 +318,7 @@ function responses(){
     else if(k==='undo')index=Math.max(0,index-1)
     else if(k==='redo')index=Math.min(stack.length-1,index+1)
     else if(k==='resetEdits')index=0
-    else if(k==='audit')return save('review.json',{version:'6.0',id:d.r.id,fs:d.r.fs,origin_s:d.r.origin||0,approx:!!d.r.approx,source:d.r.attribution,units:'sample index',review:get(),pairs:stats.pairs})
+    else if(k==='audit')return save('review.json',{version:'7.0',id:d.r.id,fs:d.r.fs,origin_s:d.r.origin||0,approx:!!d.r.approx,source:d.r.attribution,units:'sample index',review:get(),pairs:stats.pairs})
     else if(k==='ibiOut')return csv('intervals.csv',['ibi_ms',...stats.dynamics.intervals].join('\r\n'))
     else if(k==='demoIbi'){series=intervalDemo();seriesType='demo'}
     else if(k==='useEdits')series=null

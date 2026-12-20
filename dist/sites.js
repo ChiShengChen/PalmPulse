@@ -30,6 +30,9 @@ export function siteFields(target){
   const [x,y,w,h]=target?.roi||[]
   return {pulse_site:target?.site||'auto',roi_x:x,roi_y:y,roi_width:w,roi_height:h}
 }
+// Keep numeric features for batch estimates without retaining per-pixel grids.
+export function batchFrame({mask,map,green,zoneIndex,...stats}){return stats}
+
 export function sceneReference(frame,scene,target){
   // A tight forehead crop may be 100% skin. Retain the full-frame non-skin
   // reference so we can still veto illumination at the candidate frequency.

@@ -9,14 +9,14 @@ export function retake(part){
 }
 export function captureHome(r){
   const home=$('pcHome')
-  home.innerHTML=`<div class="pc-brand"><b>6.0</b><div><strong>${t('手掌量測','Palm recording')}</strong><span>${r.demo?t('固定鏡頭，讓五指與一圈背景入鏡','Keep the camera still and leave a border around your hand'):t('影片已載入，點選時間窗檢查分區品質','Clip loaded. Inspect region quality by window.')}</span></div></div>
+  home.innerHTML=`<div class="pc-brand"><button data-pc="trial7">${t('驗證','Trials')} 7.0</button><div><strong>${t('手掌量測','Palm recording')}</strong><span>${r.demo?t('固定鏡頭，讓五指與一圈背景入鏡','Keep the camera still and leave a border around your hand'):t('影片已載入，點選時間窗檢查分區品質','Clip loaded. Inspect region quality by window.')}</span></div></div>
   <div class="pc-tasks"><button data-pc="camera">${t('智慧拍攝','Guided capture')}</button><button data-pc="goExplore">${t('掌面地圖','Palm maps')}</button><button data-pc="goAnalysis">${t('逐拍工作區','Beat desk')}</button><button data-pc="goResearch">${t('研究中心','Research')}</button></div>`
   if(!r.demo&&previous){
     const msg=document.createElement('p')
     msg.textContent=previous+' · '+t('獨立重測','Separate retake')+' · '+(r.bpm?fmt(r.bpm)+' BPM':t('未通過','Withheld'))
     home.append(msg)
   }
-  home.onclick=e=>{const id=e.target.closest('button')?.dataset.pc;if(id)$(id).click()}
+  home.onclick=e=>{const id=e.target.closest('button')?.dataset.pc;if(id==='trial7')window.dispatchEvent(new Event('palmpulse-trial'));else if(id)$(id).click()}
 }
 function ring(value,text){
   $('pcRing').style.setProperty('--v',Math.max(0,Math.min(100,value))+'%')

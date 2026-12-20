@@ -3,6 +3,7 @@
 import {windowScore} from './physio.js'
 import {rateReference,targetWindow} from './verification.js'
 import {avg} from './spectral.js'
+import {contactReference,contactWindow} from './trial-reference.js'
 
 export function clipWindows(r){
   if(!r?.frames?.length||r.demo)return null
@@ -22,10 +23,11 @@ export function clipWindows(r){
 }
 export function clipPair(data,text,offset){
   if(data.approximate)throw Error('timing')
-  const {ref,type}=rateReference(text,offset)
-  if(!ref.some(([t])=>t>=0&&t<data.total*10))throw Error('overlap')
+  const ppg=/^\uFEFF?time_s,ppg\r?\n/.test(text)
+  const {ref,type}=ppg?contactReference(text,offset):rateReference(text,offset)
+  if(!ref.some(v=>{const t=ppg?v.time:v[0];return t>=0&&t<data.total*10}))throw Error('overlap')
   const windows=data.windows.map(w=>{
-    const t=targetWindow(ref,w.start)
+    const t=ppg?contactWindow(ref,w.start):targetWindow(ref,w.start)
     return {...w,reference:t.reference,referenceStatus:t.status||'ok',
       delta:w.bpm!=null&&t.reference!=null?w.bpm-t.reference:null}
   })

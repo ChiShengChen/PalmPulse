@@ -1,0 +1,40 @@
+.v7{--hit:#50e1c4;--miss:#ff967c;--skip:#506579;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.v7>.ps-switch:first-child{border-block:1px solid var(--line);padding-block:12px}
+.v7 .ps-duo{align-items:stretch}
+.v7-intro,.v7-filters,.v7-head,.v7-chips,.v7-labels,.v7-task{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.v7-intro b{color:var(--hit);letter-spacing:.07em}
+.v7-intro span,.v7-labels,.v7-chips{font-size:13px;color:#b6c7d8}
+.v7 .v7-head{align-items:end;gap:16px}
+.v7-head dl{flex:1;min-width:min(100%,310px)}
+.v7-head label{flex:0 1 240px;color:#b6c7d8;max-width:100%}
+.v7-head select{width:100%;min-width:0}
+.v7 .v7-warn{border-left:3px solid #ffc478;background:#2a241c;padding:10px 14px;color:#ffe2b9;border-radius:4px 9px 9px 4px;font-size:13px}
+.v7-labels,.v7-chips{justify-content:start}
+.v7-chips span{background:#192a39;padding:5px 12px;border-radius:8px}
+.v7-meter{padding-block:6px}
+.v7-meter b,.v7-chips b{color:#f1f7fd;font-variant-numeric:tabular-nums}
+.v7-meter .ps-row b{font-size:20px}
+.v7-bar{display:flex;overflow:hidden;height:16px;background:#172532;border-radius:5px;margin:6px 0 10px}
+.v7-labels span{display:inline-flex;align-items:center;gap:5px}
+.v7-labels i{height:9px;width:9px;border-radius:3px}
+.v7-bar i:first-child,.v7-labels span:first-child i{background:var(--hit)}
+.v7-bar i:nth-child(2),.v7-labels span:nth-child(2) i{background:var(--miss)}
+.v7-bar i:nth-child(3),.v7-labels span:nth-child(3) i{background:repeating-linear-gradient(-45deg,var(--skip) 0 4px,#3d5469 4px 8px)}
+.v7-delta{border-top:1px solid var(--line);padding-top:12px}
+.v7-delta strong{font-size:19px;color:var(--hit)}
+.v7-delta .ps-row span:last-child{white-space:nowrap}
+.v7-steps{padding-inline-start:20px;color:#cadae8;line-height:1.75}
+.v7-steps li+li{margin-top:10px}
+.v7-steps code{display:block;color:#7de3cf;white-space:normal}
+.v7-task{padding:12px 16px;border:1px solid #408479;border-radius:12px;background:#102f32;color:#e1fbf6}
+.v7-task .ps-switch{flex-wrap:wrap}
+@media(max-width:650px){
+  .v7 .v7-head label{flex-basis:100%}
+  .v7 .v7-head dl.ps-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .v7 .ps-row{flex-wrap:wrap}
+  #studioPage .v7 .ps-switch button{padding:8px 10px;font-size:13px;min-height:42px}
+  .v7-labels{gap:5px 10px}
+  .v7-labels span{font-size:12px}
+  .v7 .ps-table td,.v7 .ps-table th{font-size:12px;padding:8px 6px;white-space:normal}
+}
+@media print{.v7 .ps-switch,.v7-task{display:none}.v7-bar,.v7-labels i{print-color-adjust:exact}.v7 .ps-card{break-inside:avoid}}

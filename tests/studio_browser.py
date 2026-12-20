@@ -1,4 +1,4 @@
-"""Exercise 6.0 with generated signals only. Set PP_CHROMIUM and optionally PP_FIXTURES."""
+"""Exercise 7.0 with generated signals only. Set PP_CHROMIUM and optionally PP_FIXTURES."""
 import csv
 import io
 import json
@@ -88,7 +88,7 @@ def run(browser,url,en):
     errors=[]
     p.on('pageerror',lambda e:errors.append(e.stack[:400]))
     p.on('console',lambda m:print(m.type,m.text[:180]) if m.type=='warning' else None)
-    p.set_default_timeout(7500)
+    p.set_default_timeout(int(os.getenv('PP_UI_TIMEOUT_MS','7500')))
     p.add_init_script(CAPTURE)
     p.goto(url+'?lang='+('en' if en else 'zh-Hant')+'#explore')
     p.wait_for_selector('#psHand')
@@ -127,7 +127,7 @@ def run(browser,url,en):
     n=int(p.input_value('#psBeat'))
     assert json.loads(read(p,'json'))['beat_index']==n
     svg=ElementTree.fromstring(read(p,'svg'))
-    assert 'PalmPulse 6.0' in ''.join(svg.itertext())
+    assert 'PalmPulse 7.0' in ''.join(svg.itertext())
     act(p,'models')
     check(p,en,'models')
     assert int(p.input_value('#psBeat'))==n
@@ -232,7 +232,7 @@ def run(browser,url,en):
             assert clip['source']=='video' and abs(clip['bpm']-74)<1,clip
     assert not errors,errors
     p.close()
-    print('6.0', 'offline' if url==URL else 'Pages','en' if en else 'zh-Hant','passed')
+    print('7.0', 'offline' if url==URL else 'Pages','en' if en else 'zh-Hant','passed')
 
 
 if __name__=='__main__':

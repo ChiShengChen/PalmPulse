@@ -1,6 +1,8 @@
 [← English README](../README.en.md) · [繁體中文指南](guide.md) · [Open the app](https://chishengchen.github.io/PalmPulse/?lang=en)
 
-# PalmPulse 6.0 user guide
+# PalmPulse 7.0 user guide
+
+Choose Trials 7.0 on the home screen or [open Trials](https://chishengchen.github.io/PalmPulse/?lang=en&view=trial#research). Switch comparators and camera views. Gray represents withheld estimates. Local batch offers a manifest template and a window CSV for synchronized videos. In the demo, Usability times three optional tasks covering interference, peak editing and camera filters. Timing is saved only when you rate or log a stopped task. [Methods and limits](../research/VALIDATION7.md).
 
 [Explore](#new-in-60) · [Fingertip](#fingertip-pulse-on-a-phone) · [Harmonics](#wang-pulse-harmonics) · [ECG & PPG](#ecg-and-ppg-guide) · [Multi-site](#synchronized-multi-site-comparison) · [Signal lab](#signal-lab) · [Offline](#offline-use) · [Tests](#tests-and-reproducibility) · [Source](#source-map)
 

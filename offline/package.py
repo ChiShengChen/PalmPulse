@@ -77,6 +77,18 @@ const epoch=linkedEpoch(linkDemo(),null,1,'alpha',0,0,0)
 writeFileSync(process.argv[1],linkCSV(epoch))
 writeFileSync(process.argv[2],annotationCSV([{time:5,label:'DEMO A',duration:0.5}]))
 """,str(linked/'Simulated-EEG-Pulse-ECG.csv'),str(linked/'events.csv')],cwd=ROOT,check=True)
+        # A single artificial 74 BPM pair exercises the full file picker, including the offset schema.
+        trial = samples / 'Trial7'
+        trial.mkdir()
+        (trial / 'A.mp4').write_bytes((samples / 'Synthetic-74BPM.mp4').read_bytes())
+        with (trial / 'A.ref.csv').open('w', encoding='ascii') as f:
+            f.write('time_s,ppg\n')
+            for i in range(1500):
+                phase = 2*math.pi*74*i/6000
+                f.write(f'{i/100:.2f},{math.sin(phase)+0.1*math.cos(2*phase):.6f}\n')
+        (trial / 'manifest.csv').write_text(
+            'record,subject,device,offset_s,condition,tone\nA,Demo01,Sim,0,stable,unknown\n',
+            encoding='ascii')
         batch = samples / 'DeviceDemo'
         batch.mkdir()
         manifest = ['record,subject,device,offset_s']
@@ -102,11 +114,11 @@ writeFileSync(process.argv[2],annotationCSV([{time:5,label:'DEMO A',duration:0.5
                          'encoder-spec','encoder-demo','probe-results','foundation','foundation-data','checks','validation','dynamics','signal-audit',
                          'verification','field-results','external-results','channel-features','window-review','rgb-results','reference-clips',
                          'clip-review','studio-math','studio-spatial','studio-protocol','studio-evidence','ecg-audit',
-                         'palm-field','palm-math','palm-link','palm-policy','palm-audit'):
+                         'palm-field','palm-math','palm-link','palm-policy','palm-audit','trial','trial-reference','trial-stats','trial-evidence'):
                 z.write(ROOT/'dist'/(name+'.js'),'dist/'+name+'.js')
             z.write(ROOT/'dist/palm.webp','dist/palm.webp')
             for file in sorted((ROOT/'research').iterdir()):
-                if file.suffix in ('.mjs','.py','.json','.md'):
+                if file.suffix in ('.mjs','.py','.json','.md','.sha256'):
                     z.write(file, 'research/'+file.name)
             for file in sorted(samples.rglob('*')):
                 if file.is_file():

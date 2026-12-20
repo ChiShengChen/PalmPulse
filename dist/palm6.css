@@ -2,7 +2,7 @@
 #pcHome{background:linear-gradient(102deg,#102b31,#101c28 70%);padding:14px 18px;border:1px solid #20474f;border-radius:15px;justify-content:space-between;margin:16px 0 18px}
 #pcHome:empty{display:none}
 .pc-brand{flex-wrap:nowrap;min-width:0}
-.pc-brand b{letter-spacing:.03em;padding:4px 8px;border:1px solid #31867e;border-radius:9px;color:var(--aqua);font-size:13px}
+.pc-brand button{min-height:40px;white-space:nowrap;background:#102f36;font-weight:700;letter-spacing:.03em;padding:4px 8px;border:1px solid #31867e;border-radius:9px;color:var(--aqua);font-size:13px}
 .pc-brand span{display:block;color:#adc4d2;font-size:13px;line-height:1.5;margin-top:2px}
 .pc-tasks{gap:6px}
 .pc-tasks button,#pcFull{padding:8px 13px;color:#d9eaf4;border:1px solid #354958;border-radius:9px;font-size:14px;background:#162832;min-height:40px}

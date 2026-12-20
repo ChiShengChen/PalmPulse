@@ -1,6 +1,8 @@
 [← 返回首頁](../README.md) · [English guide](guide.en.md) · [開啟線上版](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant)
 
-# PalmPulse 6.0 使用指南
+# PalmPulse 7.0 使用指南
+
+在首頁按「驗證 7.0」，或[直接開啟比較頁](https://chishengchen.github.io/PalmPulse/?lang=zh-Hant&view=trial#research)。先選對照演算法，再切換視角。長條中灰色代表未回報。按「本機批次」可下載 manifest.csv 範本，配對自己的影片和同步參考，再匯出逐窗 CSV。按「操作測試」可在示範模式練習找光線干擾、峰值編輯和相機篩選。只有選擇評分或記錄中止才會存下計時結果。[資料與限制](../research/VALIDATION7.md)
 
 [操作入口](#60-操作入口) · [指尖](#手機指尖量測) · [諧波](#王唯工諧波分析) · [ECG 與 PPG](#ppg-波形比較與圖解) · [同步比較](#多部位同步比較) · [訊號分析](#生醫訊號分析) · [離線](#離線單機版) · [測試](#重現測試) · [原始碼](#原始碼)
 

@@ -1,5 +1,5 @@
 import {extract,dimensions,analyze} from './rppg.js'
-import {region,pixelBox,sceneReference,siteFields} from './sites.js'
+import {region,pixelBox,sceneReference,siteFields,batchFrame} from './sites.js'
 import {canvas} from './visuals.js'
 
 export function mimeType(){
@@ -76,7 +76,7 @@ function frameReader(video,target){
     return data
   }
 }
-export function sampler(video,firstAtZero=false,rolling=false,target=region()){
+export function sampler(video,firstAtZero=false,rolling=false,target=region(),withMap=true){
   const getFrame=frameReader(video,target)
   let request=0,stopped=false,first=null,last=-1
   const frames=[],vfc=typeof video.requestVideoFrameCallback==='function'
@@ -86,7 +86,7 @@ export function sampler(video,firstAtZero=false,rolling=false,target=region()){
     if(time-last<.025||(!rolling&&time>360.02)||!video.videoWidth||video.readyState<2)return
     const {frame}=getFrame(time)
     if(!vfc)frame.approx=true
-    frames.push(frame);last=time
+    frames.push(withMap?frame:batchFrame(frame));last=time
     if(rolling)while(frames.length&&frames[0].time<time-13)frames.shift()
   }
   function tick(now,info){
@@ -100,14 +100,14 @@ export function sampler(video,firstAtZero=false,rolling=false,target=region()){
     if(vfc)video.cancelVideoFrameCallback(request);else cancelAnimationFrame(request)
   }}
 }
-export async function scan(video,duration,signal,progress,target=region()){
-  const capture=sampler(video,false,false,target)
-  let timer,prev=0,lastAdvance=performance.now(),offline=false
+export async function scan(video,duration,signal,progress,target=region(),withMap=true){
+  const capture=sampler(video,false,false,target,withMap)
+  let timer,cancel,prev=0,lastAdvance=performance.now(),offline=false
   try{
     video.playbackRate=1
     await video.play()
     await new Promise((resolve,reject)=>{
-      const cancel=()=>reject(new Error('已取消'))
+      cancel=()=>reject(new Error('已取消'))
       signal.addEventListener('abort',cancel,{once:true})
       timer=setInterval(()=>{
         if(signal.aborted){cancel();return}
@@ -121,15 +121,19 @@ export async function scan(video,duration,signal,progress,target=region()){
         else if(video.error||performance.now()-lastAdvance>11000)reject(Error('影片停止解碼。請保持頁面開啟，或改用不同格式。'))
       },90)
     })
-  }finally{clearInterval(timer);capture.stop();video.pause();video.playbackRate=1}
+  }finally{
+    if(cancel)signal.removeEventListener('abort',cancel)
+    clearInterval(timer);capture.stop();video.pause();video.playbackRate=1
+  }
   if(signal.aborted)throw new Error('已取消')
-  const result=offline?null:analyze(capture.frames,duration)
+  const result=offline?null:analyze(capture.frames,duration,withMap)
   if(result && !['sparse','short'].includes(result.code))return result
-  return seekScan(video,duration,signal,progress,target)
+  capture.frames.length=0
+  return seekScan(video,duration,signal,progress,target,withMap)
 }
 // Fallback for slow rendering. Seek to a fixed 15 Hz schedule and wait for
 // decoded pixels before reading. This is an analysis grid, not source fps.
-async function seekScan(video,duration,signal,progress,target){
+async function seekScan(video,duration,signal,progress,target,withMap){
   const getFrame=frameReader(video,target)
   const frames=[]
   let repeat=0,prior=null
@@ -150,10 +154,10 @@ async function seekScan(video,duration,signal,progress,target){
       if(same)repeat++
     }
     prior=px
-    frames.push({...frame,repeated:same})
+    frames.push({...withMap?frame:batchFrame(frame),repeated:same})
     if(i%3===0)progress(t,duration,true)
   }
-  const result=analyze(frames,duration)
+  const result=analyze(frames,duration,withMap)
   if(repeat>count*.4 && result.bpm){
     result.bpm=null;result.quality='不足';result.code='repeated'
     result.reason='重複影格過多。請使用幀率較高的原始影片。'

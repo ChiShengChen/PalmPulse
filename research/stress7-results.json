@@ -1,0 +1,103 @@
+{
+  "clean": {
+    "n": 32,
+    "v6": {
+      "accepted": 32,
+      "hit": 32,
+      "mae": 0
+    },
+    "v7": {
+      "accepted": 32,
+      "hit": 32,
+      "mae": 0
+    }
+  },
+  "dim": {
+    "n": 32,
+    "v6": {
+      "accepted": 32,
+      "hit": 32,
+      "mae": 0.25
+    },
+    "v7": {
+      "accepted": 32,
+      "hit": 32,
+      "mae": 0.265625
+    }
+  },
+  "slip": {
+    "n": 32,
+    "v6": {
+      "accepted": 32,
+      "hit": 32,
+      "mae": 0
+    },
+    "v7": {
+      "accepted": 32,
+      "hit": 32,
+      "mae": 0
+    }
+  },
+  "noise": {
+    "n": 32,
+    "v6": {
+      "accepted": 27,
+      "hit": 27,
+      "mae": 0.5370370370370371
+    },
+    "v7": {
+      "accepted": 31,
+      "hit": 31,
+      "mae": 0.5806451612903226
+    }
+  },
+  "irregular": {
+    "n": 32,
+    "v6": {
+      "accepted": 32,
+      "hit": 32,
+      "mae": 0
+    },
+    "v7": {
+      "accepted": 32,
+      "hit": 32,
+      "mae": 0
+    }
+  },
+  "flicker": {
+    "n": 32,
+    "v6": {
+      "falseReports": 0
+    },
+    "v7": {
+      "falseReports": 0
+    }
+  },
+  "movement": {
+    "n": 32,
+    "v6": {
+      "falseReports": 0
+    },
+    "v7": {
+      "falseReports": 0
+    }
+  },
+  "flat": {
+    "n": 32,
+    "v6": {
+      "falseReports": 0
+    },
+    "v7": {
+      "falseReports": 0
+    }
+  },
+  "noiseOnly": {
+    "n": 32,
+    "v6": {
+      "falseReports": 1
+    },
+    "v7": {
+      "falseReports": 4
+    }
+  }
+}

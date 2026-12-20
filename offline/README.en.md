@@ -1,8 +1,14 @@
 [繁體中文](README.md) · **English**
 
-# PalmPulse 6.0 offline guide
+# PalmPulse 7.0 offline guide
 
 Open `PalmPulse-Offline.html` to use all five tabs locally. Explore includes a 40 s simulated video example. Analyze and Research share a beat cursor. Import files, pair references in Research or opt in to saving summaries under Records. PaPaGei-S requires separately supplied weights for custom inputs. See the [workflow, benchmarks and limitations](research/STUDIO.md).
+
+## Try Trials 7.0
+
+Choose Trials 7.0 → Local batch and select all three extracted files in `samples/Trial7/`. This 15-second 74 BPM synthetic video and simulated contact PPG provide one complete 10-second window. Choose 7.0 comparison after processing to change controls or export results. Keep the tab visible. Pairing stops when the browser cannot supply actual video timestamps.
+
+Public results cover face videos. The candidate failed the cost check, so regular measurement still uses 6.0. [Study design and palm protocol](research/VALIDATION7.md).
 
 ## Try 6.0
 

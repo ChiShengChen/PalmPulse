@@ -24,13 +24,14 @@ export function decision({cut=12,ref='target',site='all',motion='all',tol=5,cost
 }
 export function manifest(text){
   const [line,...records]=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/)
-  if(line!=='record,subject,device,offset_s'||records.length<1||records.length>40)throw Error('manifest')
+  const extraFields=line==='record,subject,device,offset_s,condition,tone'
+  if((!extraFields&&line!=='record,subject,device,offset_s')||records.length<1||records.length>40)throw Error('manifest')
   const known=new Map()
   for(const row of records){
     const [name,subject,device,offset,...extra]=row.split(',').map(x=>x.trim())
-    if(extra.length||!name||known.has(name.toLowerCase())||!offset||!Number.isFinite(+offset)||Math.abs(+offset)>3600||
+    if(extra.length!==(extraFields?2:0)||extra.some(x=>! /^[a-zA-Z0-9_][a-zA-Z0-9_-]{0,27}$/.test(x))||!name||known.has(name.toLowerCase())||!offset||!Number.isFinite(+offset)||Math.abs(+offset)>3600||
        ![subject,device].every(s=>s&&/^[a-zA-Z0-9_][a-zA-Z0-9_-]{0,27}$/.test(s)))throw Error('manifest')
-    known.set(name.toLowerCase(),{subject,device,offset:+offset})
+    known.set(name.toLowerCase(),{subject,device,offset:+offset,...(extraFields?{condition:extra[0],tone:extra[1]}:{})})
   }
   return known
 }

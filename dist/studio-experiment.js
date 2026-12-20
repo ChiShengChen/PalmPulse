@@ -68,7 +68,7 @@ export function pairingView(d,batch=false){
   const result=batch?table([t('檔名','File'),t('狀態','Status'),'BPM','n','MAE'],runs.map(r=>[safe(r.id),safe(r.status)+(r.trimmed?' · trimmed':'')+(r.approximate?' · ≈':''),fmt(r.bpm),pooled([r]).primary.n,fmt(pooled([r]).primary.mae,2)])):
     d.pair?table(['s',t('狀態','Status'),t('參考','Reference'),'BPM','Δ',t('複核','Review'),'Δ'],d.pair.windows.map(w=>[w.start+'–'+w.end,safe(w.status),fmt(w.reference),fmt(w.bpm),fmt(w.delta),fmt(w.reviewBpm),fmt(w.reviewDelta)])):''
   return card(batch?t('批次處理','Batch processing'):t('同步驗證','Reference alignment'),fields+
-    note(t('參考欄位可用','Reference headers')+' · time_s,bpm / r_peak_s / time_s,ecg')+
-    (runs.length?'<div class="ps-switch">'+btn('pairCSV','CSV')+btn('pairJSON','JSON')+'</div>'+result:''))+
+    note(t('參考欄位可用','Reference headers')+' · time_s,bpm / r_peak_s / time_s,ecg · '+t('影片另可用','Videos also accept')+' time_s,ppg')+
+    (runs.length?'<div class="ps-switch">'+btn('pairCSV','CSV')+btn('pairJSON','JSON')+(runs.some(r=>r.trials?.length)?btn('vsrc:'+(batch?'batch':'pair'),t('7.0 比較','7.0 comparison')):'')+'</div>'+result:''))+
     summaries(runs)
 }

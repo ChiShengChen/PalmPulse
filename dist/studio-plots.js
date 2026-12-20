@@ -123,6 +123,6 @@ export function scatter(title,series,lines=[],selected=-1,join=false){
 export function exportFigure(svg,title,subtitle){
   const [,,width,height]=svg.getAttribute('viewBox').split(' ').map(Number)
   return '<svg xmlns="http://www.w3.org/2000/svg" width="'+width*2+'" height="'+(height+100)*2+'" viewBox="0 0 '+width+' '+(height+100)+'"><rect width="100%" height="100%" fill="#0a1621"/>'+
-    label(12,22,'PalmPulse 6.0   /   '+title,'start',mint)+'<g transform="translate(0 32)">'+svg.innerHTML+'</g>'+
+    label(12,22,'PalmPulse 7.0   /   '+title,'start',mint)+'<g transform="translate(0 32)">'+svg.innerHTML+'</g>'+
     [0,1,2].map(i=>'<text font-family="sans-serif" fill="#bed2e4" x="10" font-size="12" y="'+(height+49+15*i)+'">'+safe(Array.from(subtitle).slice(i*37,i*37+37).join(''))+'</text>').join('')+'</svg>'
 }
