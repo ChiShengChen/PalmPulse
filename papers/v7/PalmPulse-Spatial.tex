@@ -1,0 +1,95 @@
+\input{style}
+\newcommand{\papertype}{Methods paper \enspace / \enspace Exploratory transfer study}
+\hypersetup{pdftitle={Does spatial consensus improve selective video pulse estimation?}}
+\begin{document}
+\hero{Does spatial consensus improve\\selective video pulse estimation?}
+\hf{A paired comparison across three camera views \quad / \quad \openlab}
+
+\topic{Abstract}
+An apparent improvement in remote photoplethysmography can arise when a new estimator changes which windows receive an answer. We compare a five-region consensus rule with four controls on a fixed subset of MCD-rPPG facial videos. We reserve four participants for development and 16 for testing. A contact-waveform quality check leaves 223 of 288 ten-second windows from 14 test participants. The primary outcome is the proportion of eligible windows reported within 5 beats per minute (BPM). Compared with the released clip-level rule, spatial consensus increased yield from 3.14\% to 9.42\%, a difference of 6.28 percentage points (paired participant bootstrap 95\% interval 3.62 to 9.09). It also increased errors above 5 BPM from 2 to 9. Loss rose under the prespecified four-to-one penalty for a bad report relative to abstention. A simpler pooled RGB comparator attained 10.31\% yield. The data support a change in reporting behavior but do not establish a benefit of region-wise fusion. These facial recordings test transfer of a palm-oriented pipeline. Its accuracy on palm video remains unverified.
+
+\topic{1 \quad Question and estimand}
+Projection methods can isolate part of the pulsatile variation in a video [1]. Multiple regions introduce a choice. One may average the colors first or estimate a waveform per region and combine the results. A local disturbance could favor the second approach. Conversely, weak regional traces and hard agreement checks can eliminate useful observations.
+
+For each window with a valid reference $r_i$, let $A_{ik}$ denote a report from method $k$. Let $H_{ik}=1$ if it reports and $|\hat r_{ik}-r_i|\leq5$, and let $H_{ik}=0$ otherwise. Define the number of eligible windows as $N$ and let $B_{ik}=A_{ik}-H_{ik}$. We examine
+\[
+ Y_k=\frac{1}{N}\sum_i H_{ik},\qquad
+ C_k=\frac{1}{N}\sum_i A_{ik},\qquad
+ L_k(c)=\frac{1}{N}\sum_i\left[(1-A_{ik})+cB_{ik}\right].
+\]
+Yield $Y$ rewards a usable estimate. Coverage $C$ counts any report. Loss $L$ separates the costs of withholding and exceeding the tolerance. A larger $c$ makes unsupported reports relatively more expensive. We set $c=4$ before test evaluation as a sensitivity choice. Neither this loss nor the 5 BPM tolerance is a clinical standard.
+
+\keyline{\textbf{Locked decision.} Advance the candidate only if the lower paired interval for yield change versus released 6.0 exceeds zero and $L(4)$ does not increase. The pooled comparison tests the specific contribution of spatial fusion.}
+\newpage
+
+\hero{2 \quad Design and methods}
+\topic{Participants, cameras and clocks}
+We sorted the 600 identifiers in the pinned MCD-rPPG release [2] lexically and selected every thirtieth, starting at rank one. The first four selected participants informed development. Before inspecting the remainder, we fixed the plan and six source files locally. This internal lock was published with the results. It was not externally preregistered. Systematic selection may preserve structure in the identifiers.
+
+We used the first 30 seconds from three views before exercise and three after, for 120 recordings across development and test. Each camera occupied a different position. The same person and time can thus appear in several views. Each recording contributed three nonoverlapping ten-second windows. A whole-frame resize to $180\times135$ preceded color segmentation and centroid-based division. No trained face detector was used. The extracted color statistics went to the estimators without identity or reference fields.
+
+\topic{Reference construction}
+Camera timestamps determine the windows. We treat the first column of the synchronized contact file as amplitude and the second as timing discrepancy. We reject windows with inadequate coverage, nonmonotonic times, a gap above 0.3 seconds, insufficient amplitude variation or a 95th percentile absolute discrepancy above 0.06. We require at least 100 samples and 9.55 seconds of span. After interpolation at 30 Hz and linear detrending we filter between 0.65 and 3.6 Hz in both directions. A Hann-tapered, zero-padded 4,096-point transform supplies the strongest peak between 42 and 190 BPM.
+
+The selected peak must concentrate at least 35\% of the in-band power within 8 BPM. Six or more prominent time-domain peaks must span at least seven seconds. The median-interval estimate must agree within 6 BPM. These gates reduce ambiguity at the cost of selection. The result is an automated optical reference. Independent ECG adjudication remains necessary to establish beat-level accuracy.
+
+\topic{Spatial candidate and controls}
+We interpolate region colors using measured timestamps. For each available region, we compute a band-limited plane-orthogonal-to-skin (POS) trace [1], normalize it robustly and regress bounded contributions from centroid motion and area changes. Let $x_j(t)$ be the resulting trace, and $q_j$ its spectral concentration around the dominant frequency. Before a final normalization the fusion rule is
+\[
+ x(t)=\tfrac{1}{2}\operatorname{median}_{j}\,x_j(t)
+      +\tfrac{1}{2}\frac{\sum_j w_j x_j(t)}{\sum_j w_j},
+ \qquad w_j=\min\{0.48,\max\{0.10,q_j\}\}.
+\]
+The algorithm requires at least three usable regions. The dominant frequency must survive spectral, motion, background and temporal checks. At least two regions must agree within 6 BPM. With only two votes it additionally requires agreement with the pooled estimate. Prespecified settings and detailed eligibility logic are available in \texttt{dist/trial.js}.
+\newpage
+
+\hero{3 \quad Paired results}
+The released 6.0 rule applies a whole-recording veto before reporting local estimates. Window-only 6.0 removes this veto. The center and pooled RGB controls use the candidate's shared eligibility and nuisance checks. The center control uses the central waveform. Pooled RGB averages region colors before computing POS. The latter comparison changes both fusion and the extra regional vote, so it does not isolate the median alone.
+
+\topic{A gain relative to the released rule}
+Of 288 test windows from 96 recordings, 65 failed reference checks. Fourteen people supplied between 1 and 18 eligible windows each. Two supplied none. Each interval uses 2,000 paired bootstrap draws of the 14 contributors with replacement. All of a person's windows travel together, and each draw recomputes the ratio of total hits to total eligible windows. Only the first contrast was primary.
+
+{\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Method & Reports & Hits & Bad & Yield & MAE & RMSE & $L(4)$\\
+\midrule
+6.0 clip veto & 9 & 7 & 2 & 3.14\% & 9.41 & 18.35 & 0.996\\
+6.0 windows & 19 & 10 & 9 & 4.48\% & 14.11 & 22.10 & 1.076\\
+Center region & 24 & 10 & 14 & 4.48\% & 16.68 & 23.96 & 1.143\\
+Pooled RGB & 34 & 23 & 11 & 10.31\% & 7.67 & 13.02 & 1.045\\
+Spatial consensus & 30 & 21 & 9 & 9.42\% & 8.16 & 15.77 & 1.027\\
+\bottomrule
+\end{tabular*}\par}
+\captionx{\textbf{Table 1.} All methods share 223 eligible windows. MAE and RMSE in BPM use each method's own reports. Bad denotes a report with absolute error above 5 BPM.}
+
+\smallskip
+\includegraphics[width=\linewidth]{contrast.pdf}
+\captionx{\textbf{Figure 1.} Paired yield differences in percentage points. Secondary intervals are descriptive. The pooled comparison includes zero and its point estimate favors pooling.}
+
+\topic{What changes on the same windows?}
+All nine released reports were also reported by the candidate. Mean absolute error on these windows changed from 9.41 to 9.38 BPM. Across each method's own reports, coverage rose from 4.04\% to 13.45\% and signed bias changed from $-8.32$ to $-7.52$ BPM. Among the 21 windows shared by pooled and spatial estimates, pooled MAE was 5.04 BPM versus 5.34 for spatial consensus. Spatial fusion therefore has no demonstrated advantage on this sample.
+\newpage
+
+\hero{4 \quad Failure analysis and interpretation}
+\includegraphics[width=\linewidth]{views.pdf}
+\captionx{\textbf{Figure 2.} Spatial outcomes per view and exercise state. Each row sums to all eligible windows for that slice. The top and bottom partitions describe the same sample.}
+
+The right view contributed only two hits and four larger errors. The three reports from that view after exercise all exceeded tolerance. Across cameras, conditional MAE was 4.56 BPM before exercise and 12.88 after. These contrasts confound devices with viewing angles and include very few reports. They warrant matched acquisition experiments.
+
+\topic{Post hoc sensitivity}
+Nine participants gained yield relative to the released rule, five tied and none lost yield. Equal participant weighting gave a 6.11 percentage point gain. Leaving out one participant at a time gave gains from 5.66 to 6.83 points. Compared with pooling, two participants gained yield, nine tied and three lost yield. Cost sensitivity tells a different story. The candidate withheld 21 fewer estimates and added seven errors relative to 6.0, giving
+\[
+ L_{\mathrm{spatial}}(c)-L_{\mathrm{6.0}}(c)=(7c-21)/223 .
+\]
+At $c=3$ the loss is equal. At the locked $c=4$ the candidate fails the decision rule. In a separate synthetic challenge, hits under noise rose from 27 to 31 out of 32, while false reports on pure noise rose from 1 to 4 out of 32. Noise-only tests are needed alongside positive examples.
+
+\topic{Limitations and next experiment}
+Even the highest yield was only 10.31\%. The small number of clusters, reference exclusions, possible decoding artifacts and fixed whole-frame geometry limit inference. The optical reference may share errors with video. A thenar trace [3] lets us audit timestamps but lacks an independent target. A confirmatory palm study should rotate cameras between positions, synchronize ECG through independent markers and hold out participants and devices. We would retain the pooled control, tabulate all failures and freeze the cost before unblinding.
+
+\topic{Data and references}
+{\small Aggregate tables and the analysis lock are available in \repo{}. The software manuscript uses the same evaluation. No facial footage is distributed with these drafts.\par
+[1] \posref\par
+[2] \mcd\par
+[3] \thenarref\par}
+\end{document}

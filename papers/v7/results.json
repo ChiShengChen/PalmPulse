@@ -1,0 +1,3430 @@
+{
+  "all_all": {
+    "all": {
+      "video_v6": {
+        "total": 288,
+        "eligible": 223,
+        "accepted": 9,
+        "hit": 7,
+        "bad": 2,
+        "withheld": 214,
+        "coverage": 0.0403587,
+        "yield": 0.0313901,
+        "mae": 9.4082031,
+        "bias": -8.3240017,
+        "rmse": 18.3544473,
+        "loss": 0.9955157
+      },
+      "local6": {
+        "total": 288,
+        "eligible": 223,
+        "accepted": 19,
+        "hit": 10,
+        "bad": 9,
+        "withheld": 204,
+        "coverage": 0.0852018,
+        "yield": 0.044843,
+        "mae": 14.1134868,
+        "bias": -11.3505345,
+        "rmse": 22.1020942,
+        "loss": 1.0762332
+      },
+      "center": {
+        "total": 288,
+        "eligible": 223,
+        "accepted": 24,
+        "hit": 10,
+        "bad": 14,
+        "withheld": 199,
+        "coverage": 0.1076233,
+        "yield": 0.044843,
+        "mae": 16.6772461,
+        "bias": -11.9619141,
+        "rmse": 23.9553013,
+        "loss": 1.1434978
+      },
+      "pooled": {
+        "total": 288,
+        "eligible": 223,
+        "accepted": 34,
+        "hit": 23,
+        "bad": 11,
+        "withheld": 189,
+        "coverage": 0.1524664,
+        "yield": 0.103139,
+        "mae": 7.668773,
+        "bias": -6.7213925,
+        "rmse": 13.0160177,
+        "loss": 1.044843
+      },
+      "v7": {
+        "total": 288,
+        "eligible": 223,
+        "accepted": 30,
+        "hit": 21,
+        "bad": 9,
+        "withheld": 193,
+        "coverage": 0.1345291,
+        "yield": 0.0941704,
+        "mae": 8.164974,
+        "bias": -7.5183594,
+        "rmse": 15.7651473,
+        "loss": 1.0269058
+      }
+    },
+    "pairs": {
+      "video_v6": {
+        "key": "video_v6",
+        "a": {
+          "total": 288,
+          "eligible": 223,
+          "accepted": 9,
+          "hit": 7,
+          "bad": 2,
+          "withheld": 214,
+          "coverage": 0.0403587,
+          "yield": 0.0313901,
+          "mae": 9.4082031,
+          "bias": -8.3240017,
+          "rmse": 18.3544473,
+          "loss": 0.9955157
+        },
+        "b": {
+          "total": 288,
+          "eligible": 223,
+          "accepted": 30,
+          "hit": 21,
+          "bad": 9,
+          "withheld": 193,
+          "coverage": 0.1345291,
+          "yield": 0.0941704,
+          "mae": 8.164974,
+          "bias": -7.5183594,
+          "rmse": 15.7651473,
+          "loss": 1.0269058
+        },
+        "subjectCount": 14,
+        "common": {
+          "n": 9,
+          "a": 9.4082031,
+          "b": 9.3760851
+        },
+        "delta": 6.2780269,
+        "interval": [
+          3.6199095,
+          9.0909091
+        ],
+        "reasons": {
+          "weak": 68,
+          "drift": 36,
+          "motion": 33,
+          "framing": 27,
+          "disagree": 12,
+          "region": 9,
+          "light": 7,
+          "flat": 1
+        },
+        "extra": 21,
+        "lost": 0
+      },
+      "local6": {
+        "key": "local6",
+        "a": {
+          "total": 288,
+          "eligible": 223,
+          "accepted": 19,
+          "hit": 10,
+          "bad": 9,
+          "withheld": 204,
+          "coverage": 0.0852018,
+          "yield": 0.044843,
+          "mae": 14.1134868,
+          "bias": -11.3505345,
+          "rmse": 22.1020942,
+          "loss": 1.0762332
+        },
+        "b": {
+          "total": 288,
+          "eligible": 223,
+          "accepted": 30,
+          "hit": 21,
+          "bad": 9,
+          "withheld": 193,
+          "coverage": 0.1345291,
+          "yield": 0.0941704,
+          "mae": 8.164974,
+          "bias": -7.5183594,
+          "rmse": 15.7651473,
+          "loss": 1.0269058
+        },
+        "subjectCount": 14,
+        "common": {
+          "n": 15,
+          "a": 11.3554688,
+          "b": 11.3028646
+        },
+        "delta": 4.9327354,
+        "interval": [
+          2.811245,
+          7.3529412
+        ],
+        "reasons": {
+          "weak": 68,
+          "drift": 36,
+          "motion": 33,
+          "framing": 27,
+          "disagree": 12,
+          "region": 9,
+          "light": 7,
+          "flat": 1
+        },
+        "extra": 15,
+        "lost": 4
+      },
+      "center": {
+        "key": "center",
+        "a": {
+          "total": 288,
+          "eligible": 223,
+          "accepted": 24,
+          "hit": 10,
+          "bad": 14,
+          "withheld": 199,
+          "coverage": 0.1076233,
+          "yield": 0.044843,
+          "mae": 16.6772461,
+          "bias": -11.9619141,
+          "rmse": 23.9553013,
+          "loss": 1.1434978
+        },
+        "b": {
+          "total": 288,
+          "eligible": 223,
+          "accepted": 30,
+          "hit": 21,
+          "bad": 9,
+          "withheld": 193,
+          "coverage": 0.1345291,
+          "yield": 0.0941704,
+          "mae": 8.164974,
+          "bias": -7.5183594,
+          "rmse": 15.7651473,
+          "loss": 1.0269058
+        },
+        "subjectCount": 14,
+        "common": {
+          "n": 11,
+          "a": 13.0225497,
+          "b": 13.9362571
+        },
+        "delta": 4.9327354,
+        "interval": [
+          1.3452915,
+          8.8495575
+        ],
+        "reasons": {
+          "weak": 68,
+          "drift": 36,
+          "motion": 33,
+          "framing": 27,
+          "disagree": 12,
+          "region": 9,
+          "light": 7,
+          "flat": 1
+        },
+        "extra": 19,
+        "lost": 13
+      },
+      "pooled": {
+        "key": "pooled",
+        "a": {
+          "total": 288,
+          "eligible": 223,
+          "accepted": 34,
+          "hit": 23,
+          "bad": 11,
+          "withheld": 189,
+          "coverage": 0.1524664,
+          "yield": 0.103139,
+          "mae": 7.668773,
+          "bias": -6.7213925,
+          "rmse": 13.0160177,
+          "loss": 1.044843
+        },
+        "b": {
+          "total": 288,
+          "eligible": 223,
+          "accepted": 30,
+          "hit": 21,
+          "bad": 9,
+          "withheld": 193,
+          "coverage": 0.1345291,
+          "yield": 0.0941704,
+          "mae": 8.164974,
+          "bias": -7.5183594,
+          "rmse": 15.7651473,
+          "loss": 1.0269058
+        },
+        "subjectCount": 14,
+        "common": {
+          "n": 21,
+          "a": 5.0403646,
+          "b": 5.3368676
+        },
+        "delta": -0.896861,
+        "interval": [
+          -3.2407407,
+          1.3953488
+        ],
+        "reasons": {
+          "weak": 68,
+          "drift": 36,
+          "motion": 33,
+          "framing": 27,
+          "disagree": 12,
+          "region": 9,
+          "light": 7,
+          "flat": 1
+        },
+        "extra": 9,
+        "lost": 13
+      }
+    }
+  },
+  "all_before": {
+    "all": {
+      "video_v6": {
+        "total": 144,
+        "eligible": 112,
+        "accepted": 4,
+        "hit": 4,
+        "bad": 0,
+        "withheld": 108,
+        "coverage": 0.0357143,
+        "yield": 0.0357143,
+        "mae": 1.012207,
+        "bias": 0.0180664,
+        "rmse": 1.2338113,
+        "loss": 0.9642857
+      },
+      "local6": {
+        "total": 144,
+        "eligible": 112,
+        "accepted": 8,
+        "hit": 5,
+        "bad": 3,
+        "withheld": 104,
+        "coverage": 0.0714286,
+        "yield": 0.0446429,
+        "mae": 7.6818848,
+        "bias": -1.8244629,
+        "rmse": 13.2985527,
+        "loss": 1.0357143
+      },
+      "center": {
+        "total": 144,
+        "eligible": 112,
+        "accepted": 12,
+        "hit": 6,
+        "bad": 6,
+        "withheld": 100,
+        "coverage": 0.1071429,
+        "yield": 0.0535714,
+        "mae": 13.257487,
+        "bias": -4.211263,
+        "rmse": 21.1957851,
+        "loss": 1.1071429
+      },
+      "pooled": {
+        "total": 144,
+        "eligible": 112,
+        "accepted": 18,
+        "hit": 13,
+        "bad": 5,
+        "withheld": 94,
+        "coverage": 0.1607143,
+        "yield": 0.1160714,
+        "mae": 6.4788411,
+        "bias": -5.5289714,
+        "rmse": 11.5851166,
+        "loss": 1.0178571
+      },
+      "v7": {
+        "total": 144,
+        "eligible": 112,
+        "accepted": 17,
+        "hit": 13,
+        "bad": 4,
+        "withheld": 95,
+        "coverage": 0.1517857,
+        "yield": 0.1160714,
+        "mae": 4.5589384,
+        "bias": -3.8321461,
+        "rmse": 8.5803361,
+        "loss": 0.9910714
+      }
+    },
+    "pairs": {
+      "video_v6": {
+        "key": "video_v6",
+        "a": {
+          "total": 144,
+          "eligible": 112,
+          "accepted": 4,
+          "hit": 4,
+          "bad": 0,
+          "withheld": 108,
+          "coverage": 0.0357143,
+          "yield": 0.0357143,
+          "mae": 1.012207,
+          "bias": 0.0180664,
+          "rmse": 1.2338113,
+          "loss": 0.9642857
+        },
+        "b": {
+          "total": 144,
+          "eligible": 112,
+          "accepted": 17,
+          "hit": 13,
+          "bad": 4,
+          "withheld": 95,
+          "coverage": 0.1517857,
+          "yield": 0.1160714,
+          "mae": 4.5589384,
+          "bias": -3.8321461,
+          "rmse": 8.5803361,
+          "loss": 0.9910714
+        },
+        "subjectCount": 14,
+        "common": {
+          "n": 4,
+          "a": 1.012207,
+          "b": 0.8149414
+        },
+        "delta": 8.0357143,
+        "interval": [
+          4.2735043,
+          12.5
+        ],
+        "reasons": {
+          "weak": 40,
+          "drift": 16,
+          "motion": 15,
+          "framing": 12,
+          "disagree": 5,
+          "light": 4,
+          "region": 3
+        },
+        "extra": 13,
+        "lost": 0
+      },
+      "local6": {
+        "key": "local6",
+        "a": {
+          "total": 144,
+          "eligible": 112,
+          "accepted": 8,
+          "hit": 5,
+          "bad": 3,
+          "withheld": 104,
+          "coverage": 0.0714286,
+          "yield": 0.0446429,
+          "mae": 7.6818848,
+          "bias": -1.8244629,
+          "rmse": 13.2985527,
+          "loss": 1.0357143
+        },
+        "b": {
+          "total": 144,
+          "eligible": 112,
+          "accepted": 17,
+          "hit": 13,
+          "bad": 4,
+          "withheld": 95,
+          "coverage": 0.1517857,
+          "yield": 0.1160714,
+          "mae": 4.5589384,
+          "bias": -3.8321461,
+          "rmse": 8.5803361,
+          "loss": 0.9910714
+        },
+        "subjectCount": 14,
+        "common": {
+          "n": 5,
+          "a": 0.8984375,
+          "b": 0.740625
+        },
+        "delta": 7.1428571,
+        "interval": [
+          3.1746032,
+          11.6504854
+        ],
+        "reasons": {
+          "weak": 40,
+          "drift": 16,
+          "motion": 15,
+          "framing": 12,
+          "disagree": 5,
+          "light": 4,
+          "region": 3
+        },
+        "extra": 12,
+        "lost": 3
+      },
+      "center": {
+        "key": "center",
+        "a": {
+          "total": 144,
+          "eligible": 112,
+          "accepted": 12,
+          "hit": 6,
+          "bad": 6,
+          "withheld": 100,
+          "coverage": 0.1071429,
+          "yield": 0.0535714,
+          "mae": 13.257487,
+          "bias": -4.211263,
+          "rmse": 21.1957851,
+          "loss": 1.1071429
+        },
+        "b": {
+          "total": 144,
+          "eligible": 112,
+          "accepted": 17,
+          "hit": 13,
+          "bad": 4,
+          "withheld": 95,
+          "coverage": 0.1517857,
+          "yield": 0.1160714,
+          "mae": 4.5589384,
+          "bias": -3.8321461,
+          "rmse": 8.5803361,
+          "loss": 0.9910714
+        },
+        "subjectCount": 14,
+        "common": {
+          "n": 6,
+          "a": 2.930013,
+          "b": 4.0218099
+        },
+        "delta": 6.25,
+        "interval": [
+          0.9433962,
+          12.173913
+        ],
+        "reasons": {
+          "weak": 40,
+          "drift": 16,
+          "motion": 15,
+          "framing": 12,
+          "disagree": 5,
+          "light": 4,
+          "region": 3
+        },
+        "extra": 11,
+        "lost": 6
+      },
+      "pooled": {
+        "key": "pooled",
+        "a": {
+          "total": 144,
+          "eligible": 112,
+          "accepted": 18,
+          "hit": 13,
+          "bad": 5,
+          "withheld": 94,
+          "coverage": 0.1607143,
+          "yield": 0.1160714,
+          "mae": 6.4788411,
+          "bias": -5.5289714,
+          "rmse": 11.5851166,
+          "loss": 1.0178571
+        },
+        "b": {
+          "total": 144,
+          "eligible": 112,
+          "accepted": 17,
+          "hit": 13,
+          "bad": 4,
+          "withheld": 95,
+          "coverage": 0.1517857,
+          "yield": 0.1160714,
+          "mae": 4.5589384,
+          "bias": -3.8321461,
+          "rmse": 8.5803361,
+          "loss": 0.9910714
+        },
+        "subjectCount": 14,
+        "common": {
+          "n": 11,
+          "a": 2.9312855,
+          "b": 3.6791548
+        },
+        "delta": 0,
+        "interval": [
+          -3.4188034,
+          3.4188034
+        ],
+        "reasons": {
+          "weak": 40,
+          "drift": 16,
+          "motion": 15,
+          "framing": 12,
+          "disagree": 5,
+          "light": 4,
+          "region": 3
+        },
+        "extra": 6,
+        "lost": 7
+      }
+    }
+  },
+  "all_after": {
+    "all": {
+      "video_v6": {
+        "total": 144,
+        "eligible": 111,
+        "accepted": 5,
+        "hit": 3,
+        "bad": 2,
+        "withheld": 106,
+        "coverage": 0.045045,
+        "yield": 0.027027,
+        "mae": 16.125,
+        "bias": -14.9976563,
+        "rmse": 24.6003352,
+        "loss": 1.027027
+      },
+      "local6": {
+        "total": 144,
+        "eligible": 111,
+        "accepted": 11,
+        "hit": 5,
+        "bad": 6,
+        "withheld": 100,
+        "coverage": 0.0990991,
+        "yield": 0.045045,
+        "mae": 18.7910156,
+        "bias": -18.2785866,
+        "rmse": 26.7424361,
+        "loss": 1.1171171
+      },
+      "center": {
+        "total": 144,
+        "eligible": 111,
+        "accepted": 12,
+        "hit": 4,
+        "bad": 8,
+        "withheld": 99,
+        "coverage": 0.1081081,
+        "yield": 0.036036,
+        "mae": 20.0970052,
+        "bias": -19.7125651,
+        "rmse": 26.4282351,
+        "loss": 1.1801802
+      },
+      "pooled": {
+        "total": 144,
+        "eligible": 111,
+        "accepted": 16,
+        "hit": 10,
+        "bad": 6,
+        "withheld": 95,
+        "coverage": 0.1441441,
+        "yield": 0.0900901,
+        "mae": 9.0074463,
+        "bias": -8.0628662,
+        "rmse": 14.4574801,
+        "loss": 1.0720721
+      },
+      "v7": {
+        "total": 144,
+        "eligible": 111,
+        "accepted": 13,
+        "hit": 8,
+        "bad": 5,
+        "withheld": 98,
+        "coverage": 0.1171171,
+        "yield": 0.0720721,
+        "mae": 12.8805589,
+        "bias": -12.3387921,
+        "rmse": 21.8467023,
+        "loss": 1.0630631
+      }
+    },
+    "pairs": {
+      "video_v6": {
+        "key": "video_v6",
+        "a": {
+          "total": 144,
+          "eligible": 111,
+          "accepted": 5,
+          "hit": 3,
+          "bad": 2,
+          "withheld": 106,
+          "coverage": 0.045045,
+          "yield": 0.027027,
+          "mae": 16.125,
+          "bias": -14.9976563,
+          "rmse": 24.6003352,
+          "loss": 1.027027
+        },
+        "b": {
+          "total": 144,
+          "eligible": 111,
+          "accepted": 13,
+          "hit": 8,
+          "bad": 5,
+          "withheld": 98,
+          "coverage": 0.1171171,
+          "yield": 0.0720721,
+          "mae": 12.8805589,
+          "bias": -12.3387921,
+          "rmse": 21.8467023,
+          "loss": 1.0630631
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 5,
+          "a": 16.125,
+          "b": 16.225
+        },
+        "delta": 4.5045045,
+        "interval": [
+          0.9009009,
+          8.8495575
+        ],
+        "reasons": {
+          "weak": 28,
+          "drift": 20,
+          "motion": 18,
+          "framing": 15,
+          "disagree": 7,
+          "region": 6,
+          "light": 3,
+          "flat": 1
+        },
+        "extra": 8,
+        "lost": 0
+      },
+      "local6": {
+        "key": "local6",
+        "a": {
+          "total": 144,
+          "eligible": 111,
+          "accepted": 11,
+          "hit": 5,
+          "bad": 6,
+          "withheld": 100,
+          "coverage": 0.0990991,
+          "yield": 0.045045,
+          "mae": 18.7910156,
+          "bias": -18.2785866,
+          "rmse": 26.7424361,
+          "loss": 1.1171171
+        },
+        "b": {
+          "total": 144,
+          "eligible": 111,
+          "accepted": 13,
+          "hit": 8,
+          "bad": 5,
+          "withheld": 98,
+          "coverage": 0.1171171,
+          "yield": 0.0720721,
+          "mae": 12.8805589,
+          "bias": -12.3387921,
+          "rmse": 21.8467023,
+          "loss": 1.0630631
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 10,
+          "a": 16.5839844,
+          "b": 16.5839844
+        },
+        "delta": 2.7027027,
+        "interval": [
+          0,
+          5.4054054
+        ],
+        "reasons": {
+          "weak": 28,
+          "drift": 20,
+          "motion": 18,
+          "framing": 15,
+          "disagree": 7,
+          "region": 6,
+          "light": 3,
+          "flat": 1
+        },
+        "extra": 3,
+        "lost": 1
+      },
+      "center": {
+        "key": "center",
+        "a": {
+          "total": 144,
+          "eligible": 111,
+          "accepted": 12,
+          "hit": 4,
+          "bad": 8,
+          "withheld": 99,
+          "coverage": 0.1081081,
+          "yield": 0.036036,
+          "mae": 20.0970052,
+          "bias": -19.7125651,
+          "rmse": 26.4282351,
+          "loss": 1.1801802
+        },
+        "b": {
+          "total": 144,
+          "eligible": 111,
+          "accepted": 13,
+          "hit": 8,
+          "bad": 5,
+          "withheld": 98,
+          "coverage": 0.1171171,
+          "yield": 0.0720721,
+          "mae": 12.8805589,
+          "bias": -12.3387921,
+          "rmse": 21.8467023,
+          "loss": 1.0630631
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 5,
+          "a": 25.1335937,
+          "b": 25.8335937
+        },
+        "delta": 3.6036036,
+        "interval": [
+          0,
+          7.9646018
+        ],
+        "reasons": {
+          "weak": 28,
+          "drift": 20,
+          "motion": 18,
+          "framing": 15,
+          "disagree": 7,
+          "region": 6,
+          "light": 3,
+          "flat": 1
+        },
+        "extra": 8,
+        "lost": 7
+      },
+      "pooled": {
+        "key": "pooled",
+        "a": {
+          "total": 144,
+          "eligible": 111,
+          "accepted": 16,
+          "hit": 10,
+          "bad": 6,
+          "withheld": 95,
+          "coverage": 0.1441441,
+          "yield": 0.0900901,
+          "mae": 9.0074463,
+          "bias": -8.0628662,
+          "rmse": 14.4574801,
+          "loss": 1.0720721
+        },
+        "b": {
+          "total": 144,
+          "eligible": 111,
+          "accepted": 13,
+          "hit": 8,
+          "bad": 5,
+          "withheld": 98,
+          "coverage": 0.1171171,
+          "yield": 0.0720721,
+          "mae": 12.8805589,
+          "bias": -12.3387921,
+          "rmse": 21.8467023,
+          "loss": 1.0630631
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 10,
+          "a": 7.3603516,
+          "b": 7.1603516
+        },
+        "delta": -1.8018018,
+        "interval": [
+          -6.1946903,
+          1.8691589
+        ],
+        "reasons": {
+          "weak": 28,
+          "drift": 20,
+          "motion": 18,
+          "framing": 15,
+          "disagree": 7,
+          "region": 6,
+          "light": 3,
+          "flat": 1
+        },
+        "extra": 3,
+        "lost": 6
+      }
+    }
+  },
+  "front_all": {
+    "all": {
+      "video_v6": {
+        "total": 96,
+        "eligible": 74,
+        "accepted": 0,
+        "hit": 0,
+        "bad": 0,
+        "withheld": 74,
+        "coverage": 0,
+        "yield": 0,
+        "mae": null,
+        "bias": null,
+        "rmse": null,
+        "loss": 1
+      },
+      "local6": {
+        "total": 96,
+        "eligible": 74,
+        "accepted": 1,
+        "hit": 1,
+        "bad": 0,
+        "withheld": 73,
+        "coverage": 0.0135135,
+        "yield": 0.0135135,
+        "mae": 1.921875,
+        "bias": -1.921875,
+        "rmse": 1.921875,
+        "loss": 0.9864865
+      },
+      "center": {
+        "total": 96,
+        "eligible": 74,
+        "accepted": 4,
+        "hit": 3,
+        "bad": 1,
+        "withheld": 70,
+        "coverage": 0.0540541,
+        "yield": 0.0405405,
+        "mae": 6.3652344,
+        "bias": -5.5371094,
+        "rmse": 11.5028662,
+        "loss": 1
+      },
+      "pooled": {
+        "total": 96,
+        "eligible": 74,
+        "accepted": 13,
+        "hit": 13,
+        "bad": 0,
+        "withheld": 61,
+        "coverage": 0.1756757,
+        "yield": 0.1756757,
+        "mae": 1.3300781,
+        "bias": -0.2161959,
+        "rmse": 1.8034643,
+        "loss": 0.8243243
+      },
+      "v7": {
+        "total": 96,
+        "eligible": 74,
+        "accepted": 10,
+        "hit": 9,
+        "bad": 1,
+        "withheld": 64,
+        "coverage": 0.1351351,
+        "yield": 0.1216216,
+        "mae": 1.6955078,
+        "bias": -0.5912109,
+        "rmse": 2.4495068,
+        "loss": 0.9189189
+      }
+    },
+    "pairs": {
+      "video_v6": {
+        "key": "video_v6",
+        "a": {
+          "total": 96,
+          "eligible": 74,
+          "accepted": 0,
+          "hit": 0,
+          "bad": 0,
+          "withheld": 74,
+          "coverage": 0,
+          "yield": 0,
+          "mae": null,
+          "bias": null,
+          "rmse": null,
+          "loss": 1
+        },
+        "b": {
+          "total": 96,
+          "eligible": 74,
+          "accepted": 10,
+          "hit": 9,
+          "bad": 1,
+          "withheld": 64,
+          "coverage": 0.1351351,
+          "yield": 0.1216216,
+          "mae": 1.6955078,
+          "bias": -0.5912109,
+          "rmse": 2.4495068,
+          "loss": 0.9189189
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 0,
+          "a": null,
+          "b": null
+        },
+        "delta": 12.1621622,
+        "interval": [
+          5.1282051,
+          21.2121212
+        ],
+        "reasons": {
+          "weak": 22,
+          "motion": 19,
+          "drift": 11,
+          "region": 6,
+          "disagree": 5,
+          "flat": 1
+        },
+        "extra": 10,
+        "lost": 0
+      },
+      "local6": {
+        "key": "local6",
+        "a": {
+          "total": 96,
+          "eligible": 74,
+          "accepted": 1,
+          "hit": 1,
+          "bad": 0,
+          "withheld": 73,
+          "coverage": 0.0135135,
+          "yield": 0.0135135,
+          "mae": 1.921875,
+          "bias": -1.921875,
+          "rmse": 1.921875,
+          "loss": 0.9864865
+        },
+        "b": {
+          "total": 96,
+          "eligible": 74,
+          "accepted": 10,
+          "hit": 9,
+          "bad": 1,
+          "withheld": 64,
+          "coverage": 0.1351351,
+          "yield": 0.1216216,
+          "mae": 1.6955078,
+          "bias": -0.5912109,
+          "rmse": 2.4495068,
+          "loss": 0.9189189
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 1,
+          "a": 1.921875,
+          "b": 2.421875
+        },
+        "delta": 10.8108108,
+        "interval": [
+          3.9473684,
+          18.8405797
+        ],
+        "reasons": {
+          "weak": 22,
+          "motion": 19,
+          "drift": 11,
+          "region": 6,
+          "disagree": 5,
+          "flat": 1
+        },
+        "extra": 9,
+        "lost": 0
+      },
+      "center": {
+        "key": "center",
+        "a": {
+          "total": 96,
+          "eligible": 74,
+          "accepted": 4,
+          "hit": 3,
+          "bad": 1,
+          "withheld": 70,
+          "coverage": 0.0540541,
+          "yield": 0.0405405,
+          "mae": 6.3652344,
+          "bias": -5.5371094,
+          "rmse": 11.5028662,
+          "loss": 1
+        },
+        "b": {
+          "total": 96,
+          "eligible": 74,
+          "accepted": 10,
+          "hit": 9,
+          "bad": 1,
+          "withheld": 64,
+          "coverage": 0.1351351,
+          "yield": 0.1216216,
+          "mae": 1.6955078,
+          "bias": -0.5912109,
+          "rmse": 2.4495068,
+          "loss": 0.9189189
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 3,
+          "a": 0.8417969,
+          "b": 1.296224
+        },
+        "delta": 8.1081081,
+        "interval": [
+          1.4285714,
+          16
+        ],
+        "reasons": {
+          "weak": 22,
+          "motion": 19,
+          "drift": 11,
+          "region": 6,
+          "disagree": 5,
+          "flat": 1
+        },
+        "extra": 7,
+        "lost": 1
+      },
+      "pooled": {
+        "key": "pooled",
+        "a": {
+          "total": 96,
+          "eligible": 74,
+          "accepted": 13,
+          "hit": 13,
+          "bad": 0,
+          "withheld": 61,
+          "coverage": 0.1756757,
+          "yield": 0.1756757,
+          "mae": 1.3300781,
+          "bias": -0.2161959,
+          "rmse": 1.8034643,
+          "loss": 0.8243243
+        },
+        "b": {
+          "total": 96,
+          "eligible": 74,
+          "accepted": 10,
+          "hit": 9,
+          "bad": 1,
+          "withheld": 64,
+          "coverage": 0.1351351,
+          "yield": 0.1216216,
+          "mae": 1.6955078,
+          "bias": -0.5912109,
+          "rmse": 2.4495068,
+          "loss": 0.9189189
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 8,
+          "a": 1.5595703,
+          "b": 0.9970703
+        },
+        "delta": -5.4054054,
+        "interval": [
+          -12.1621622,
+          1.3333333
+        ],
+        "reasons": {
+          "weak": 22,
+          "motion": 19,
+          "drift": 11,
+          "region": 6,
+          "disagree": 5,
+          "flat": 1
+        },
+        "extra": 2,
+        "lost": 5
+      }
+    }
+  },
+  "front_before": {
+    "all": {
+      "video_v6": {
+        "total": 48,
+        "eligible": 37,
+        "accepted": 0,
+        "hit": 0,
+        "bad": 0,
+        "withheld": 37,
+        "coverage": 0,
+        "yield": 0,
+        "mae": null,
+        "bias": null,
+        "rmse": null,
+        "loss": 1
+      },
+      "local6": {
+        "total": 48,
+        "eligible": 37,
+        "accepted": 0,
+        "hit": 0,
+        "bad": 0,
+        "withheld": 37,
+        "coverage": 0,
+        "yield": 0,
+        "mae": null,
+        "bias": null,
+        "rmse": null,
+        "loss": 1
+      },
+      "center": {
+        "total": 48,
+        "eligible": 37,
+        "accepted": 4,
+        "hit": 3,
+        "bad": 1,
+        "withheld": 33,
+        "coverage": 0.1081081,
+        "yield": 0.0810811,
+        "mae": 6.3652344,
+        "bias": -5.5371094,
+        "rmse": 11.5028662,
+        "loss": 1
+      },
+      "pooled": {
+        "total": 48,
+        "eligible": 37,
+        "accepted": 8,
+        "hit": 8,
+        "bad": 0,
+        "withheld": 29,
+        "coverage": 0.2162162,
+        "yield": 0.2162162,
+        "mae": 1.5976563,
+        "bias": -0.0883789,
+        "rmse": 2.113228,
+        "loss": 0.7837838
+      },
+      "v7": {
+        "total": 48,
+        "eligible": 37,
+        "accepted": 6,
+        "hit": 5,
+        "bad": 1,
+        "withheld": 31,
+        "coverage": 0.1621622,
+        "yield": 0.1351351,
+        "mae": 2.1542969,
+        "bias": -0.7148438,
+        "rmse": 2.9628582,
+        "loss": 0.9459459
+      }
+    },
+    "pairs": {
+      "video_v6": {
+        "key": "video_v6",
+        "a": {
+          "total": 48,
+          "eligible": 37,
+          "accepted": 0,
+          "hit": 0,
+          "bad": 0,
+          "withheld": 37,
+          "coverage": 0,
+          "yield": 0,
+          "mae": null,
+          "bias": null,
+          "rmse": null,
+          "loss": 1
+        },
+        "b": {
+          "total": 48,
+          "eligible": 37,
+          "accepted": 6,
+          "hit": 5,
+          "bad": 1,
+          "withheld": 31,
+          "coverage": 0.1621622,
+          "yield": 0.1351351,
+          "mae": 2.1542969,
+          "bias": -0.7148438,
+          "rmse": 2.9628582,
+          "loss": 0.9459459
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 0,
+          "a": null,
+          "b": null
+        },
+        "delta": 13.5135135,
+        "interval": [
+          2.7027027,
+          27.7777778
+        ],
+        "reasons": {
+          "weak": 11,
+          "motion": 10,
+          "drift": 6,
+          "region": 3,
+          "disagree": 1
+        },
+        "extra": 6,
+        "lost": 0
+      },
+      "local6": {
+        "key": "local6",
+        "a": {
+          "total": 48,
+          "eligible": 37,
+          "accepted": 0,
+          "hit": 0,
+          "bad": 0,
+          "withheld": 37,
+          "coverage": 0,
+          "yield": 0,
+          "mae": null,
+          "bias": null,
+          "rmse": null,
+          "loss": 1
+        },
+        "b": {
+          "total": 48,
+          "eligible": 37,
+          "accepted": 6,
+          "hit": 5,
+          "bad": 1,
+          "withheld": 31,
+          "coverage": 0.1621622,
+          "yield": 0.1351351,
+          "mae": 2.1542969,
+          "bias": -0.7148438,
+          "rmse": 2.9628582,
+          "loss": 0.9459459
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 0,
+          "a": null,
+          "b": null
+        },
+        "delta": 13.5135135,
+        "interval": [
+          2.7027027,
+          27.7777778
+        ],
+        "reasons": {
+          "weak": 11,
+          "motion": 10,
+          "drift": 6,
+          "region": 3,
+          "disagree": 1
+        },
+        "extra": 6,
+        "lost": 0
+      },
+      "center": {
+        "key": "center",
+        "a": {
+          "total": 48,
+          "eligible": 37,
+          "accepted": 4,
+          "hit": 3,
+          "bad": 1,
+          "withheld": 33,
+          "coverage": 0.1081081,
+          "yield": 0.0810811,
+          "mae": 6.3652344,
+          "bias": -5.5371094,
+          "rmse": 11.5028662,
+          "loss": 1
+        },
+        "b": {
+          "total": 48,
+          "eligible": 37,
+          "accepted": 6,
+          "hit": 5,
+          "bad": 1,
+          "withheld": 31,
+          "coverage": 0.1621622,
+          "yield": 0.1351351,
+          "mae": 2.1542969,
+          "bias": -0.7148438,
+          "rmse": 2.9628582,
+          "loss": 0.9459459
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 3,
+          "a": 0.8417969,
+          "b": 1.296224
+        },
+        "delta": 5.4054054,
+        "interval": [
+          0,
+          13.1578947
+        ],
+        "reasons": {
+          "weak": 11,
+          "motion": 10,
+          "drift": 6,
+          "region": 3,
+          "disagree": 1
+        },
+        "extra": 3,
+        "lost": 1
+      },
+      "pooled": {
+        "key": "pooled",
+        "a": {
+          "total": 48,
+          "eligible": 37,
+          "accepted": 8,
+          "hit": 8,
+          "bad": 0,
+          "withheld": 29,
+          "coverage": 0.2162162,
+          "yield": 0.2162162,
+          "mae": 1.5976563,
+          "bias": -0.0883789,
+          "rmse": 2.113228,
+          "loss": 0.7837838
+        },
+        "b": {
+          "total": 48,
+          "eligible": 37,
+          "accepted": 6,
+          "hit": 5,
+          "bad": 1,
+          "withheld": 31,
+          "coverage": 0.1621622,
+          "yield": 0.1351351,
+          "mae": 2.1542969,
+          "bias": -0.7148438,
+          "rmse": 2.9628582,
+          "loss": 0.9459459
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 5,
+          "a": 1.8738281,
+          "b": 1.2738281
+        },
+        "delta": -8.1081081,
+        "interval": [
+          -16.2162162,
+          0
+        ],
+        "reasons": {
+          "weak": 11,
+          "motion": 10,
+          "drift": 6,
+          "region": 3,
+          "disagree": 1
+        },
+        "extra": 1,
+        "lost": 3
+      }
+    }
+  },
+  "front_after": {
+    "all": {
+      "video_v6": {
+        "total": 48,
+        "eligible": 37,
+        "accepted": 0,
+        "hit": 0,
+        "bad": 0,
+        "withheld": 37,
+        "coverage": 0,
+        "yield": 0,
+        "mae": null,
+        "bias": null,
+        "rmse": null,
+        "loss": 1
+      },
+      "local6": {
+        "total": 48,
+        "eligible": 37,
+        "accepted": 1,
+        "hit": 1,
+        "bad": 0,
+        "withheld": 36,
+        "coverage": 0.027027,
+        "yield": 0.027027,
+        "mae": 1.921875,
+        "bias": -1.921875,
+        "rmse": 1.921875,
+        "loss": 0.972973
+      },
+      "center": {
+        "total": 48,
+        "eligible": 37,
+        "accepted": 0,
+        "hit": 0,
+        "bad": 0,
+        "withheld": 37,
+        "coverage": 0,
+        "yield": 0,
+        "mae": null,
+        "bias": null,
+        "rmse": null,
+        "loss": 1
+      },
+      "pooled": {
+        "total": 48,
+        "eligible": 37,
+        "accepted": 5,
+        "hit": 5,
+        "bad": 0,
+        "withheld": 32,
+        "coverage": 0.1351351,
+        "yield": 0.1351351,
+        "mae": 0.9019531,
+        "bias": -0.4207031,
+        "rmse": 1.1451134,
+        "loss": 0.8648649
+      },
+      "v7": {
+        "total": 48,
+        "eligible": 37,
+        "accepted": 4,
+        "hit": 4,
+        "bad": 0,
+        "withheld": 33,
+        "coverage": 0.1081081,
+        "yield": 0.1081081,
+        "mae": 1.0073242,
+        "bias": -0.4057617,
+        "rmse": 1.3536675,
+        "loss": 0.8918919
+      }
+    },
+    "pairs": {
+      "video_v6": {
+        "key": "video_v6",
+        "a": {
+          "total": 48,
+          "eligible": 37,
+          "accepted": 0,
+          "hit": 0,
+          "bad": 0,
+          "withheld": 37,
+          "coverage": 0,
+          "yield": 0,
+          "mae": null,
+          "bias": null,
+          "rmse": null,
+          "loss": 1
+        },
+        "b": {
+          "total": 48,
+          "eligible": 37,
+          "accepted": 4,
+          "hit": 4,
+          "bad": 0,
+          "withheld": 33,
+          "coverage": 0.1081081,
+          "yield": 0.1081081,
+          "mae": 1.0073242,
+          "bias": -0.4057617,
+          "rmse": 1.3536675,
+          "loss": 0.8918919
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 0,
+          "a": null,
+          "b": null
+        },
+        "delta": 10.8108108,
+        "interval": [
+          0,
+          24.3243243
+        ],
+        "reasons": {
+          "weak": 11,
+          "motion": 9,
+          "drift": 5,
+          "disagree": 4,
+          "region": 3,
+          "flat": 1
+        },
+        "extra": 4,
+        "lost": 0
+      },
+      "local6": {
+        "key": "local6",
+        "a": {
+          "total": 48,
+          "eligible": 37,
+          "accepted": 1,
+          "hit": 1,
+          "bad": 0,
+          "withheld": 36,
+          "coverage": 0.027027,
+          "yield": 0.027027,
+          "mae": 1.921875,
+          "bias": -1.921875,
+          "rmse": 1.921875,
+          "loss": 0.972973
+        },
+        "b": {
+          "total": 48,
+          "eligible": 37,
+          "accepted": 4,
+          "hit": 4,
+          "bad": 0,
+          "withheld": 33,
+          "coverage": 0.1081081,
+          "yield": 0.1081081,
+          "mae": 1.0073242,
+          "bias": -0.4057617,
+          "rmse": 1.3536675,
+          "loss": 0.8918919
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 1,
+          "a": 1.921875,
+          "b": 2.421875
+        },
+        "delta": 8.1081081,
+        "interval": [
+          0,
+          16.2162162
+        ],
+        "reasons": {
+          "weak": 11,
+          "motion": 9,
+          "drift": 5,
+          "disagree": 4,
+          "region": 3,
+          "flat": 1
+        },
+        "extra": 3,
+        "lost": 0
+      },
+      "center": {
+        "key": "center",
+        "a": {
+          "total": 48,
+          "eligible": 37,
+          "accepted": 0,
+          "hit": 0,
+          "bad": 0,
+          "withheld": 37,
+          "coverage": 0,
+          "yield": 0,
+          "mae": null,
+          "bias": null,
+          "rmse": null,
+          "loss": 1
+        },
+        "b": {
+          "total": 48,
+          "eligible": 37,
+          "accepted": 4,
+          "hit": 4,
+          "bad": 0,
+          "withheld": 33,
+          "coverage": 0.1081081,
+          "yield": 0.1081081,
+          "mae": 1.0073242,
+          "bias": -0.4057617,
+          "rmse": 1.3536675,
+          "loss": 0.8918919
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 0,
+          "a": null,
+          "b": null
+        },
+        "delta": 10.8108108,
+        "interval": [
+          0,
+          24.3243243
+        ],
+        "reasons": {
+          "weak": 11,
+          "motion": 9,
+          "drift": 5,
+          "disagree": 4,
+          "region": 3,
+          "flat": 1
+        },
+        "extra": 4,
+        "lost": 0
+      },
+      "pooled": {
+        "key": "pooled",
+        "a": {
+          "total": 48,
+          "eligible": 37,
+          "accepted": 5,
+          "hit": 5,
+          "bad": 0,
+          "withheld": 32,
+          "coverage": 0.1351351,
+          "yield": 0.1351351,
+          "mae": 0.9019531,
+          "bias": -0.4207031,
+          "rmse": 1.1451134,
+          "loss": 0.8648649
+        },
+        "b": {
+          "total": 48,
+          "eligible": 37,
+          "accepted": 4,
+          "hit": 4,
+          "bad": 0,
+          "withheld": 33,
+          "coverage": 0.1081081,
+          "yield": 0.1081081,
+          "mae": 1.0073242,
+          "bias": -0.4057617,
+          "rmse": 1.3536675,
+          "loss": 0.8918919
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 3,
+          "a": 1.0358073,
+          "b": 0.5358073
+        },
+        "delta": -2.7027027,
+        "interval": [
+          -10.8108108,
+          5.7142857
+        ],
+        "reasons": {
+          "weak": 11,
+          "motion": 9,
+          "drift": 5,
+          "disagree": 4,
+          "region": 3,
+          "flat": 1
+        },
+        "extra": 1,
+        "lost": 2
+      }
+    }
+  },
+  "left_all": {
+    "all": {
+      "video_v6": {
+        "total": 96,
+        "eligible": 76,
+        "accepted": 7,
+        "hit": 7,
+        "bad": 0,
+        "withheld": 69,
+        "coverage": 0.0921053,
+        "yield": 0.0921053,
+        "mae": 1.0513393,
+        "bias": 0.3426339,
+        "rmse": 1.2449277,
+        "loss": 0.9078947
+      },
+      "local6": {
+        "total": 96,
+        "eligible": 76,
+        "accepted": 13,
+        "hit": 9,
+        "bad": 4,
+        "withheld": 63,
+        "coverage": 0.1710526,
+        "yield": 0.1184211,
+        "mae": 6.6583534,
+        "bias": -5.8395433,
+        "rmse": 13.3070029,
+        "loss": 1.0394737
+      },
+      "center": {
+        "total": 96,
+        "eligible": 76,
+        "accepted": 8,
+        "hit": 5,
+        "bad": 3,
+        "withheld": 68,
+        "coverage": 0.1052632,
+        "yield": 0.0657895,
+        "mae": 4.7441406,
+        "bias": -4.5048828,
+        "rmse": 7.555558,
+        "loss": 1.0526316
+      },
+      "pooled": {
+        "total": 96,
+        "eligible": 76,
+        "accepted": 14,
+        "hit": 9,
+        "bad": 5,
+        "withheld": 62,
+        "coverage": 0.1842105,
+        "yield": 0.1184211,
+        "mae": 6.1219308,
+        "bias": -5.4319196,
+        "rmse": 10.2229904,
+        "loss": 1.0789474
+      },
+      "v7": {
+        "total": 96,
+        "eligible": 76,
+        "accepted": 14,
+        "hit": 10,
+        "bad": 4,
+        "withheld": 62,
+        "coverage": 0.1842105,
+        "yield": 0.1315789,
+        "mae": 5.0104632,
+        "bias": -4.413644,
+        "rmse": 8.7533682,
+        "loss": 1.0263158
+      }
+    },
+    "pairs": {
+      "video_v6": {
+        "key": "video_v6",
+        "a": {
+          "total": 96,
+          "eligible": 76,
+          "accepted": 7,
+          "hit": 7,
+          "bad": 0,
+          "withheld": 69,
+          "coverage": 0.0921053,
+          "yield": 0.0921053,
+          "mae": 1.0513393,
+          "bias": 0.3426339,
+          "rmse": 1.2449277,
+          "loss": 0.9078947
+        },
+        "b": {
+          "total": 96,
+          "eligible": 76,
+          "accepted": 14,
+          "hit": 10,
+          "bad": 4,
+          "withheld": 62,
+          "coverage": 0.1842105,
+          "yield": 0.1315789,
+          "mae": 5.0104632,
+          "bias": -4.413644,
+          "rmse": 8.7533682,
+          "loss": 1.0263158
+        },
+        "subjectCount": 14,
+        "common": {
+          "n": 7,
+          "a": 1.0513393,
+          "b": 0.8671875
+        },
+        "delta": 3.9473684,
+        "interval": [
+          0,
+          10.1265823
+        ],
+        "reasons": {
+          "weak": 18,
+          "framing": 17,
+          "drift": 12,
+          "motion": 5,
+          "disagree": 5,
+          "region": 3,
+          "light": 2
+        },
+        "extra": 7,
+        "lost": 0
+      },
+      "local6": {
+        "key": "local6",
+        "a": {
+          "total": 96,
+          "eligible": 76,
+          "accepted": 13,
+          "hit": 9,
+          "bad": 4,
+          "withheld": 63,
+          "coverage": 0.1710526,
+          "yield": 0.1184211,
+          "mae": 6.6583534,
+          "bias": -5.8395433,
+          "rmse": 13.3070029,
+          "loss": 1.0394737
+        },
+        "b": {
+          "total": 96,
+          "eligible": 76,
+          "accepted": 14,
+          "hit": 10,
+          "bad": 4,
+          "withheld": 62,
+          "coverage": 0.1842105,
+          "yield": 0.1315789,
+          "mae": 5.0104632,
+          "bias": -4.413644,
+          "rmse": 8.7533682,
+          "loss": 1.0263158
+        },
+        "subjectCount": 14,
+        "common": {
+          "n": 11,
+          "a": 3.6685014,
+          "b": 3.5058594
+        },
+        "delta": 1.3157895,
+        "interval": [
+          0,
+          4.2857143
+        ],
+        "reasons": {
+          "weak": 18,
+          "framing": 17,
+          "drift": 12,
+          "motion": 5,
+          "disagree": 5,
+          "region": 3,
+          "light": 2
+        },
+        "extra": 3,
+        "lost": 2
+      },
+      "center": {
+        "key": "center",
+        "a": {
+          "total": 96,
+          "eligible": 76,
+          "accepted": 8,
+          "hit": 5,
+          "bad": 3,
+          "withheld": 68,
+          "coverage": 0.1052632,
+          "yield": 0.0657895,
+          "mae": 4.7441406,
+          "bias": -4.5048828,
+          "rmse": 7.555558,
+          "loss": 1.0526316
+        },
+        "b": {
+          "total": 96,
+          "eligible": 76,
+          "accepted": 14,
+          "hit": 10,
+          "bad": 4,
+          "withheld": 62,
+          "coverage": 0.1842105,
+          "yield": 0.1315789,
+          "mae": 5.0104632,
+          "bias": -4.413644,
+          "rmse": 8.7533682,
+          "loss": 1.0263158
+        },
+        "subjectCount": 14,
+        "common": {
+          "n": 5,
+          "a": 3.1332031,
+          "b": 4.1707031
+        },
+        "delta": 6.5789474,
+        "interval": [
+          -2.5316456,
+          18.1818182
+        ],
+        "reasons": {
+          "weak": 18,
+          "framing": 17,
+          "drift": 12,
+          "motion": 5,
+          "disagree": 5,
+          "region": 3,
+          "light": 2
+        },
+        "extra": 9,
+        "lost": 3
+      },
+      "pooled": {
+        "key": "pooled",
+        "a": {
+          "total": 96,
+          "eligible": 76,
+          "accepted": 14,
+          "hit": 9,
+          "bad": 5,
+          "withheld": 62,
+          "coverage": 0.1842105,
+          "yield": 0.1184211,
+          "mae": 6.1219308,
+          "bias": -5.4319196,
+          "rmse": 10.2229904,
+          "loss": 1.0789474
+        },
+        "b": {
+          "total": 96,
+          "eligible": 76,
+          "accepted": 14,
+          "hit": 10,
+          "bad": 4,
+          "withheld": 62,
+          "coverage": 0.1842105,
+          "yield": 0.1315789,
+          "mae": 5.0104632,
+          "bias": -4.413644,
+          "rmse": 8.7533682,
+          "loss": 1.0263158
+        },
+        "subjectCount": 14,
+        "common": {
+          "n": 12,
+          "a": 4.9363607,
+          "b": 5.7469076
+        },
+        "delta": 1.3157895,
+        "interval": [
+          -2.739726,
+          5.7971014
+        ],
+        "reasons": {
+          "weak": 18,
+          "framing": 17,
+          "drift": 12,
+          "motion": 5,
+          "disagree": 5,
+          "region": 3,
+          "light": 2
+        },
+        "extra": 2,
+        "lost": 2
+      }
+    }
+  },
+  "left_before": {
+    "all": {
+      "video_v6": {
+        "total": 48,
+        "eligible": 38,
+        "accepted": 4,
+        "hit": 4,
+        "bad": 0,
+        "withheld": 34,
+        "coverage": 0.1052632,
+        "yield": 0.1052632,
+        "mae": 1.012207,
+        "bias": 0.0180664,
+        "rmse": 1.2338113,
+        "loss": 0.8947368
+      },
+      "local6": {
+        "total": 48,
+        "eligible": 38,
+        "accepted": 6,
+        "hit": 5,
+        "bad": 1,
+        "withheld": 32,
+        "coverage": 0.1578947,
+        "yield": 0.1315789,
+        "mae": 1.6393229,
+        "bias": -0.8046875,
+        "rmse": 2.4097508,
+        "loss": 0.9473684
+      },
+      "center": {
+        "total": 48,
+        "eligible": 38,
+        "accepted": 5,
+        "hit": 3,
+        "bad": 2,
+        "withheld": 33,
+        "coverage": 0.1315789,
+        "yield": 0.0789474,
+        "mae": 5.071875,
+        "bias": -4.6890625,
+        "rmse": 7.9102058,
+        "loss": 1.0789474
+      },
+      "pooled": {
+        "total": 48,
+        "eligible": 38,
+        "accepted": 7,
+        "hit": 5,
+        "bad": 2,
+        "withheld": 31,
+        "coverage": 0.1842105,
+        "yield": 0.1315789,
+        "mae": 3.4048549,
+        "bias": -2.687221,
+        "rmse": 5.5260356,
+        "loss": 1.0263158
+      },
+      "v7": {
+        "total": 48,
+        "eligible": 38,
+        "accepted": 8,
+        "hit": 6,
+        "bad": 2,
+        "withheld": 30,
+        "coverage": 0.2105263,
+        "yield": 0.1578947,
+        "mae": 4.4106445,
+        "bias": -3.9458008,
+        "rmse": 7.8948192,
+        "loss": 1
+      }
+    },
+    "pairs": {
+      "video_v6": {
+        "key": "video_v6",
+        "a": {
+          "total": 48,
+          "eligible": 38,
+          "accepted": 4,
+          "hit": 4,
+          "bad": 0,
+          "withheld": 34,
+          "coverage": 0.1052632,
+          "yield": 0.1052632,
+          "mae": 1.012207,
+          "bias": 0.0180664,
+          "rmse": 1.2338113,
+          "loss": 0.8947368
+        },
+        "b": {
+          "total": 48,
+          "eligible": 38,
+          "accepted": 8,
+          "hit": 6,
+          "bad": 2,
+          "withheld": 30,
+          "coverage": 0.2105263,
+          "yield": 0.1578947,
+          "mae": 4.4106445,
+          "bias": -3.9458008,
+          "rmse": 7.8948192,
+          "loss": 1
+        },
+        "subjectCount": 14,
+        "common": {
+          "n": 4,
+          "a": 1.012207,
+          "b": 0.8149414
+        },
+        "delta": 5.2631579,
+        "interval": [
+          0,
+          12.8205128
+        ],
+        "reasons": {
+          "weak": 10,
+          "framing": 8,
+          "drift": 6,
+          "disagree": 4,
+          "motion": 1,
+          "light": 1
+        },
+        "extra": 4,
+        "lost": 0
+      },
+      "local6": {
+        "key": "local6",
+        "a": {
+          "total": 48,
+          "eligible": 38,
+          "accepted": 6,
+          "hit": 5,
+          "bad": 1,
+          "withheld": 32,
+          "coverage": 0.1578947,
+          "yield": 0.1315789,
+          "mae": 1.6393229,
+          "bias": -0.8046875,
+          "rmse": 2.4097508,
+          "loss": 0.9473684
+        },
+        "b": {
+          "total": 48,
+          "eligible": 38,
+          "accepted": 8,
+          "hit": 6,
+          "bad": 2,
+          "withheld": 30,
+          "coverage": 0.2105263,
+          "yield": 0.1578947,
+          "mae": 4.4106445,
+          "bias": -3.9458008,
+          "rmse": 7.8948192,
+          "loss": 1
+        },
+        "subjectCount": 14,
+        "common": {
+          "n": 5,
+          "a": 0.8984375,
+          "b": 0.740625
+        },
+        "delta": 2.6315789,
+        "interval": [
+          0,
+          8.3333333
+        ],
+        "reasons": {
+          "weak": 10,
+          "framing": 8,
+          "drift": 6,
+          "disagree": 4,
+          "motion": 1,
+          "light": 1
+        },
+        "extra": 3,
+        "lost": 1
+      },
+      "center": {
+        "key": "center",
+        "a": {
+          "total": 48,
+          "eligible": 38,
+          "accepted": 5,
+          "hit": 3,
+          "bad": 2,
+          "withheld": 33,
+          "coverage": 0.1315789,
+          "yield": 0.0789474,
+          "mae": 5.071875,
+          "bias": -4.6890625,
+          "rmse": 7.9102058,
+          "loss": 1.0789474
+        },
+        "b": {
+          "total": 48,
+          "eligible": 38,
+          "accepted": 8,
+          "hit": 6,
+          "bad": 2,
+          "withheld": 30,
+          "coverage": 0.2105263,
+          "yield": 0.1578947,
+          "mae": 4.4106445,
+          "bias": -3.9458008,
+          "rmse": 7.8948192,
+          "loss": 1
+        },
+        "subjectCount": 14,
+        "common": {
+          "n": 3,
+          "a": 5.0182292,
+          "b": 6.7473958
+        },
+        "delta": 7.8947368,
+        "interval": [
+          -5.1282051,
+          21.0526316
+        ],
+        "reasons": {
+          "weak": 10,
+          "framing": 8,
+          "drift": 6,
+          "disagree": 4,
+          "motion": 1,
+          "light": 1
+        },
+        "extra": 5,
+        "lost": 2
+      },
+      "pooled": {
+        "key": "pooled",
+        "a": {
+          "total": 48,
+          "eligible": 38,
+          "accepted": 7,
+          "hit": 5,
+          "bad": 2,
+          "withheld": 31,
+          "coverage": 0.1842105,
+          "yield": 0.1315789,
+          "mae": 3.4048549,
+          "bias": -2.687221,
+          "rmse": 5.5260356,
+          "loss": 1.0263158
+        },
+        "b": {
+          "total": 48,
+          "eligible": 38,
+          "accepted": 8,
+          "hit": 6,
+          "bad": 2,
+          "withheld": 30,
+          "coverage": 0.2105263,
+          "yield": 0.1578947,
+          "mae": 4.4106445,
+          "bias": -3.9458008,
+          "rmse": 7.8948192,
+          "loss": 1
+        },
+        "subjectCount": 14,
+        "common": {
+          "n": 6,
+          "a": 3.8125,
+          "b": 5.6835938
+        },
+        "delta": 2.6315789,
+        "interval": [
+          -5.5555556,
+          11.4285714
+        ],
+        "reasons": {
+          "weak": 10,
+          "framing": 8,
+          "drift": 6,
+          "disagree": 4,
+          "motion": 1,
+          "light": 1
+        },
+        "extra": 2,
+        "lost": 1
+      }
+    }
+  },
+  "left_after": {
+    "all": {
+      "video_v6": {
+        "total": 48,
+        "eligible": 38,
+        "accepted": 3,
+        "hit": 3,
+        "bad": 0,
+        "withheld": 35,
+        "coverage": 0.0789474,
+        "yield": 0.0789474,
+        "mae": 1.1035156,
+        "bias": 0.7753906,
+        "rmse": 1.259597,
+        "loss": 0.9210526
+      },
+      "local6": {
+        "total": 48,
+        "eligible": 38,
+        "accepted": 7,
+        "hit": 4,
+        "bad": 3,
+        "withheld": 31,
+        "coverage": 0.1842105,
+        "yield": 0.1052632,
+        "mae": 10.9603795,
+        "bias": -10.1551339,
+        "rmse": 17.9966301,
+        "loss": 1.1315789
+      },
+      "center": {
+        "total": 48,
+        "eligible": 38,
+        "accepted": 3,
+        "hit": 2,
+        "bad": 1,
+        "withheld": 35,
+        "coverage": 0.0789474,
+        "yield": 0.0526316,
+        "mae": 4.1979167,
+        "bias": -4.1979167,
+        "rmse": 6.9242298,
+        "loss": 1.0263158
+      },
+      "pooled": {
+        "total": 48,
+        "eligible": 38,
+        "accepted": 7,
+        "hit": 4,
+        "bad": 3,
+        "withheld": 31,
+        "coverage": 0.1842105,
+        "yield": 0.1052632,
+        "mae": 8.8390067,
+        "bias": -8.1766183,
+        "rmse": 13.3597153,
+        "loss": 1.1315789
+      },
+      "v7": {
+        "total": 48,
+        "eligible": 38,
+        "accepted": 6,
+        "hit": 4,
+        "bad": 2,
+        "withheld": 32,
+        "coverage": 0.1578947,
+        "yield": 0.1052632,
+        "mae": 5.8102214,
+        "bias": -5.0374349,
+        "rmse": 9.7815728,
+        "loss": 1.0526316
+      }
+    },
+    "pairs": {
+      "video_v6": {
+        "key": "video_v6",
+        "a": {
+          "total": 48,
+          "eligible": 38,
+          "accepted": 3,
+          "hit": 3,
+          "bad": 0,
+          "withheld": 35,
+          "coverage": 0.0789474,
+          "yield": 0.0789474,
+          "mae": 1.1035156,
+          "bias": 0.7753906,
+          "rmse": 1.259597,
+          "loss": 0.9210526
+        },
+        "b": {
+          "total": 48,
+          "eligible": 38,
+          "accepted": 6,
+          "hit": 4,
+          "bad": 2,
+          "withheld": 32,
+          "coverage": 0.1578947,
+          "yield": 0.1052632,
+          "mae": 5.8102214,
+          "bias": -5.0374349,
+          "rmse": 9.7815728,
+          "loss": 1.0526316
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 3,
+          "a": 1.1035156,
+          "b": 0.936849
+        },
+        "delta": 2.6315789,
+        "interval": [
+          0,
+          7.8947368
+        ],
+        "reasons": {
+          "framing": 9,
+          "weak": 8,
+          "drift": 6,
+          "motion": 4,
+          "region": 3,
+          "light": 1,
+          "disagree": 1
+        },
+        "extra": 3,
+        "lost": 0
+      },
+      "local6": {
+        "key": "local6",
+        "a": {
+          "total": 48,
+          "eligible": 38,
+          "accepted": 7,
+          "hit": 4,
+          "bad": 3,
+          "withheld": 31,
+          "coverage": 0.1842105,
+          "yield": 0.1052632,
+          "mae": 10.9603795,
+          "bias": -10.1551339,
+          "rmse": 17.9966301,
+          "loss": 1.1315789
+        },
+        "b": {
+          "total": 48,
+          "eligible": 38,
+          "accepted": 6,
+          "hit": 4,
+          "bad": 2,
+          "withheld": 32,
+          "coverage": 0.1578947,
+          "yield": 0.1052632,
+          "mae": 5.8102214,
+          "bias": -5.0374349,
+          "rmse": 9.7815728,
+          "loss": 1.0526316
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 6,
+          "a": 5.976888,
+          "b": 5.8102214
+        },
+        "delta": 0,
+        "interval": [
+          0,
+          0
+        ],
+        "reasons": {
+          "framing": 9,
+          "weak": 8,
+          "drift": 6,
+          "motion": 4,
+          "region": 3,
+          "light": 1,
+          "disagree": 1
+        },
+        "extra": 0,
+        "lost": 1
+      },
+      "center": {
+        "key": "center",
+        "a": {
+          "total": 48,
+          "eligible": 38,
+          "accepted": 3,
+          "hit": 2,
+          "bad": 1,
+          "withheld": 35,
+          "coverage": 0.0789474,
+          "yield": 0.0526316,
+          "mae": 4.1979167,
+          "bias": -4.1979167,
+          "rmse": 6.9242298,
+          "loss": 1.0263158
+        },
+        "b": {
+          "total": 48,
+          "eligible": 38,
+          "accepted": 6,
+          "hit": 4,
+          "bad": 2,
+          "withheld": 32,
+          "coverage": 0.1578947,
+          "yield": 0.1052632,
+          "mae": 5.8102214,
+          "bias": -5.0374349,
+          "rmse": 9.7815728,
+          "loss": 1.0526316
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 2,
+          "a": 0.3056641,
+          "b": 0.3056641
+        },
+        "delta": 5.2631579,
+        "interval": [
+          0,
+          15.7894737
+        ],
+        "reasons": {
+          "framing": 9,
+          "weak": 8,
+          "drift": 6,
+          "motion": 4,
+          "region": 3,
+          "light": 1,
+          "disagree": 1
+        },
+        "extra": 4,
+        "lost": 1
+      },
+      "pooled": {
+        "key": "pooled",
+        "a": {
+          "total": 48,
+          "eligible": 38,
+          "accepted": 7,
+          "hit": 4,
+          "bad": 3,
+          "withheld": 31,
+          "coverage": 0.1842105,
+          "yield": 0.1052632,
+          "mae": 8.8390067,
+          "bias": -8.1766183,
+          "rmse": 13.3597153,
+          "loss": 1.1315789
+        },
+        "b": {
+          "total": 48,
+          "eligible": 38,
+          "accepted": 6,
+          "hit": 4,
+          "bad": 2,
+          "withheld": 32,
+          "coverage": 0.1578947,
+          "yield": 0.1052632,
+          "mae": 5.8102214,
+          "bias": -5.0374349,
+          "rmse": 9.7815728,
+          "loss": 1.0526316
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 6,
+          "a": 6.0602214,
+          "b": 5.8102214
+        },
+        "delta": 0,
+        "interval": [
+          0,
+          0
+        ],
+        "reasons": {
+          "framing": 9,
+          "weak": 8,
+          "drift": 6,
+          "motion": 4,
+          "region": 3,
+          "light": 1,
+          "disagree": 1
+        },
+        "extra": 0,
+        "lost": 1
+      }
+    }
+  },
+  "right_all": {
+    "all": {
+      "video_v6": {
+        "total": 96,
+        "eligible": 73,
+        "accepted": 2,
+        "hit": 0,
+        "bad": 2,
+        "withheld": 71,
+        "coverage": 0.0273973,
+        "yield": 0,
+        "mae": 38.6572266,
+        "bias": -38.6572266,
+        "rmse": 38.8659408,
+        "loss": 1.0821918
+      },
+      "local6": {
+        "total": 96,
+        "eligible": 73,
+        "accepted": 5,
+        "hit": 0,
+        "bad": 5,
+        "withheld": 68,
+        "coverage": 0.0684932,
+        "yield": 0,
+        "mae": 35.9351562,
+        "bias": -27.5648438,
+        "rmse": 37.3520092,
+        "loss": 1.2054795
+      },
+      "center": {
+        "total": 96,
+        "eligible": 73,
+        "accepted": 12,
+        "hit": 2,
+        "bad": 10,
+        "withheld": 61,
+        "coverage": 0.1643836,
+        "yield": 0.0273973,
+        "mae": 28.069987,
+        "bias": -19.0748698,
+        "rmse": 32.6427629,
+        "loss": 1.3835616
+      },
+      "pooled": {
+        "total": 96,
+        "eligible": 73,
+        "accepted": 7,
+        "hit": 1,
+        "bad": 6,
+        "withheld": 66,
+        "coverage": 0.0958904,
+        "yield": 0.0136986,
+        "mae": 22.5343192,
+        "bias": -21.3814174,
+        "rmse": 24.6540423,
+        "loss": 1.2328767
+      },
+      "v7": {
+        "total": 96,
+        "eligible": 73,
+        "accepted": 6,
+        "hit": 2,
+        "bad": 4,
+        "withheld": 67,
+        "coverage": 0.0821918,
+        "yield": 0.0273973,
+        "mae": 26.3079427,
+        "bias": -26.3079427,
+        "rmse": 32.4640696,
+        "loss": 1.1369863
+      }
+    },
+    "pairs": {
+      "video_v6": {
+        "key": "video_v6",
+        "a": {
+          "total": 96,
+          "eligible": 73,
+          "accepted": 2,
+          "hit": 0,
+          "bad": 2,
+          "withheld": 71,
+          "coverage": 0.0273973,
+          "yield": 0,
+          "mae": 38.6572266,
+          "bias": -38.6572266,
+          "rmse": 38.8659408,
+          "loss": 1.0821918
+        },
+        "b": {
+          "total": 96,
+          "eligible": 73,
+          "accepted": 6,
+          "hit": 2,
+          "bad": 4,
+          "withheld": 67,
+          "coverage": 0.0821918,
+          "yield": 0.0273973,
+          "mae": 26.3079427,
+          "bias": -26.3079427,
+          "rmse": 32.4640696,
+          "loss": 1.1369863
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 2,
+          "a": 38.6572266,
+          "b": 39.1572266
+        },
+        "delta": 2.739726,
+        "interval": [
+          0,
+          7.1428571
+        ],
+        "reasons": {
+          "weak": 28,
+          "drift": 13,
+          "framing": 10,
+          "motion": 9,
+          "light": 5,
+          "disagree": 2
+        },
+        "extra": 4,
+        "lost": 0
+      },
+      "local6": {
+        "key": "local6",
+        "a": {
+          "total": 96,
+          "eligible": 73,
+          "accepted": 5,
+          "hit": 0,
+          "bad": 5,
+          "withheld": 68,
+          "coverage": 0.0684932,
+          "yield": 0,
+          "mae": 35.9351562,
+          "bias": -27.5648438,
+          "rmse": 37.3520092,
+          "loss": 1.2054795
+        },
+        "b": {
+          "total": 96,
+          "eligible": 73,
+          "accepted": 6,
+          "hit": 2,
+          "bad": 4,
+          "withheld": 67,
+          "coverage": 0.0821918,
+          "yield": 0.0273973,
+          "mae": 26.3079427,
+          "bias": -26.3079427,
+          "rmse": 32.4640696,
+          "loss": 1.1369863
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 3,
+          "a": 42.6855469,
+          "b": 42.8522135
+        },
+        "delta": 2.739726,
+        "interval": [
+          0,
+          7.1428571
+        ],
+        "reasons": {
+          "weak": 28,
+          "drift": 13,
+          "framing": 10,
+          "motion": 9,
+          "light": 5,
+          "disagree": 2
+        },
+        "extra": 3,
+        "lost": 2
+      },
+      "center": {
+        "key": "center",
+        "a": {
+          "total": 96,
+          "eligible": 73,
+          "accepted": 12,
+          "hit": 2,
+          "bad": 10,
+          "withheld": 61,
+          "coverage": 0.1643836,
+          "yield": 0.0273973,
+          "mae": 28.069987,
+          "bias": -19.0748698,
+          "rmse": 32.6427629,
+          "loss": 1.3835616
+        },
+        "b": {
+          "total": 96,
+          "eligible": 73,
+          "accepted": 6,
+          "hit": 2,
+          "bad": 4,
+          "withheld": 67,
+          "coverage": 0.0821918,
+          "yield": 0.0273973,
+          "mae": 26.3079427,
+          "bias": -26.3079427,
+          "rmse": 32.4640696,
+          "loss": 1.1369863
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 3,
+          "a": 41.6855469,
+          "b": 42.8522135
+        },
+        "delta": 0,
+        "interval": [
+          -5.2631579,
+          5.6338028
+        ],
+        "reasons": {
+          "weak": 28,
+          "drift": 13,
+          "framing": 10,
+          "motion": 9,
+          "light": 5,
+          "disagree": 2
+        },
+        "extra": 3,
+        "lost": 9
+      },
+      "pooled": {
+        "key": "pooled",
+        "a": {
+          "total": 96,
+          "eligible": 73,
+          "accepted": 7,
+          "hit": 1,
+          "bad": 6,
+          "withheld": 66,
+          "coverage": 0.0958904,
+          "yield": 0.0136986,
+          "mae": 22.5343192,
+          "bias": -21.3814174,
+          "rmse": 24.6540423,
+          "loss": 1.2328767
+        },
+        "b": {
+          "total": 96,
+          "eligible": 73,
+          "accepted": 6,
+          "hit": 2,
+          "bad": 4,
+          "withheld": 67,
+          "coverage": 0.0821918,
+          "yield": 0.0273973,
+          "mae": 26.3079427,
+          "bias": -26.3079427,
+          "rmse": 32.4640696,
+          "loss": 1.1369863
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 1,
+          "a": 34.1347656,
+          "b": 35.1347656
+        },
+        "delta": 1.369863,
+        "interval": [
+          -2.739726,
+          6.6666667
+        ],
+        "reasons": {
+          "weak": 28,
+          "drift": 13,
+          "framing": 10,
+          "motion": 9,
+          "light": 5,
+          "disagree": 2
+        },
+        "extra": 5,
+        "lost": 6
+      }
+    }
+  },
+  "right_before": {
+    "all": {
+      "video_v6": {
+        "total": 48,
+        "eligible": 37,
+        "accepted": 0,
+        "hit": 0,
+        "bad": 0,
+        "withheld": 37,
+        "coverage": 0,
+        "yield": 0,
+        "mae": null,
+        "bias": null,
+        "rmse": null,
+        "loss": 1
+      },
+      "local6": {
+        "total": 48,
+        "eligible": 37,
+        "accepted": 2,
+        "hit": 0,
+        "bad": 2,
+        "withheld": 35,
+        "coverage": 0.0540541,
+        "yield": 0,
+        "mae": 25.8095703,
+        "bias": -4.8837891,
+        "rmse": 26.2675716,
+        "loss": 1.1621622
+      },
+      "center": {
+        "total": 48,
+        "eligible": 37,
+        "accepted": 3,
+        "hit": 0,
+        "bad": 3,
+        "withheld": 34,
+        "coverage": 0.0810811,
+        "yield": 0,
+        "mae": 36.0898438,
+        "bias": -1.6471354,
+        "rmse": 38.94019,
+        "loss": 1.2432432
+      },
+      "pooled": {
+        "total": 48,
+        "eligible": 37,
+        "accepted": 3,
+        "hit": 0,
+        "bad": 3,
+        "withheld": 34,
+        "coverage": 0.0810811,
+        "yield": 0,
+        "mae": 26.6679688,
+        "bias": -26.6679688,
+        "rmse": 26.8724353,
+        "loss": 1.2432432
+      },
+      "v7": {
+        "total": 48,
+        "eligible": 37,
+        "accepted": 3,
+        "hit": 2,
+        "bad": 1,
+        "withheld": 34,
+        "coverage": 0.0810811,
+        "yield": 0.0540541,
+        "mae": 9.7636719,
+        "bias": -9.7636719,
+        "rmse": 15.2783104,
+        "loss": 1.027027
+      }
+    },
+    "pairs": {
+      "video_v6": {
+        "key": "video_v6",
+        "a": {
+          "total": 48,
+          "eligible": 37,
+          "accepted": 0,
+          "hit": 0,
+          "bad": 0,
+          "withheld": 37,
+          "coverage": 0,
+          "yield": 0,
+          "mae": null,
+          "bias": null,
+          "rmse": null,
+          "loss": 1
+        },
+        "b": {
+          "total": 48,
+          "eligible": 37,
+          "accepted": 3,
+          "hit": 2,
+          "bad": 1,
+          "withheld": 34,
+          "coverage": 0.0810811,
+          "yield": 0.0540541,
+          "mae": 9.7636719,
+          "bias": -9.7636719,
+          "rmse": 15.2783104,
+          "loss": 1.027027
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 0,
+          "a": null,
+          "b": null
+        },
+        "delta": 5.4054054,
+        "interval": [
+          0,
+          13.5135135
+        ],
+        "reasons": {
+          "weak": 19,
+          "framing": 4,
+          "drift": 4,
+          "motion": 4,
+          "light": 3
+        },
+        "extra": 3,
+        "lost": 0
+      },
+      "local6": {
+        "key": "local6",
+        "a": {
+          "total": 48,
+          "eligible": 37,
+          "accepted": 2,
+          "hit": 0,
+          "bad": 2,
+          "withheld": 35,
+          "coverage": 0.0540541,
+          "yield": 0,
+          "mae": 25.8095703,
+          "bias": -4.8837891,
+          "rmse": 26.2675716,
+          "loss": 1.1621622
+        },
+        "b": {
+          "total": 48,
+          "eligible": 37,
+          "accepted": 3,
+          "hit": 2,
+          "bad": 1,
+          "withheld": 34,
+          "coverage": 0.0810811,
+          "yield": 0.0540541,
+          "mae": 9.7636719,
+          "bias": -9.7636719,
+          "rmse": 15.2783104,
+          "loss": 1.027027
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 0,
+          "a": null,
+          "b": null
+        },
+        "delta": 5.4054054,
+        "interval": [
+          0,
+          13.5135135
+        ],
+        "reasons": {
+          "weak": 19,
+          "framing": 4,
+          "drift": 4,
+          "motion": 4,
+          "light": 3
+        },
+        "extra": 3,
+        "lost": 2
+      },
+      "center": {
+        "key": "center",
+        "a": {
+          "total": 48,
+          "eligible": 37,
+          "accepted": 3,
+          "hit": 0,
+          "bad": 3,
+          "withheld": 34,
+          "coverage": 0.0810811,
+          "yield": 0,
+          "mae": 36.0898438,
+          "bias": -1.6471354,
+          "rmse": 38.94019,
+          "loss": 1.2432432
+        },
+        "b": {
+          "total": 48,
+          "eligible": 37,
+          "accepted": 3,
+          "hit": 2,
+          "bad": 1,
+          "withheld": 34,
+          "coverage": 0.0810811,
+          "yield": 0.0540541,
+          "mae": 9.7636719,
+          "bias": -9.7636719,
+          "rmse": 15.2783104,
+          "loss": 1.027027
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 0,
+          "a": null,
+          "b": null
+        },
+        "delta": 5.4054054,
+        "interval": [
+          0,
+          13.5135135
+        ],
+        "reasons": {
+          "weak": 19,
+          "framing": 4,
+          "drift": 4,
+          "motion": 4,
+          "light": 3
+        },
+        "extra": 3,
+        "lost": 3
+      },
+      "pooled": {
+        "key": "pooled",
+        "a": {
+          "total": 48,
+          "eligible": 37,
+          "accepted": 3,
+          "hit": 0,
+          "bad": 3,
+          "withheld": 34,
+          "coverage": 0.0810811,
+          "yield": 0,
+          "mae": 26.6679688,
+          "bias": -26.6679688,
+          "rmse": 26.8724353,
+          "loss": 1.2432432
+        },
+        "b": {
+          "total": 48,
+          "eligible": 37,
+          "accepted": 3,
+          "hit": 2,
+          "bad": 1,
+          "withheld": 34,
+          "coverage": 0.0810811,
+          "yield": 0.0540541,
+          "mae": 9.7636719,
+          "bias": -9.7636719,
+          "rmse": 15.2783104,
+          "loss": 1.027027
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 0,
+          "a": null,
+          "b": null
+        },
+        "delta": 5.4054054,
+        "interval": [
+          0,
+          13.5135135
+        ],
+        "reasons": {
+          "weak": 19,
+          "framing": 4,
+          "drift": 4,
+          "motion": 4,
+          "light": 3
+        },
+        "extra": 3,
+        "lost": 3
+      }
+    }
+  },
+  "right_after": {
+    "all": {
+      "video_v6": {
+        "total": 48,
+        "eligible": 36,
+        "accepted": 2,
+        "hit": 0,
+        "bad": 2,
+        "withheld": 34,
+        "coverage": 0.0555556,
+        "yield": 0,
+        "mae": 38.6572266,
+        "bias": -38.6572266,
+        "rmse": 38.8659408,
+        "loss": 1.1666667
+      },
+      "local6": {
+        "total": 48,
+        "eligible": 36,
+        "accepted": 3,
+        "hit": 0,
+        "bad": 3,
+        "withheld": 33,
+        "coverage": 0.0833333,
+        "yield": 0,
+        "mae": 42.6855469,
+        "bias": -42.6855469,
+        "rmse": 43.1890893,
+        "loss": 1.25
+      },
+      "center": {
+        "total": 48,
+        "eligible": 36,
+        "accepted": 9,
+        "hit": 2,
+        "bad": 7,
+        "withheld": 27,
+        "coverage": 0.25,
+        "yield": 0.0555556,
+        "mae": 25.3967014,
+        "bias": -24.8841146,
+        "rmse": 30.2537132,
+        "loss": 1.5277778
+      },
+      "pooled": {
+        "total": 48,
+        "eligible": 36,
+        "accepted": 4,
+        "hit": 1,
+        "bad": 3,
+        "withheld": 32,
+        "coverage": 0.1111111,
+        "yield": 0.0277778,
+        "mae": 19.434082,
+        "bias": -17.4165039,
+        "rmse": 22.8493396,
+        "loss": 1.2222222
+      },
+      "v7": {
+        "total": 48,
+        "eligible": 36,
+        "accepted": 3,
+        "hit": 0,
+        "bad": 3,
+        "withheld": 33,
+        "coverage": 0.0833333,
+        "yield": 0,
+        "mae": 42.8522135,
+        "bias": -42.8522135,
+        "rmse": 43.2943975,
+        "loss": 1.25
+      }
+    },
+    "pairs": {
+      "video_v6": {
+        "key": "video_v6",
+        "a": {
+          "total": 48,
+          "eligible": 36,
+          "accepted": 2,
+          "hit": 0,
+          "bad": 2,
+          "withheld": 34,
+          "coverage": 0.0555556,
+          "yield": 0,
+          "mae": 38.6572266,
+          "bias": -38.6572266,
+          "rmse": 38.8659408,
+          "loss": 1.1666667
+        },
+        "b": {
+          "total": 48,
+          "eligible": 36,
+          "accepted": 3,
+          "hit": 0,
+          "bad": 3,
+          "withheld": 33,
+          "coverage": 0.0833333,
+          "yield": 0,
+          "mae": 42.8522135,
+          "bias": -42.8522135,
+          "rmse": 43.2943975,
+          "loss": 1.25
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 2,
+          "a": 38.6572266,
+          "b": 39.1572266
+        },
+        "delta": 0,
+        "interval": [
+          0,
+          0
+        ],
+        "reasons": {
+          "weak": 9,
+          "drift": 9,
+          "framing": 6,
+          "motion": 5,
+          "disagree": 2,
+          "light": 2
+        },
+        "extra": 1,
+        "lost": 0
+      },
+      "local6": {
+        "key": "local6",
+        "a": {
+          "total": 48,
+          "eligible": 36,
+          "accepted": 3,
+          "hit": 0,
+          "bad": 3,
+          "withheld": 33,
+          "coverage": 0.0833333,
+          "yield": 0,
+          "mae": 42.6855469,
+          "bias": -42.6855469,
+          "rmse": 43.1890893,
+          "loss": 1.25
+        },
+        "b": {
+          "total": 48,
+          "eligible": 36,
+          "accepted": 3,
+          "hit": 0,
+          "bad": 3,
+          "withheld": 33,
+          "coverage": 0.0833333,
+          "yield": 0,
+          "mae": 42.8522135,
+          "bias": -42.8522135,
+          "rmse": 43.2943975,
+          "loss": 1.25
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 3,
+          "a": 42.6855469,
+          "b": 42.8522135
+        },
+        "delta": 0,
+        "interval": [
+          0,
+          0
+        ],
+        "reasons": {
+          "weak": 9,
+          "drift": 9,
+          "framing": 6,
+          "motion": 5,
+          "disagree": 2,
+          "light": 2
+        },
+        "extra": 0,
+        "lost": 0
+      },
+      "center": {
+        "key": "center",
+        "a": {
+          "total": 48,
+          "eligible": 36,
+          "accepted": 9,
+          "hit": 2,
+          "bad": 7,
+          "withheld": 27,
+          "coverage": 0.25,
+          "yield": 0.0555556,
+          "mae": 25.3967014,
+          "bias": -24.8841146,
+          "rmse": 30.2537132,
+          "loss": 1.5277778
+        },
+        "b": {
+          "total": 48,
+          "eligible": 36,
+          "accepted": 3,
+          "hit": 0,
+          "bad": 3,
+          "withheld": 33,
+          "coverage": 0.0833333,
+          "yield": 0,
+          "mae": 42.8522135,
+          "bias": -42.8522135,
+          "rmse": 43.2943975,
+          "loss": 1.25
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 3,
+          "a": 41.6855469,
+          "b": 42.8522135
+        },
+        "delta": -5.5555556,
+        "interval": [
+          -12.9032258,
+          0
+        ],
+        "reasons": {
+          "weak": 9,
+          "drift": 9,
+          "framing": 6,
+          "motion": 5,
+          "disagree": 2,
+          "light": 2
+        },
+        "extra": 0,
+        "lost": 6
+      },
+      "pooled": {
+        "key": "pooled",
+        "a": {
+          "total": 48,
+          "eligible": 36,
+          "accepted": 4,
+          "hit": 1,
+          "bad": 3,
+          "withheld": 32,
+          "coverage": 0.1111111,
+          "yield": 0.0277778,
+          "mae": 19.434082,
+          "bias": -17.4165039,
+          "rmse": 22.8493396,
+          "loss": 1.2222222
+        },
+        "b": {
+          "total": 48,
+          "eligible": 36,
+          "accepted": 3,
+          "hit": 0,
+          "bad": 3,
+          "withheld": 33,
+          "coverage": 0.0833333,
+          "yield": 0,
+          "mae": 42.8522135,
+          "bias": -42.8522135,
+          "rmse": 43.2943975,
+          "loss": 1.25
+        },
+        "subjectCount": 13,
+        "common": {
+          "n": 1,
+          "a": 34.1347656,
+          "b": 35.1347656
+        },
+        "delta": -2.7777778,
+        "interval": [
+          -8.5714286,
+          0
+        ],
+        "reasons": {
+          "weak": 9,
+          "drift": 9,
+          "framing": 6,
+          "motion": 5,
+          "disagree": 2,
+          "light": 2
+        },
+        "extra": 2,
+        "lost": 3
+      }
+    }
+  }
+}

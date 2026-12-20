@@ -1,0 +1,64 @@
+\input{style}
+\newcommand{\papertype}{Software paper \enspace / \enspace Methods and evaluation}
+\hypersetup{pdftitle={PalmPulse: Auditing remote pulse measurements in a browser}}
+\begin{document}
+\hero{PalmPulse: Auditing remote pulse\\measurements in a browser}
+\hf{Research software \quad \repo \quad / \quad \openlab}
+
+\topic{Abstract}
+An optical pulse estimate can be wrong even when its waveform appears regular. Conversely, an estimator that withholds almost every result can show a low average error among its few reports. PalmPulse links a video region, its optical waveform, nuisance signals and a synchronized external reference in a bilingual browser application. Users can run the same comparison from a standalone HTML file. We describe the record model and two controls for selective reporting: a shared denominator and a comparison on common windows. A transfer study of facial videos with 223 eligible windows illustrates the difference. A candidate increased the number of estimates within 5 beats per minute (BPM) from 7 to 21 while increasing larger errors from 2 to 9. The measurement default was therefore retained. The study demonstrates an audit workflow. Accuracy on noncontact palm video remains open.
+
+\topic{Statement of need}
+Researchers investigating remote photoplethysmography (rPPG) must distinguish pulse-related color changes from illumination, motion and sampling artifacts. A single rate and confidence score rarely reveal why a recording failed. The problem is especially visible in a classroom or a feasibility study where a researcher wants to inspect an unfamiliar recording before choosing a model.
+
+Existing frameworks such as pyVHR [1] and rPPG-Toolbox [2] support computational pipelines and model comparison. PalmPulse focuses on interactive inspection. A user can locate a candidate artifact, check the same interval against surrounding pixels, pair an independent waveform and retain withheld results in the evaluation. The prebuilt interface needs no local Python environment. Independent reproduction of the research benchmark uses Python and Node.js.
+
+\topic{Design and scope}
+\lead{Capture.}Video-time stamps accompany frame statistics. A connected component selected by color supplies a center and four surrounding regions. Their axes follow the component centroid. These geometric regions do not identify vessels or anatomical landmarks. A user-selected crop retains a whole-scene light reference.
+
+\lead{Inspection.}The interface links the video cursor to regional signals and a time-window selector. Background color, brightness and motion serve as nuisance monitors. A spatial surface visualizes supported local signal variation. Operators can inspect individual peaks in a separate workspace. Manual edits must be distinguished from the automated measurement when reporting results.
+
+\keyline{\textbf{Design constraint.} A rejected recording stays rejected in the measurement view. Experimental estimates remain available for comparison in the research view.}
+\newpage
+
+\hero{From a recording to an auditable result}
+\topic{Pairing without optimizing agreement}
+The input contract distinguishes video, optical waveform, event times and sampled references. A pair uses a common filename stem and an independently recorded reference. The first synchronization marker establishes the reference reading $b$ at video zero. For a second event at $(t_v,t_r)$, the scale is $a=(t_r-b)/t_v$. A reference sample stamped $u$ maps to video time $(u-b)/a$. The user must supply the markers. The application never searches for the lag that minimizes the observed error.
+
+A browser that can only estimate frame times may still display an optical trace, but the synchronized analysis is disabled. In a batch, an invalid file is recorded separately. A file that reaches comparison contributes only complete ten-second windows. The report marks each window with its reference status, recording gate and estimator outputs. This keeps missing references distinguishable from withheld optical estimates.
+
+\begin{minipage}[t]{.466\linewidth}
+\vspace{0pt}\includegraphics[width=\linewidth]{study.en.png}
+\captionx{\textbf{Figure 1.} Public comparison with the clip veto selected. The long gray segments represent withholding. The same controls work on paired local videos.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.494\linewidth}
+\vspace{0pt}
+\lead{Worked example.}The offline bundle includes a 15-second synthetic 74 BPM video, a 100 Hz simulated contact waveform and a manifest. Select the three files together. One complete window is eligible by duration. The five-second tail never supplies a second estimate. This exercise tests file parsing and alignment without requiring a camera.
+
+\lead{Provenance.}An optional manifest associates each recording with a pseudonym, device, clock offset, condition and volunteered group code. The system reports group denominators without guessing skin categories from an image. Files with the same participant code stay together in uncertainty calculations.
+
+\lead{Privacy.}The regular browser path processes local inputs on the device. A hosted application still fetches its static assets. A standalone file can run with networking disabled. Trial summaries omit participant codes. Window-level CSVs retain codes and must be treated as potentially identifying. Saved histories and exports require appropriate local safeguards.
+\end{minipage}
+
+\topic{Keeping the workflow reproducible}
+The release separates the optical estimator, reference parser, statistical summaries and display. The hosted build versions its modules together. The offline build bundles the same modules. The public study ships as aggregated counts and summary statistics. A separate script regenerates those values and checks the release file. No participant videos are included in the software package.
+\newpage
+
+\hero{Evaluation and limitations}
+\topic{What the software tests establish}
+The regression suite exercises clock correction, missing data, synthetic interference, count identities, abstention, export escaping and separation of reference and camera inputs. Changing the contact rate of a test pair from 74 to 90 BPM changes the reference while preserving the optical predictions. The browser tests exercise a standalone file and a locally served Pages build in two languages. They check narrow and wide viewports, filtering, downloads, task completion and deletion. These checks cannot establish usability or real-device generalization.
+
+\lead{Performance.}Batch analysis discards four image grids after feature extraction and skips generation of animation maps. On a 15-second, 24 Hz synthetic H.264 example the change removed 5,598,720 bytes of retained or generated arrays. With three warmups and 30 alternating pairs in Node 24.24.0, median analysis time fell from 18.19 to 5.26 ms. The signal, rate and window results matched exactly. Decoding and pixel extraction were outside the timed region. These are single-host measurements.
+
+\topic{Why the reporting denominator matters}
+We selected 20 participants from MCD-rPPG [3], reserved four for development and tested 16. Each participant supplied three facial views before and after exercise. We used the first 30 seconds per recording. Of 288 ten-second windows, 65 failed contact-reference checks. Fourteen participants supplied the remaining 223. The 6.0 clip veto and experimental candidate reported 9 and 30 estimates. The respective conditional mean absolute errors were 9.41 and 8.16 BPM. Restricted to the nine shared reports, these became 9.41 and 9.38 BPM. The change in which windows were reported explained much of the apparent gain.
+
+A complementary thenar trace [4] contains region averages with effective sampling rates between 12.76 and 25.02 Hz across ten-second windows. It lacks an independent reference. Neither that trace nor the facial study establishes palm-video accuracy. The next evaluation requires synchronized palm recordings with external reference signals and matched camera positions. A longitudinal study should separately measure task completion, assisted use, dropouts and repeatability. The optional local task log supports that study. No participants were enrolled for usability testing.
+
+\topic{Availability and references}
+{\small The \repo{} repository contains the software, test commands, locked plan and reproduction notes under \texttt{research/VALIDATION7.md}. The transfer analysis is shared with the companion methods manuscript and represents one experiment.\par
+[1] G.~Boccignone et al. pyVHR: a Python framework for remote photoplethysmography. \textit{PeerJ Computer Science} 8, e929 (2022). \href{https://doi.org/10.7717/peerj-cs.929}{doi:10.7717/peerj-cs.929}.\par
+[2] X.~Liu et al. \href{https://proceedings.neurips.cc/paper_files/paper/2023/hash/d7d0d548a6317407e02230f15ce75817-Abstract-Datasets_and_Benchmarks.html}{rPPG-Toolbox: Deep Remote PPG Toolbox}. \textit{NeurIPS}, 2023.\par
+[3] \mcd\par
+[4] \thenarref\par}
+\end{document}

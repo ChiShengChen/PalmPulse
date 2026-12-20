@@ -1,0 +1,13 @@
+{
+  "node": "v24.24.0",
+  "seconds": 15,
+  "hz": 24,
+  "repeats": 30,
+  "medianMs": {
+    "withMap": 18.187,
+    "withoutMap": 5.256
+  },
+  "mapBytesAvoided": 1866240,
+  "gridBytesReleased": 3732480,
+  "bpm": 74
+}

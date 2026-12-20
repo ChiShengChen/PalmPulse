@@ -1,0 +1,782 @@
+{
+  "neutral": [
+    {
+      "ev": 0.5,
+      "samples": 6,
+      "v6": {
+        "hits": 5,
+        "reported": 5
+      },
+      "v7": {
+        "hits": 5,
+        "reported": 5
+      },
+      "rows": [
+        {
+          "rgb": [
+            58,
+            40,
+            32
+          ],
+          "ev": 0.5,
+          "v6": null,
+          "v7": null,
+          "reason6": "region",
+          "reason7": "region"
+        },
+        {
+          "rgb": [
+            100,
+            70,
+            55
+          ],
+          "ev": 0.5,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            152,
+            106,
+            82
+          ],
+          "ev": 0.5,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            204,
+            144,
+            110
+          ],
+          "ev": 0.5,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            236,
+            184,
+            157
+          ],
+          "ev": 0.5,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            214,
+            182,
+            174
+          ],
+          "ev": 0.5,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        }
+      ]
+    },
+    {
+      "ev": 1,
+      "samples": 6,
+      "v6": {
+        "hits": 6,
+        "reported": 6
+      },
+      "v7": {
+        "hits": 6,
+        "reported": 6
+      },
+      "rows": [
+        {
+          "rgb": [
+            58,
+            40,
+            32
+          ],
+          "ev": 1,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            100,
+            70,
+            55
+          ],
+          "ev": 1,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            152,
+            106,
+            82
+          ],
+          "ev": 1,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            204,
+            144,
+            110
+          ],
+          "ev": 1,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            236,
+            184,
+            157
+          ],
+          "ev": 1,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            214,
+            182,
+            174
+          ],
+          "ev": 1,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        }
+      ]
+    },
+    {
+      "ev": 1.5,
+      "samples": 6,
+      "v6": {
+        "hits": 4,
+        "reported": 4
+      },
+      "v7": {
+        "hits": 4,
+        "reported": 4
+      },
+      "rows": [
+        {
+          "rgb": [
+            58,
+            40,
+            32
+          ],
+          "ev": 1.5,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            100,
+            70,
+            55
+          ],
+          "ev": 1.5,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            152,
+            106,
+            82
+          ],
+          "ev": 1.5,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            204,
+            144,
+            110
+          ],
+          "ev": 1.5,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            236,
+            184,
+            157
+          ],
+          "ev": 1.5,
+          "v6": null,
+          "v7": null,
+          "reason6": "region",
+          "reason7": "region"
+        },
+        {
+          "rgb": [
+            214,
+            182,
+            174
+          ],
+          "ev": 1.5,
+          "v6": null,
+          "v7": null,
+          "reason6": "region",
+          "reason7": "region"
+        }
+      ]
+    }
+  ],
+  "cool": [
+    {
+      "ev": 0.5,
+      "samples": 6,
+      "v6": {
+        "hits": 3,
+        "reported": 3
+      },
+      "v7": {
+        "hits": 3,
+        "reported": 3
+      },
+      "rows": [
+        {
+          "rgb": [
+            58,
+            40,
+            32
+          ],
+          "ev": 0.5,
+          "v6": null,
+          "v7": null,
+          "reason6": "region",
+          "reason7": "region"
+        },
+        {
+          "rgb": [
+            100,
+            70,
+            55
+          ],
+          "ev": 0.5,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            152,
+            106,
+            82
+          ],
+          "ev": 0.5,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            204,
+            144,
+            110
+          ],
+          "ev": 0.5,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            236,
+            184,
+            157
+          ],
+          "ev": 0.5,
+          "v6": null,
+          "v7": null,
+          "reason6": "region",
+          "reason7": "region"
+        },
+        {
+          "rgb": [
+            214,
+            182,
+            174
+          ],
+          "ev": 0.5,
+          "v6": null,
+          "v7": null,
+          "reason6": "region",
+          "reason7": "region"
+        }
+      ]
+    },
+    {
+      "ev": 1,
+      "samples": 6,
+      "v6": {
+        "hits": 4,
+        "reported": 4
+      },
+      "v7": {
+        "hits": 4,
+        "reported": 4
+      },
+      "rows": [
+        {
+          "rgb": [
+            58,
+            40,
+            32
+          ],
+          "ev": 1,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            100,
+            70,
+            55
+          ],
+          "ev": 1,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            152,
+            106,
+            82
+          ],
+          "ev": 1,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            204,
+            144,
+            110
+          ],
+          "ev": 1,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            236,
+            184,
+            157
+          ],
+          "ev": 1,
+          "v6": null,
+          "v7": null,
+          "reason6": "region",
+          "reason7": "region"
+        },
+        {
+          "rgb": [
+            214,
+            182,
+            174
+          ],
+          "ev": 1,
+          "v6": null,
+          "v7": null,
+          "reason6": "region",
+          "reason7": "region"
+        }
+      ]
+    },
+    {
+      "ev": 1.5,
+      "samples": 6,
+      "v6": {
+        "hits": 4,
+        "reported": 4
+      },
+      "v7": {
+        "hits": 4,
+        "reported": 4
+      },
+      "rows": [
+        {
+          "rgb": [
+            58,
+            40,
+            32
+          ],
+          "ev": 1.5,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            100,
+            70,
+            55
+          ],
+          "ev": 1.5,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            152,
+            106,
+            82
+          ],
+          "ev": 1.5,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            204,
+            144,
+            110
+          ],
+          "ev": 1.5,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            236,
+            184,
+            157
+          ],
+          "ev": 1.5,
+          "v6": null,
+          "v7": null,
+          "reason6": "region",
+          "reason7": "region"
+        },
+        {
+          "rgb": [
+            214,
+            182,
+            174
+          ],
+          "ev": 1.5,
+          "v6": null,
+          "v7": null,
+          "reason6": "region",
+          "reason7": "region"
+        }
+      ]
+    }
+  ],
+  "warm": [
+    {
+      "ev": 0.5,
+      "samples": 6,
+      "v6": {
+        "hits": 5,
+        "reported": 5
+      },
+      "v7": {
+        "hits": 5,
+        "reported": 5
+      },
+      "rows": [
+        {
+          "rgb": [
+            58,
+            40,
+            32
+          ],
+          "ev": 0.5,
+          "v6": null,
+          "v7": null,
+          "reason6": "region",
+          "reason7": "region"
+        },
+        {
+          "rgb": [
+            100,
+            70,
+            55
+          ],
+          "ev": 0.5,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            152,
+            106,
+            82
+          ],
+          "ev": 0.5,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            204,
+            144,
+            110
+          ],
+          "ev": 0.5,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            236,
+            184,
+            157
+          ],
+          "ev": 0.5,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            214,
+            182,
+            174
+          ],
+          "ev": 0.5,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        }
+      ]
+    },
+    {
+      "ev": 1,
+      "samples": 6,
+      "v6": {
+        "hits": 6,
+        "reported": 6
+      },
+      "v7": {
+        "hits": 6,
+        "reported": 6
+      },
+      "rows": [
+        {
+          "rgb": [
+            58,
+            40,
+            32
+          ],
+          "ev": 1,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            100,
+            70,
+            55
+          ],
+          "ev": 1,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            152,
+            106,
+            82
+          ],
+          "ev": 1,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            204,
+            144,
+            110
+          ],
+          "ev": 1,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            236,
+            184,
+            157
+          ],
+          "ev": 1,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            214,
+            182,
+            174
+          ],
+          "ev": 1,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        }
+      ]
+    },
+    {
+      "ev": 1.5,
+      "samples": 6,
+      "v6": {
+        "hits": 4,
+        "reported": 4
+      },
+      "v7": {
+        "hits": 4,
+        "reported": 4
+      },
+      "rows": [
+        {
+          "rgb": [
+            58,
+            40,
+            32
+          ],
+          "ev": 1.5,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            100,
+            70,
+            55
+          ],
+          "ev": 1.5,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            152,
+            106,
+            82
+          ],
+          "ev": 1.5,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            204,
+            144,
+            110
+          ],
+          "ev": 1.5,
+          "v6": 74,
+          "v7": 74,
+          "reason6": "ok",
+          "reason7": "ok"
+        },
+        {
+          "rgb": [
+            236,
+            184,
+            157
+          ],
+          "ev": 1.5,
+          "v6": null,
+          "v7": null,
+          "reason6": "region",
+          "reason7": "region"
+        },
+        {
+          "rgb": [
+            214,
+            182,
+            174
+          ],
+          "ev": 1.5,
+          "v6": null,
+          "v7": null,
+          "reason6": "region",
+          "reason7": "region"
+        }
+      ]
+    }
+  ]
+}

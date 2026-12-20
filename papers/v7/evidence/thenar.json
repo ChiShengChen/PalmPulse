@@ -1,0 +1,17 @@
+{
+  "source": "capruxel/thenar-rppg-hr-2026",
+  "frames": 1951,
+  "seconds": 119.93036950007081,
+  "windows": 12,
+  "effectiveHz": [
+    12.759744601566975,
+    25.020166857211546
+  ],
+  "maxGap": 0.1038005999289453,
+  "within5OfResampledPOS": {
+    "green": 4,
+    "nir": 4,
+    "naive": 2
+  },
+  "reference": null
+}

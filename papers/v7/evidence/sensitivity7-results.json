@@ -1,0 +1,82 @@
+{
+  "participants": 14,
+  "eligiblePerPerson": [
+    1,
+    18
+  ],
+  "coverageByParticipant": 0.875,
+  "results": {
+    "video_v6": {
+      "participantMeanChangePP": 6.110209,
+      "leaveOneOutRangePP": [
+        5.660377,
+        6.829268
+      ],
+      "improved": 9,
+      "tied": 5,
+      "worse": 0,
+      "breakEvenCost": 3,
+      "changeInLoss": {
+        "1": -0.06278,
+        "2": -0.03139,
+        "3": 0,
+        "4": 0.03139,
+        "5": 0.06278
+      }
+    },
+    "local6": {
+      "participantMeanChangePP": 4.919733,
+      "leaveOneOutRangePP": [
+        4.245283,
+        5.365854
+      ],
+      "improved": 9,
+      "tied": 5,
+      "worse": 0,
+      "breakEvenCost": null,
+      "changeInLoss": {
+        "1": -0.049327,
+        "2": -0.049327,
+        "3": -0.049327,
+        "4": -0.049327,
+        "5": -0.049327
+      }
+    },
+    "center": {
+      "participantMeanChangePP": 4.162157,
+      "leaveOneOutRangePP": [
+        3.414634,
+        5.660377
+      ],
+      "improved": 7,
+      "tied": 6,
+      "worse": 1,
+      "breakEvenCost": -1.2,
+      "changeInLoss": {
+        "1": -0.049327,
+        "2": -0.071749,
+        "3": -0.09417,
+        "4": -0.116592,
+        "5": -0.139013
+      }
+    },
+    "pooled": {
+      "participantMeanChangePP": -0.793651,
+      "leaveOneOutRangePP": [
+        -1.463415,
+        0
+      ],
+      "improved": 2,
+      "tied": 9,
+      "worse": 3,
+      "breakEvenCost": 2,
+      "changeInLoss": {
+        "1": 0.008969,
+        "2": 0,
+        "3": -0.008969,
+        "4": -0.017937,
+        "5": -0.026906
+      }
+    }
+  }
+}

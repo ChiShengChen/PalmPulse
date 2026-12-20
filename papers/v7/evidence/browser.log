@@ -1,0 +1,7 @@
+7.0 offline en passed
+7.0 Pages zh-Hant passed
+batch ok 1 15.8
+Trials, exports, log, filters, privacy, responsive checks passed True
+Trials, exports, log, filters, privacy, responsive checks passed False
+6.0 · editor, report, events, dynamics, layout, policies, device groups, linked epochs, map, camera passed True
+6.0 · editor, report, events, dynamics, layout, policies, device groups, linked epochs, map, camera passed False

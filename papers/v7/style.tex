@@ -1,0 +1,36 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=25mm,top=26mm,bottom=25mm,headheight=16pt,footskip=29pt]{geometry}
+\usepackage{amsmath,booktabs,graphicx,xcolor,fancyhdr}
+\usepackage[colorlinks,urlcolor=accent,linkcolor=accent,citecolor=accent]{hyperref}
+\definecolor{accent}{HTML}{006D69}
+\definecolor{ink}{HTML}{173246}
+\definecolor{muted}{HTML}{536B79}
+\definecolor{light}{HTML}{E9F4F3}
+\definecolor{warn}{HTML}{A4411B}
+\definecolor{grid}{HTML}{DCE7EA}
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\hf}[1]{{\sffamily\small\color{muted}#1}}
+\fancyhead[L]{\hf{\textbf{PALMPULSE}\quad / \quad 7.0}}
+\fancyhead[R]{\hf{\papertype}}
+\fancyfoot[L]{\hf{Working manuscript \enspace / \enspace 20 December 2026}}
+\fancyfoot[R]{\hf{\thepage}}
+\renewcommand{\headrulewidth}{0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlength{\emergencystretch}{1.2em}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\renewcommand{\arraystretch}{1.19}
+\newcommand{\hero}[1]{\vspace*{-4mm}{\sffamily\bfseries\color{ink}\fontsize{22}{25}\selectfont #1\par}\vspace{2pt}}
+\newcommand{\topic}[1]{\par\vspace{5pt}{\sffamily\bfseries\color{accent}\large #1\par}\nopagebreak}
+\newcommand{\lead}[1]{\textbf{\sffamily\color{ink}#1}\enspace}
+\newcommand{\captionx}[1]{\par{\sffamily\small\color{muted}#1\par}}
+\newcommand{\keyline}[1]{\par\smallskip\noindent\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep}{\vspace{4pt}\hspace{4pt}\parbox{\dimexpr\linewidth-9pt}{\sffamily\color{ink}#1}\vspace{4pt}}}\par\smallskip}
+\newcommand{\repo}{\href{https://github.com/ChiShengChen/PalmPulse}{ChiShengChen/PalmPulse}}
+\newcommand{\openlab}{\href{https://chishengchen.github.io/PalmPulse/?lang=en\&view=trial\#research}{interactive study}}
+\newcommand{\mcd}{K.~Egorov et al. Gaze into the Heart. \textit{ACM Multimedia}, 2025. \href{https://doi.org/10.1145/3746027.3758255}{doi:10.1145/3746027.3758255}. \href{https://huggingface.co/datasets/kyegorov/mcd_rppg}{MCD-rPPG}, CC BY 4.0.}
+\newcommand{\posref}{W.~Wang, A.~C.~den Brinker, S.~Stuijk and G.~de Haan. Algorithmic Principles of Remote PPG. \textit{IEEE Trans. Biomed. Eng.}, 64(7), 2017. \href{https://doi.org/10.1109/TBME.2016.2609282}{doi:10.1109/TBME.2016.2609282}.}
+\newcommand{\thenarref}{goatrix. \href{https://huggingface.co/datasets/capruxel/thenar-rppg-hr-2026}{Thenar rPPG Heart Rate Dataset 2026}, Hugging Face, CC BY-NC 4.0.}
+\AtBeginDocument{\color{ink}\raggedbottom}
